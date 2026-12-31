@@ -8,7 +8,7 @@ export default defineConfig({
   use: { channel: "msedge", baseURL: "http://localhost:3100", screenshot: "only-on-failure", trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
-    { name: "mobile", use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, testMatch: /(auth|organization|priority|assistant|planning|journey)\.spec/ },
+    { name: "mobile", use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, testMatch: /(auth|organization|priority|assistant|planning|journey|desk)\.spec/ },
   ],
   webServer: { command: "node scripts/e2e.mjs serve", url: "http://localhost:3100/login", timeout: 60_000, reuseExistingServer: true },
 })

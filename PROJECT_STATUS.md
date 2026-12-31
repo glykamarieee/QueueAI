@@ -1,11 +1,11 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 53%** (124 of 236 tasks done: 124 DONE, 63 IN PROGRESS, 42 NOT STARTED, 7 TESTING)
+**Overall progress: 59%** (140 of 236 tasks done: 140 DONE, 59 IN PROGRESS, 36 NOT STARTED, 1 TESTING)
 <!-- progress:end -->
 
-**Current phase:** Analytics, prediction and advanced features
-**Current task:** Next are notification choices, appointments for staff, and the remaining failure and security tests
+**Current phase:** Finishing customer, staff and admin screens
+**Current task:** Next are notification choices and browser tests for the remaining customer, staff and admin actions
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras.
 
@@ -101,23 +101,23 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 |---|---|---|
 | 8.1 Find an organization or branch | IN PROGRESS | Built, full check still to do |
 | 8.2 Browse services with wait estimates, hours and open status | IN PROGRESS | Built, full check still to do |
-| 8.3 Join a queue and get a digital ticket | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
+| 8.3 Join a queue and get a digital ticket | DONE | Tested in the browser on desktop and phone |
 | 8.4 Live position, status and what to do next | IN PROGRESS | Built, full check still to do |
 | 8.5 All states: waiting, called, serving, paused, completed, cancelled, no-show | IN PROGRESS | Built, full check still to do |
 | 8.6 Cancel a ticket | IN PROGRESS | Built, full check still to do |
 | 8.7 Ticket history | IN PROGRESS | Built, full check still to do |
-| 8.8 Feedback after service | IN PROGRESS | Built, full check still to do |
+| 8.8 Feedback after service | DONE | Tested in the browser on desktop and phone |
 | 8.9 Saved places | IN PROGRESS | Built, full check still to do |
 | 8.10 Join without an account or smartphone (guest, kiosk, staff-assisted) | IN PROGRESS | Built, full check still to do |
 
 ## 9. QR codes
 | Item | Status | Notes |
 |---|---|---|
-| 9.1 QR for organization, branch, service, joining and customer ticket | NOT STARTED |  |
-| 9.2 Download and print QR posters | NOT STARTED |  |
-| 9.3 Replace a QR code so old copies stop working | TESTING | Database tests pass, screen not tested yet |
-| 9.4 Ticket code expiry | NOT STARTED |  |
-| 9.5 Staff camera scanning and manual lookup | NOT STARTED |  |
+| 9.1 QR for organization, branch, service, joining and customer ticket | DONE | Posters for a branch, a service or the whole organization. Tickets have their own code |
+| 9.2 Download and print QR posters | DONE | Print the poster or download the code as a picture |
+| 9.3 Replace a QR code so old copies stop working | DONE | Tested in the browser: the old code stops working |
+| 9.4 Ticket code expiry | DONE | Ticket links stop working after 30 days |
+| 9.5 Staff camera scanning and manual lookup | DONE | Scan with the camera, or search by number or name. Tested with a simulated camera, not a real phone |
 | 9.6 Protection from forged, guessed, replayed and duplicate use | DONE | Database tests pass |
 | 9.7 Rate limits on joining and lookup | DONE | Database tests pass |
 
@@ -214,13 +214,13 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 16. Appointments
 | Item | Status | Notes |
 |---|---|---|
-| 16.1 Bookable services, slot length and capacity | TESTING | Database tests pass, screen not tested yet |
-| 16.2 Lead time, booking window and cancellation rules | TESTING | Database tests pass, screen not tested yet |
-| 16.3 Book, reschedule, cancel | TESTING | Database tests pass, screen not tested yet |
-| 16.4 No double booking, enforced by a database constraint | TESTING | Database tests pass, screen not tested yet |
-| 16.5 Check-in into the live queue | TESTING | Database tests pass, screen not tested yet |
-| 16.6 Reminders | NOT STARTED |  |
-| 16.7 Staff appointment list | NOT STARTED |  |
+| 16.1 Bookable services, slot length and capacity | DONE | Tested in the browser on desktop and phone |
+| 16.2 Lead time, booking window and cancellation rules | DONE | Tested in the browser on desktop and phone |
+| 16.3 Book, reschedule, cancel | DONE | Tested in the browser on desktop and phone |
+| 16.4 No double booking, enforced by a database constraint | DONE | 12 people booking 3 places at once: exactly 3 succeed |
+| 16.5 Check-in into the live queue | DONE | Tested in the browser on desktop and phone |
+| 16.6 Reminders | DONE | In-app, once within 24 hours, when the customer opens the app. Database tests pass |
+| 16.7 Staff appointment list | DONE | On the Counter screen: check in, missed, cancel |
 
 ## 17. Notifications
 | Item | Status | Notes |
@@ -355,10 +355,10 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 32. Extras beyond the prompt
 | Item | Status | Notes |
 |---|---|---|
-| 32.1 Predicted versus actual wait shown to admins | IN PROGRESS | Calculations built and tested, no screen yet |
+| 32.1 Predicted versus actual wait shown to admins | DONE | On the Planning screen |
 | 32.2 Shareable live ticket link for family or companions | IN PROGRESS | Built, full check still to do |
 | 32.3 Chime and page-title alert when called | IN PROGRESS | Built, full check still to do |
-| 32.4 Service busy-hours chart on public pages | IN PROGRESS | Built, full check still to do |
+| 32.4 Service busy-hours chart on public pages | DONE | Part of Plan your visit |
 | 32.5 Step-by-step setup checklist for new organizations | DONE | Database and browser tests pass |
 | 32.6 Copy a branch setup to a new branch | IN PROGRESS | Built, full check still to do |
 

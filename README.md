@@ -63,6 +63,10 @@ Owners and admins add documents (PDF, Word or text, up to 4 MB each, 50 per orga
 
 To get written answers, run an open model with [Ollama](https://ollama.com) and set `OLLAMA_URL` (for example `http://localhost:11434`) and `OLLAMA_MODEL`. Answers that do not cite a given document are thrown away. Without these settings, or when the model is down, the assistant shows search results. The hosted site cannot reach a model on your own computer.
 
+## QR codes and appointments
+
+Print a poster for a branch, a service or the whole organization under Branches and services, or download the code as a picture. Replacing a branch code makes old copies stop working. On the Counter screen, staff can scan a ticket with the camera, search by number or name, and check in the day's appointments. The camera needs HTTPS or localhost.
+
 ## Planning
 
 Owners, admins, managers and analysts see expected customers per hour, how many counters to consider, a what-if simulator, how accurate past wait estimates were, and unusual days. Forecasts need 21 days and 100 visits of history. They are suggestions and never change a queue. The dashboard warns when a queue needs attention. Customers see usually quieter hours on the branch page. Reports can be exported as CSV or Excel, or saved as a PDF from the print window.
@@ -89,12 +93,13 @@ Owners, admins, managers and analysts see expected customers per hour, how many 
 | `npm run typecheck`, `npm run lint` | Types and code rules |
 | `npm run test:unit` | Calculations and rules |
 | `npm run test:db` | Migrations, access rules and the queue on a real Postgres |
-| `npm run test:e2e` | A production build in Microsoft Edge: sign-in, registration, roles, priority, assistant, planning, the full visit from joining to feedback, kiosk, display, layout and accessibility |
+| `npm run test:e2e` | A production build in Microsoft Edge: sign-in, registration, roles, priority, assistant, planning, the full visit from joining to feedback, kiosk, display, appointments, ticket scanning, posters, layout and accessibility |
 
 The local stack imitates Supabase sign-in, email and file storage. The file access rules are the real ones, but the Supabase services themselves are not part of these tests.
 
 ## Known limits
 
+- Appointment reminders appear inside the app when the customer opens it. They are not emailed.
 - The app does not send invitation emails. It creates the link to copy or put in an email.
 - Until the email templates are changed (step 6), a confirmation or reset link works only in the browser that asked for it.
 - Vercel's free plan is for non-commercial use only.

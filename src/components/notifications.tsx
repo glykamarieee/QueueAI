@@ -16,6 +16,7 @@ export function Notifications({ userId }: { userId: string }) {
     return data as Row[]
   }, [])
   const { data, failed, refresh } = useLive(load, 30)
+  useEffect(() => { void createClient().rpc("remind_me").then(({ data: n }) => { if (n) refresh() }) }, [refresh])
   useEffect(() => {
     const db = createClient()
     const channel = db.channel(`notifications-${userId}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, refresh).subscribe()

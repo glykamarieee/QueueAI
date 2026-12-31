@@ -1,9 +1,12 @@
 "use client"
+import { ScanLine } from "lucide-react"
 import { useCallback, useState } from "react"
 import { duration, PRIORITY, STATUS } from "@/lib/format"
-import { attempt, createClient } from "@/lib/supabase/client"
+import { attempt, call, createClient } from "@/lib/supabase/client"
 import type { Branch, Counter, PriorityCategory, Service, Ticket } from "@/lib/types"
-import { ActionButton, ActionForm, ModalButton, useLive } from "./client"
+import { ActionButton, ActionForm, ModalButton, useLive, useToast } from "./client"
+import { DayAppointments } from "./day-appointments"
+import { Scanner } from "./scan"
 import { Badge, Empty, Field, Input, Notice, Panel, Select, cn } from "./ui"
 
 const COLUMNS = "id, label, status, priority, priority_category_id, source, service_id, branch_id, counter_id, customer_name, note, sort_at, created_at, called_at, started_at, call_count"
@@ -17,14 +20,26 @@ async function load(branch: string): Promise<State> {
   return { tickets: t.data as Ticket[], counters: c.data as Counter[], services: s.data as Service[], at: Date.now() }
 }
 
-export function CounterConsole({ branches, categories, userId, manager }: { branches: Branch[]; categories: PriorityCategory[]; userId: string; manager: boolean }) {
+export function CounterConsole({ branches, categories, userId, manager, org, timeZone }: { org: string; timeZone: string; branches: Branch[]; categories: PriorityCategory[]; userId: string; manager: boolean }) {
   const [branch, setBranch] = useState(branches[0].id)
   return <>{branches.length > 1 && <Field label="Branch" className="mb-6 max-w-xs"><Select value={branch} onChange={(e) => setBranch(e.target.value)}>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</Select></Field>}
-    <Desk key={branch} branch={branch} categories={categories} userId={userId} manager={manager} /></>
+    <Desk key={branch} branches={branches} org={org} timeZone={branches.find((b) => b.id === branch)?.timezone ?? timeZone} branch={branch} categories={categories} userId={userId} manager={manager} /></>
 }
 
-function Desk({ branch, categories, userId, manager }: { branch: string; categories: PriorityCategory[]; userId: string; manager: boolean }) {
+function Desk({ branch, branches, categories, userId, manager, org, timeZone }: { branches: Branch[]; org: string; timeZone: string; branch: string; categories: PriorityCategory[]; userId: string; manager: boolean }) {
   const { data, failed, refresh } = useLive(useCallback(() => load(branch), [branch]), 4)
+  const toast = useToast(), [find, setFind] = useState("")
+  /** Also finds tickets that are already finished, by scanned code or today's number. */
+  async function lookUp(query: string) {
+    try {
+      const id = await call<string | null>("find_ticket", { p_org: org, p_query: query })
+      if (!id) return toast("No ticket found at your branch. Check the number or the code.", true)
+      const { data: t, error } = await createClient().from("tickets").select("label, status, branch_id, service_id").eq("id", id).single()
+      if (error) throw new Error("The ticket could not load. Try again.")
+      if (t.branch_id !== branch) return toast(`${t.label} is for ${branches.find((b) => b.id === t.branch_id)?.name ?? "another branch"}.`, true)
+      setFind(t.label); toast(`${t.label}, ${data?.services.find((s) => s.id === t.service_id)?.name ?? "Service"}: ${STATUS[t.status as Ticket["status"]]}`)
+    } catch (e) { toast((e as Error).message, true) }
+  }
   if (!data) return failed ? <Notice tone="bad">The queue could not load. Trying again.</Notice> : <p role="status" className="text-soft">Loading the queue</p>
   const { tickets, counters, services, at } = data
   const mine = counters.find((c) => c.operator_id === userId)
@@ -32,6 +47,8 @@ function Desk({ branch, categories, userId, manager }: { branch: string; categor
   const act = (id: string, action: string, message: string, extra: object = {}) => () => attempt("ticket_action", { p_ticket: id, p_action: action, ...extra }, message)
   const handles = (c: Counter, t: Ticket) => !c.counter_services.length || c.counter_services.some((s) => s.service_id === t.service_id)
   const waiting = tickets.filter((t) => t.status === "waiting"), held = tickets.filter((t) => t.status === "paused")
+  const wanted = find.trim().toLowerCase(), hit = (t: Ticket) => !wanted || t.label.toLowerCase().includes(wanted) || t.label.toLowerCase().replace(/-0*/, "") === wanted.replace("-", "") || !!t.customer_name?.toLowerCase().includes(wanted)
+  const listed = [...waiting, ...held].filter(hit)
   const current = mine && tickets.find((t) => t.counter_id === mine.id && ["called", "serving"].includes(t.status))
   const ready = mine ? waiting.filter((t) => handles(mine, t)).length : 0
   const group = (t: Ticket) => categories.find((c) => c.id === t.priority_category_id)?.name
@@ -64,7 +81,9 @@ function Desk({ branch, categories, userId, manager }: { branch: string; categor
         {services.length > 0 && <ModalButton size="sm" variant="secondary" label="Add walk-in" title="Add a walk-in customer">{(close) => <ActionForm submit="Add to queue" onDone={() => { close(); refresh() }} action={async (f) => { const s = services.find((x) => x.id === f.get("service")); return attempt("join_queue", { p_code: s?.join_code, p_name: f.get("name"), p_category: f.get("category") || null, p_source: "staff", p_idempotency: crypto.randomUUID() }, "Added to the queue") }}>
           <Field label="Service"><Select name="service">{services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field><Field label="Name (optional)"><Input name="name" maxLength={80} autoComplete="off" /></Field>
           {categories.length > 0 && <Field label="Lane" hint="Choose a priority group only after checking that it applies."><Select name="category"><option value="">Regular Lane</option>{categories.map((c) => <option key={c.id} value={c.id}>Priority: {c.name}</option>)}</Select></Field>}</ActionForm>}</ModalButton>}</div>
-        {waiting.length + held.length === 0 ? <Empty title="Nobody is waiting" /> : <ul className="divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface">{[...waiting, ...held].map((t) => <li key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+        <form className="mb-3 flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (wanted) void lookUp(find.trim()) }}><Field label="Find a ticket" className="flex-1"><Input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="Number or name" autoComplete="off" maxLength={80} /></Field>
+          <ModalButton variant="secondary" label={<><ScanLine className="size-4" aria-hidden />Scan</>} title="Scan a ticket">{(close) => <Scanner found={(token) => { close(); void lookUp(token) }} />}</ModalButton></form>
+        {waiting.length + held.length === 0 ? <Empty title="Nobody is waiting" /> : listed.length === 0 ? <Empty title="No waiting ticket matches">Press Enter to check finished tickets too, or clear the search to see everyone.</Empty> : <ul className="divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface">{listed.map((t) => <li key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <span className="w-20 text-xl font-extrabold tabular-nums">{t.label}</span><span className="min-w-32 flex-1"><span className="block font-semibold">{name(t.service_id)}{t.customer_name && `, ${t.customer_name}`}</span><span className="block text-sm text-soft">Waiting {duration((at - Date.parse(t.created_at)) / 1000)}{group(t) && (t.priority === "standard" ? `. Asked for priority: ${group(t)}` : `. ${group(t)}`)}</span></span>
           {t.priority !== "standard" && <Badge tone="info">{PRIORITY[t.priority]}</Badge>}{t.status === "paused" && <Badge>On hold</Badge>}
           {t.status === "paused" ? <ActionButton size="sm" variant="secondary" action={act(t.id, "resume", `${t.label} is back in the queue`)} onDone={refresh}>Resume</ActionButton>
@@ -73,7 +92,8 @@ function Desk({ branch, categories, userId, manager }: { branch: string; categor
               {t.priority === "priority" && <ActionButton variant="secondary" action={act(t.id, "standard", `${t.label} moved to the regular lane`)} onDone={done}>Move to regular lane</ActionButton>}
               <ActionForm submit="Continue" variant="secondary" onDone={done} action={(f) => act(t.id, String(f.get("what")), "Done", { p_reason: f.get("reason"), p_target: f.get("what") === "call" ? mine?.id : null })()}><Field label="Out of order"><Select name="what">{mine && !current && <option value="call">Call this customer now</option>}<option value="urgent">Mark as urgent</option></Select></Field><Field label="Reason" hint="Saved in the ticket history."><Input name="reason" required maxLength={300} autoComplete="off" /></Field></ActionForm>
               <ActionButton variant="danger" action={act(t.id, "cancel", `${t.label} cancelled`)} onDone={done} confirm={{ title: `Cancel ${t.label}?`, body: "The customer loses their place.", yes: "Cancel ticket" }}>Cancel ticket</ActionButton></div> }}</ModalButton>}
-        </li>)}</ul>}</section>
+        </li>)}</ul>}
+        {services.some((s) => s.appointments_enabled) && <div className="mt-6"><DayAppointments branch={branch} timeZone={timeZone} onChange={refresh} /></div>}</section>
     </div>
   )
 }

@@ -50,3 +50,21 @@ it("check-in creates one queue ticket, only near the start time", async () => {
   const [{ day }] = await admin<{ day: string }>("select (starts_at at time zone 'UTC')::date::text as day from appointments where id = $1", [id])
   expect(await as(staff, "select customer from branch_appointments($1, $2)", [o.branch.id, day])).toEqual([{ customer: "Ana" }])
 })
+it("reminds the customer once within a day, again after a move, and never if they turned it off", async () => {
+  const { slots, book } = await setup(2)
+  const [a, b] = [await user(), await user()]
+  const id = await book(a, slots[2].starts_at)
+  await admin("update appointments set starts_at = now() + interval '30 hours' where id = $1", [id])
+  expect(await rpc<number>(a, "remind_me")).toBe(0) // too early
+  await admin("update appointments set starts_at = now() + interval '20 hours' where id = $1", [id])
+  expect(await rpc<number>(b, "remind_me")).toBe(0) // someone else's
+  expect(await rpc<number>(a, "remind_me")).toBe(1)
+  expect(await rpc<number>(a, "remind_me")).toBe(0)
+  await rpc(a, "change_appointment", { p_id: id, p_starts_at: slots[3].starts_at })
+  await admin("update appointments set starts_at = now() + interval '3 hours' where id = $1", [id])
+  await admin("update profiles set notify_in_app = false where id = $1", [a])
+  expect(await rpc<number>(a, "remind_me")).toBe(0)
+  await admin("update profiles set notify_in_app = true where id = $1", [a])
+  expect(await rpc<number>(a, "remind_me")).toBe(1)
+  await expect(rpc(null, "remind_me")).rejects.toThrow(/permission denied/)
+})

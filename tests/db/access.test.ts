@@ -167,3 +167,18 @@ it("platform admins see counts only, and suspension blocks the organization", as
   await expect(rpc(o.owner, "open_counter", { p_counter: o.counters[0] })).rejects.toThrow("ORG_SUSPENDED")
   expect(await as(o.owner, "select 1 from audit_logs where action = 'platform_suspended'")).toHaveLength(1)
 })
+
+it("a scanned ticket opens only for people who run counters at that branch, and old codes stop working", async () => {
+  const o = await org(), other = await org(), { token } = await join(o.service.join_code)
+  const [second] = await admin<{ id: string }>("insert into branches (organization_id, name) values ($1, 'Second') returning id", [o.id])
+  const look = (who: string | null, query = token) => rpc<string | null>(who, "find_ticket", { p_org: o.id, p_query: query })
+  const id = (await ticket(token)).id
+  expect(await look(await member(o.id, "staff", o.branch.id))).toBe(id)
+  expect(await look(o.owner, "g-001")).toBe(id)
+  for (const who of [await member(o.id, "staff", second.id), await member(o.id, "analyst")]) expect(await look(who)).toBeNull()
+  for (const who of [await user(), other.owner]) await expect(look(who)).rejects.toThrow("NOT_ALLOWED")
+  await expect(look(null)).rejects.toThrow(denied)
+  expect(await look(o.owner, "0".repeat(32))).toBeNull()
+  await admin("update tickets set created_at = now() - interval '31 days' where id = $1", [id])
+  expect(await rpc(null, "ticket_public", { p_token: token })).toBeNull()
+})
