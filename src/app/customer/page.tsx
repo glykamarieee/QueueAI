@@ -45,7 +45,7 @@ export default function CustomerPage() {
         <div className="mt-3 space-y-2">
           {tickets.map(t => (
             <div key={t.id} className="p-3 rounded-lg border border-[var(--border)] bg-[var(--card)] flex justify-between">
-              <span>Ticket #{t.number}</span>
+              <span>Ticket #{t.number} — position: {tickets.filter(x=>x.status==='waiting' && x.created_at <= t.created_at).length}</span>
               <span className="text-[var(--muted-foreground)]">{t.status}</span>
             </div>
           ))}
