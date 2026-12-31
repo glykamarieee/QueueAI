@@ -15,7 +15,7 @@ function Slots({ s, day, move }: { s: ServicePublic; day: string; move?: string 
   const router = useRouter()
   const { data, failed, refresh } = useLive(useCallback(() => call<Slot[]>("appointment_slots", { p_code: s.code, p_day: day }), [s.code, day]), 30)
   if (!data) return failed ? <Notice tone="bad">Times could not load. Trying again.</Notice> : <Skeleton className="h-40" />
-  if (!data.some((x) => x.remaining > 0)) return <Empty title={`No times left on ${dayLabel(day)}`}>The branch is closed that day or everything is booked. Try another day.</Empty>
+  if (!data.some((x) => x.remaining > 0)) return <Empty title={`No times left on ${dayLabel(day)}`}>The branch is closed, everything is booked, or it is too late to book for that day. Try another day.</Empty>
   return <ActionForm submit={move ? "Move appointment" : "Book appointment"} action={async (f) => {
     const at = f.get("slot"); if (!at) return { ok: false, error: "Choose a time." }
     const r = await (move ? attempt("change_appointment", { p_id: move, p_starts_at: at }, "Appointment moved") : attempt("book_appointment", { p_code: s.code, p_starts_at: at, p_note: f.get("note") }, "Appointment booked"))
