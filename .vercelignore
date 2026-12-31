@@ -2,11 +2,11 @@
 .local-stack
 .env
 .env.*
-.next
 .vercel
 node_modules
-supabase
-tests
-test-results
-playwright-report
-coverage
+/.next
+/supabase
+/tests
+/test-results
+/playwright-report
+/coverage
