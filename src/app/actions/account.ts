@@ -153,7 +153,7 @@ export async function saveProfile(form: FormData): Promise<Result> {
   const { data } = await db.auth.getClaims()
   if (!data) return { ok: false, error: explain({ message: "NOT_SIGNED_IN" }) }
   const { first_name, last_name } = v.data
-  const { error } = await db.from("profiles").update({ first_name, last_name, full_name: `${first_name} ${last_name}`, phone: v.data.phone || null, country: v.data.country || null, notify_in_app: form.has("notify_in_app") }).eq("id", data.claims.sub)
+  const { error } = await db.from("profiles").update({ first_name, last_name, full_name: `${first_name} ${last_name}`, phone: v.data.phone || null, country: v.data.country || null, notify_in_app: form.has("notify_in_app"), notify_near: form.has("notify_near"), notify_appointments: form.has("notify_appointments") }).eq("id", data.claims.sub)
   if (error) return { ok: false, error: explain(error) }
   refresh()
   return { ok: true, message: "Changes saved" }

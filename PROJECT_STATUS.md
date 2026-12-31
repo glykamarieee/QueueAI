@@ -1,11 +1,11 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 59%** (140 of 236 tasks done: 140 DONE, 59 IN PROGRESS, 36 NOT STARTED, 1 TESTING)
+**Overall progress: 71%** (168 of 236 tasks done: 168 DONE, 34 IN PROGRESS, 33 NOT STARTED, 1 TESTING)
 <!-- progress:end -->
 
 **Current phase:** Finishing customer, staff and admin screens
-**Current task:** Next are notification choices and browser tests for the remaining customer, staff and admin actions
+**Current task:** Next are failure tests (lost connection, expired session, wrong input) and a check of every control
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras.
 
@@ -99,16 +99,16 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 8. Customer experience
 | Item | Status | Notes |
 |---|---|---|
-| 8.1 Find an organization or branch | IN PROGRESS | Built, full check still to do |
-| 8.2 Browse services with wait estimates, hours and open status | IN PROGRESS | Built, full check still to do |
+| 8.1 Find an organization or branch | DONE | Tested in the browser on desktop and phone |
+| 8.2 Browse services with wait estimates, hours and open status | DONE | Tested in the browser on desktop and phone |
 | 8.3 Join a queue and get a digital ticket | DONE | Tested in the browser on desktop and phone |
-| 8.4 Live position, status and what to do next | IN PROGRESS | Built, full check still to do |
-| 8.5 All states: waiting, called, serving, paused, completed, cancelled, no-show | IN PROGRESS | Built, full check still to do |
-| 8.6 Cancel a ticket | IN PROGRESS | Built, full check still to do |
-| 8.7 Ticket history | IN PROGRESS | Built, full check still to do |
+| 8.4 Live position, status and what to do next | DONE | Tested in the browser on desktop and phone |
+| 8.5 All states: waiting, called, serving, paused, completed, cancelled, no-show | DONE | Each state shown to the customer in browser tests |
+| 8.6 Cancel a ticket | DONE | Tested in the browser on desktop and phone |
+| 8.7 Ticket history | DONE | Tested in the browser on desktop and phone |
 | 8.8 Feedback after service | DONE | Tested in the browser on desktop and phone |
-| 8.9 Saved places | IN PROGRESS | Built, full check still to do |
-| 8.10 Join without an account or smartphone (guest, kiosk, staff-assisted) | IN PROGRESS | Built, full check still to do |
+| 8.9 Saved places | DONE | Tested in the browser on desktop and phone |
+| 8.10 Join without an account or smartphone (guest, kiosk, staff-assisted) | DONE | Guest, kiosk and staff walk-in tested in the browser |
 
 ## 9. QR codes
 | Item | Status | Notes |
@@ -117,7 +117,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 9.2 Download and print QR posters | DONE | Print the poster or download the code as a picture |
 | 9.3 Replace a QR code so old copies stop working | DONE | Tested in the browser: the old code stops working |
 | 9.4 Ticket code expiry | DONE | Ticket links stop working after 30 days |
-| 9.5 Staff camera scanning and manual lookup | DONE | Scan with the camera, or search by number or name. Tested with a simulated camera, not a real phone |
+| 9.5 Staff camera scanning and manual lookup | DONE | Scan with the camera, or search by number or name. Browser test with a simulated camera, and confirmed by the owner on a real phone |
 | 9.6 Protection from forged, guessed, replayed and duplicate use | DONE | Database tests pass |
 | 9.7 Rate limits on joining and lookup | DONE | Database tests pass |
 
@@ -126,32 +126,32 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 |---|---|---|
 | 10.1 Open and close a counter, see assigned queues | DONE | Database and browser tests pass |
 | 10.2 Call next eligible customer | DONE | Database and browser tests pass |
-| 10.3 Recall, skip, no-show | IN PROGRESS | Built, full check still to do |
+| 10.3 Recall, skip, no-show | DONE | Tested in the browser on desktop and phone |
 | 10.4 Start and complete service | DONE | Database and browser tests pass |
-| 10.5 Hold and resume a ticket | IN PROGRESS | Built, full check still to do |
-| 10.6 Transfer to another service | IN PROGRESS | Built, full check still to do |
-| 10.7 Pause and resume a service | IN PROGRESS | Built, full check still to do |
+| 10.5 Hold and resume a ticket | DONE | Tested in the browser on desktop and phone |
+| 10.6 Transfer to another service | DONE | Tested in the browser on desktop and phone |
+| 10.7 Pause and resume a service | DONE | Tested in the browser on desktop and phone |
 | 10.8 Add a walk-in for a customer | DONE | Database and browser tests pass |
-| 10.9 Customer notes needed for service | IN PROGRESS | Built, full check still to do |
+| 10.9 Customer notes needed for service | DONE | Tested in the browser on desktop and phone |
 | 10.10 Two staff can never take the same ticket | DONE | Database tests pass |
-| 10.11 Confirmation on consequential actions | IN PROGRESS | Built, full check still to do |
+| 10.11 Confirmation on consequential actions | DONE | Tested in the browser on desktop and phone |
 | 10.12 Ticket history and audit trail | DONE | Database tests pass |
 
 ## 11. Administration
 | Item | Status | Notes |
 |---|---|---|
-| 11.1 Organization profile and public information | NOT STARTED |  |
-| 11.2 Branches | IN PROGRESS | Built, full check still to do |
-| 11.3 Services and queue rules | IN PROGRESS | Built, full check still to do |
-| 11.4 Counters | IN PROGRESS | Built, full check still to do |
+| 11.1 Organization profile and public information | DONE | Tested in the browser on desktop and phone |
+| 11.2 Branches | DONE | Tested in the browser on desktop and phone |
+| 11.3 Services and queue rules | DONE | Tested in the browser on desktop and phone |
+| 11.4 Counters | DONE | Tested in the browser on desktop and phone |
 | 11.5 Staff and memberships | DONE | Database and browser tests pass |
-| 11.6 Weekly schedules and holidays | IN PROGRESS | Built, full check still to do |
+| 11.6 Weekly schedules and holidays | DONE | Tested in the browser on desktop and phone |
 | 11.7 Priority policy | DONE | Database and browser tests pass |
-| 11.8 Display settings and announcements | IN PROGRESS | Built, full check still to do |
-| 11.9 Notification settings | NOT STARTED |  |
-| 11.10 Platform overview: organizations, usage, system health | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
+| 11.8 Display settings and announcements | DONE | Announcement on branch page and display, tested in the browser |
+| 11.9 Notification settings | IN PROGRESS | Customers choose their own. No organization-wide setting yet |
+| 11.10 Platform overview: organizations, usage, system health | DONE | Browser tests pass |
 | 11.11 Platform abuse signals and suspension, audited, no access to tenant tickets | DONE | Database and browser tests pass |
-| 11.12 Support requests workflow | IN PROGRESS | Built, full check still to do |
+| 11.12 Support requests workflow | DONE | Tested in the browser on desktop and phone |
 
 ## 12. Queue engine
 | Item | Status | Notes |
@@ -214,8 +214,8 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 16. Appointments
 | Item | Status | Notes |
 |---|---|---|
-| 16.1 Bookable services, slot length and capacity | DONE | Tested in the browser on desktop and phone |
-| 16.2 Lead time, booking window and cancellation rules | DONE | Tested in the browser on desktop and phone |
+| 16.1 Bookable services, slot length and capacity | DONE | Owner form for slot length and places added and tested |
+| 16.2 Lead time, booking window and cancellation rules | DONE | Owner form for all three rules added and tested |
 | 16.3 Book, reschedule, cancel | DONE | Tested in the browser on desktop and phone |
 | 16.4 No double booking, enforced by a database constraint | DONE | 12 people booking 3 places at once: exactly 3 succeed |
 | 16.5 Check-in into the live queue | DONE | Tested in the browser on desktop and phone |
@@ -225,11 +225,11 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 17. Notifications
 | Item | Status | Notes |
 |---|---|---|
-| 17.1 In-app notifications | IN PROGRESS | Built, full check still to do |
+| 17.1 In-app notifications | DONE | List, unread count and mark as read tested in the browser |
 | 17.2 Browser notifications while the app is open | DONE | Pop-up when called, tested in the browser. The missing worker file is now there |
 | 17.3 PWA push notifications | NOT STARTED |  |
 | 17.4 Email through a verified free provider | DONE | Owner confirmed the message arrived |
-| 17.5 Preferences | NOT STARTED |  |
+| 17.5 Preferences | DONE | Turn, almost my turn, and appointments. Database and browser tests pass |
 | 17.6 Delivery status and in-app fallback | NOT STARTED |  |
 
 ## 18. Analytics and exports
@@ -284,8 +284,8 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 |---|---|---|
 | 22.1 Normalized schema with keys, indexes and constraints | IN PROGRESS | Built, full check still to do |
 | 22.2 Audit events for admin and queue actions | IN PROGRESS | Built, full check still to do |
-| 22.3 Retention setting and clearing of old customer details | IN PROGRESS | Built, full check still to do |
-| 22.4 Delete my account | IN PROGRESS | Built, full check still to do |
+| 22.3 Retention setting and clearing of old customer details | DONE | Owner button added and tested |
+| 22.4 Delete my account | DONE | Tested in the browser: sign-in gone, tickets unlinked |
 | 22.5 Safe labeled seed data | NOT STARTED |  |
 
 ## 23. Security and privacy
@@ -314,7 +314,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 25.3 Database and RLS tests | DONE | Database and browser tests pass |
 | 25.4 End-to-end: customer journey | DONE | Join, get called, get served and leave feedback, on desktop and phone |
 | 25.5 End-to-end: staff journey | DONE | Open counter, call, recall, start and complete, on desktop and phone |
-| 25.6 End-to-end: admin and platform journeys | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
+| 25.6 End-to-end: admin and platform journeys | DONE | Setup, profile, support, roles and platform tested in the browser |
 | 25.7 Failure tests: network, stale session, invalid input, no AI | NOT STARTED |  |
 | 25.8 Console errors, broken links and server log check | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
 
@@ -360,7 +360,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 32.3 Chime and page-title alert when called | IN PROGRESS | Built, full check still to do |
 | 32.4 Service busy-hours chart on public pages | DONE | Part of Plan your visit |
 | 32.5 Step-by-step setup checklist for new organizations | DONE | Database and browser tests pass |
-| 32.6 Copy a branch setup to a new branch | IN PROGRESS | Built, full check still to do |
+| 32.6 Copy a branch setup to a new branch | DONE | Tested in the browser on desktop and phone |
 
 ## 33. Sign-in, registration and role access (current focus)
 The 18 acceptance tests from the owner's specification are 33.9 to 33.26.

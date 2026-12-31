@@ -10,11 +10,11 @@ export const getUser = cache(async () => {
   const { data } = await supabase.auth.getClaims()
   return data ? { id: data.claims.sub, email: String(data.claims.email ?? "") } : null
 })
-export type Profile = { first_name: string | null; last_name: string | null; full_name: string | null; phone: string | null; country: string | null; status: "active" | "suspended"; notify_in_app: boolean; home_organization_id: string | null }
+export type Profile = { first_name: string | null; last_name: string | null; full_name: string | null; phone: string | null; country: string | null; status: "active" | "suspended"; notify_in_app: boolean; notify_near: boolean; notify_appointments: boolean; home_organization_id: string | null }
 export const getProfile = cache(async (): Promise<Profile | null> => {
   const user = await getUser()
   if (!user) return null
-  const { data, error } = await (await createClient()).from("profiles").select("first_name, last_name, full_name, phone, country, status, notify_in_app, home_organization_id").eq("id", user.id).maybeSingle()
+  const { data, error } = await (await createClient()).from("profiles").select("first_name, last_name, full_name, phone, country, status, notify_in_app, notify_near, notify_appointments, home_organization_id").eq("id", user.id).maybeSingle()
   if (error) throw new Error(error.message)
   return data
 })
