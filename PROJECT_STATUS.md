@@ -68,7 +68,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 5. Product ecosystem
 | Item | Status | Notes |
 |---|---|---|
-| 5.1 Responsive web app | DONE | Every page checked at 320, 375, 390, 430, 768, 1024, 1366 and 1920 |
+| 5.1 Responsive web app | DONE | Every main page checked at 320, 375, 390, 430, 768, 1024, 1366 and 1920 |
 | 5.2 Installable PWA with an offline page | DONE | Install files, offline page and recovery tested in the browser |
 | 5.3 Reusable API layer documented for a future Flutter app | NOT STARTED |  |
 | 5.4 Separate experiences: customer, staff, organization admin, platform admin, kiosk, display | DONE | Database and browser tests pass |
@@ -272,12 +272,12 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 21. Responsive and accessible
 | Item | Status | Notes |
 |---|---|---|
-| 21.1 Phone widths: 320, 375, 390, 430 | DONE | Every page checked at 320, 375, 390, 430, 768, 1024, 1366 and 1920 |
-| 21.2 Tablet and desktop widths: 768, 1024, 1366, 1920 | DONE | Every page checked at 320, 375, 390, 430, 768, 1024, 1366 and 1920 |
+| 21.1 Phone widths: 320, 375, 390, 430 | DONE | Every main page checked at 320, 375, 390, 430, 768, 1024, 1366 and 1920 |
+| 21.2 Tablet and desktop widths: 768, 1024, 1366, 1920 | DONE | Every main page checked at 320, 375, 390, 430, 768, 1024, 1366 and 1920 |
 | 21.3 Keyboard navigation and visible focus | DONE | Skip link, menu, dialogs and focus tested by keyboard |
 | 21.4 Screen-reader names, headings and live announcements | NOT STARTED |  |
-| 21.5 Automated accessibility scan on every main page | DONE | Automatic scan on every page |
-| 21.6 Color contrast at WCAG AA | DONE | Automatic scan on every page |
+| 21.5 Automated accessibility scan on every main page | DONE | Automatic scan on every main page |
+| 21.6 Color contrast at WCAG AA | DONE | Automatic scan on every main page |
 
 ## 22. Database and data governance
 | Item | Status | Notes |
