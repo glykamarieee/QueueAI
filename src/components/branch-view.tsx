@@ -5,11 +5,12 @@ import { useCallback } from "react"
 import { dayIn, dayLabel, waitBasis, waitRange, WEEKDAYS } from "@/lib/format"
 import { attempt, call } from "@/lib/supabase/client"
 import type { BranchPublic } from "@/lib/types"
+import { Ask } from "./ask"
 import { BusyHours, type Busy } from "./charts"
 import { ActionButton, useLive } from "./client"
 import { Badge, ButtonLink, Empty, Notice, Panel } from "./ui"
 
-export function BranchView({ initial, busy, signedIn }: { initial: BranchPublic; busy: Busy[]; signedIn: boolean }) {
+export function BranchView({ initial, busy, signedIn, answers }: { initial: BranchPublic; busy: Busy[]; signedIn: boolean; answers: boolean }) {
   const load = useCallback(() => call<BranchPublic | null>("branch_public", { p_code: initial.code }), [initial.code])
   const { data, failed, refresh } = useLive(load, 20, initial)
   const b = data ?? initial
@@ -38,6 +39,7 @@ export function BranchView({ initial, busy, signedIn }: { initial: BranchPublic;
               </li>))}</ul>)}
         </section>
         <div className="space-y-6">
+          {answers && <Panel><h2 className="mb-3 text-xl">Ask a question</h2><Ask place={{ code: b.code }} hint="Answers come from information this place has published." /></Panel>}
           <Panel><h2 className="mb-3 text-xl">Hours</h2>
             {b.hours.length === 0 ? <p className="text-soft">Always open.</p> : <dl className="space-y-1 tabular-nums">{WEEKDAYS.map((d, i) => { const h = b.hours.find((x) => x.weekday === i); return <div key={d} className={`flex justify-between ${i === weekday ? "font-bold" : ""}`}><dt>{d}</dt><dd>{h ? `${h.opens} to ${h.closes}` : "Closed"}</dd></div> })}</dl>}
             {!b.accepting && <p className="mt-3 text-bad">Not taking new tickets at the moment.</p>}

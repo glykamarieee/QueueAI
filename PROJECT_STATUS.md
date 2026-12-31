@@ -1,11 +1,11 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 32%** (76 of 236 tasks done: 76 DONE, 83 IN PROGRESS, 71 NOT STARTED, 6 TESTING)
+**Overall progress: 36%** (85 of 236 tasks done: 85 DONE, 83 IN PROGRESS, 60 NOT STARTED, 8 TESTING)
 <!-- progress:end -->
 
-**Current phase:** Live. Sign-in, registration and role access are published
-**Current task:** Supabase email link settings (owner), then the first real account
+**Current phase:** Assistant and knowledge base
+**Current task:** Next is the planning and insights screens (13 and 14)
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras.
 
@@ -198,18 +198,18 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 15. Assistant, knowledge base and agents
 | Item | Status | Notes |
 |---|---|---|
-| 15.1 Upload PDF, DOCX and TXT with safe validation | NOT STARTED |  |
-| 15.2 Text extraction and chunking | NOT STARTED |  |
-| 15.3 Search with source citations | NOT STARTED |  |
+| 15.1 Upload PDF, DOCX and TXT with safe validation | DONE | File type is checked from its contents, 4 MB limit |
+| 15.2 Text extraction and chunking | DONE | Read with free libraries, tested with real PDF, Word and text files |
+| 15.3 Search with source citations | DONE | Matching passages with their document title |
 | 15.4 Embeddings with pgvector | NOT STARTED | Needs a free embedding model, full-text search is the fallback |
-| 15.5 Delete and re-index documents | NOT STARTED |  |
-| 15.6 Customer assistant | NOT STARTED |  |
-| 15.7 Organization knowledge assistant | NOT STARTED |  |
-| 15.8 Local open model through Ollama, optional | NOT STARTED | gpt-oss:20b is already installed on this computer |
-| 15.9 Honest fallback to search results when no model is available | NOT STARTED |  |
+| 15.5 Delete and re-index documents | DONE | Delete and replace on the Assistant page |
+| 15.6 Customer assistant | DONE | On the branch page, public documents only |
+| 15.7 Organization knowledge assistant | DONE | On the Assistant page and the counter |
+| 15.8 Local open model through Ollama, optional | TESTING | Built and tested with a stand-in model, not yet with a real one |
+| 15.9 Honest fallback to search results when no model is available | DONE | Shows search results, or says nothing was found |
 | 15.10 Agents with limited read-only tools, structured output and audit log | NOT STARTED |  |
-| 15.11 Prompt-injection and cross-tenant tests | NOT STARTED |  |
-| 15.12 Assistant rate limits | NOT STARTED |  |
+| 15.11 Prompt-injection and cross-tenant tests | DONE | Fake instructions, invented sources and other organizations are covered |
+| 15.12 Assistant rate limits | DONE | 15 questions a minute per person, 120 per organization |
 
 ## 16. Appointments
 | Item | Status | Notes |
@@ -228,7 +228,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 17.1 In-app notifications | IN PROGRESS | Built, full check still to do |
 | 17.2 Browser notifications while the app is open | IN PROGRESS | Built, full check still to do |
 | 17.3 PWA push notifications | NOT STARTED |  |
-| 17.4 Email through a verified free provider | NOT STARTED |  |
+| 17.4 Email through a verified free provider | TESTING | Sign-up and password emails go through Gmail. Gmail accepted the test message |
 | 17.5 Preferences | NOT STARTED |  |
 | 17.6 Delivery status and in-app fallback | NOT STARTED |  |
 

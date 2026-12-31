@@ -32,3 +32,6 @@ export function parseAnswer(raw: string, count: number): { answer: string; sourc
     return v.answer.trim() && sources.length ? { answer: v.answer.trim().slice(0, 2000), sources } : null
   } catch { return null }
 }
+
+/** Drops passages that match far fewer words than the best one. */
+export const relevant = <T extends { score: number }>(rows: T[]) => rows.filter((r) => r.score >= (rows[0]?.score ?? 0) * 0.4).slice(0, 4)

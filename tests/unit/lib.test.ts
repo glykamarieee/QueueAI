@@ -24,7 +24,7 @@ describe("roles", () => {
     expect(sectionsFor(who("analyst"))).toEqual(["reports", "activity"])
     expect(sectionsFor(who("analyst", { branch_id: "b" }))).toEqual(["reports"])
     expect(sectionsFor(who("manager", { branch_id: "b" }))).toEqual(["dashboard", "counter", "reports", "settings", "priority", "team"])
-    expect(sectionsFor(who("owner"))).toHaveLength(8)
+    expect(sectionsFor(who("owner"))).toHaveLength(9)
     expect(canOpen(who("admin", { withheld: ["organization.manage"] }), "organization")).toBe(false)
     for (const r of ["owner", "admin", "manager", "staff", "analyst"] as const) expect(canOpen(who(r), homeFor(who(r))!)).toBe(true)
   })

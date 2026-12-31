@@ -57,9 +57,15 @@ insert into platform_admins (user_id) select id from auth.users where email = 'p
 
 Each organization chooses its priority groups and whether they need a document. Picking a group when joining gives no priority by itself. It counts only after an authorized person approves the request online or staff confirm it in person. Documents go to the private `priority-proofs` bucket (JPG, PNG or PDF, up to 4 MB) and open through links that last one minute, only for the customer and reviewers of that organization.
 
+## Assistant
+
+Owners and admins add documents (PDF, Word or text, up to 4 MB each, 50 per organization) under Assistant. Customers can ask questions on the branch page and see public documents only. Staff can ask from the counter and also see team-only documents. The assistant shows the matching parts of the documents and says so when it finds nothing. Questions are not stored.
+
+To get written answers, run an open model with [Ollama](https://ollama.com) and set `OLLAMA_URL` (for example `http://localhost:11434`) and `OLLAMA_MODEL`. Answers that do not cite a given document are thrown away. Without these settings, or when the model is down, the assistant shows search results. The hosted site cannot reach a model on your own computer.
+
 ## Set up Supabase
 
-1. Back up the database, then run the files in `supabase/migrations` in order. Files 0005 to 0009 replace the old open access rules, so deploy the new site at the same time: the old one stops working with them.
+1. Back up the database, then run the files in `supabase/migrations` in order. Files 0005 to 0010 replace the old open access rules, so deploy the new site at the same time: the old one stops working with them.
 2. If an organization existed before these files, give it an owner:
    ```sql
    insert into organization_memberships (organization_id, user_id, role)
@@ -79,7 +85,7 @@ Each organization chooses its priority groups and whether they need a document. 
 | `npm run typecheck`, `npm run lint` | Types and code rules |
 | `npm run test:unit` | Calculations and rules |
 | `npm run test:db` | Migrations, access rules and the queue on a real Postgres |
-| `npm run test:e2e` | A production build in Microsoft Edge: sign-in, registration, roles, priority, layout and accessibility |
+| `npm run test:e2e` | A production build in Microsoft Edge: sign-in, registration, roles, priority, assistant, layout and accessibility |
 
 The local stack imitates Supabase sign-in, email and file storage. The file access rules are the real ones, but the Supabase services themselves are not part of these tests.
 

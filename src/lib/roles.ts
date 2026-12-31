@@ -29,6 +29,7 @@ export const SECTIONS = {
   counter: { label: "Counter", needs: "queue.operate" },
   reports: { label: "Reports", needs: "reports.view" },
   settings: { label: "Branches and services", needs: "branch.manage" },
+  knowledge: { label: "Assistant", needs: "knowledge.manage" },
   priority: { label: "Priority requests", needs: "priority.review" },
   team: { label: "Team", needs: "team.view" },
   activity: { label: "Activity log", needs: "audit.view" },
