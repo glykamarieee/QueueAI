@@ -18,10 +18,15 @@ export default function CustomerPage() {
     })()
   }, [])
 
+  const [joining, setJoining] = useState<string | null>(null)
+
   async function joinQueue(serviceId: string) {
-    await supabase.from("tickets").insert({ service_id: serviceId, status: "waiting" })
+    setJoining(serviceId)
+    const { error } = await supabase.from("tickets").insert({ service_id: serviceId, status: "waiting" })
+    if (error) console.error(error)
     const { data } = await supabase.from("tickets").select("*").order("created_at", { ascending: false }).limit(20)
     setTickets(data ?? [])
+    setJoining(null)
   }
 
   return (
@@ -49,8 +54,8 @@ export default function CustomerPage() {
                     <div className="mt-1 text-sm text-[var(--muted-foreground)]">{s.description}</div>
                   </div>
                 </div>
-                <button onClick={() => joinQueue(s.id)} className="mt-4 w-full py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-foreground)] font-medium hover:opacity-90 transition-opacity">
-                  Join queue
+                <button onClick={() => joinQueue(s.id)} disabled={joining===s.id} className="mt-4 w-full py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-foreground)] font-medium hover:opacity-90 transition-opacity disabled:opacity-50">
+                  {joining===s.id ? "Joining..." : "Join queue"}
                 </button>
               </div>
             ))}
