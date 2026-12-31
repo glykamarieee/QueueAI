@@ -1,11 +1,11 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 45%** (107 of 236 tasks done: 107 DONE, 73 IN PROGRESS, 49 NOT STARTED, 7 TESTING)
+**Overall progress: 53%** (124 of 236 tasks done: 124 DONE, 63 IN PROGRESS, 42 NOT STARTED, 7 TESTING)
 <!-- progress:end -->
 
 **Current phase:** Analytics, prediction and advanced features
-**Current task:** Next is the quieter-times planner for customers and the remaining reports work
+**Current task:** Next are notification choices, appointments for staff, and the remaining failure and security tests
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras.
 
@@ -189,7 +189,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 14.4 Bottleneck discovery | DONE | Dashboard names the queue and the cause |
 | 14.5 Proactive congestion alerts | DONE | Needs attention notice, refreshed every 10 seconds |
 | 14.6 Fairness monitoring | DONE | Fairness between lanes in Reports |
-| 14.7 Customer visit planner: quieter times to come | NOT STARTED |  |
+| 14.7 Customer visit planner: quieter times to come | DONE | Plan your visit on the branch page: pick a day, see quieter hours |
 | 14.8 Intelligent routing to a suitable service or counter | NOT STARTED |  |
 | 14.9 Feedback sentiment and topics | DONE | Comment topics and latest comments in Reports |
 | 14.10 Improvement suggestions based on measured data | DONE | Suggestions in Reports from measured data |
@@ -226,7 +226,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | Item | Status | Notes |
 |---|---|---|
 | 17.1 In-app notifications | IN PROGRESS | Built, full check still to do |
-| 17.2 Browser notifications while the app is open | IN PROGRESS | Built, full check still to do |
+| 17.2 Browser notifications while the app is open | DONE | Pop-up when called, tested in the browser. The missing worker file is now there |
 | 17.3 PWA push notifications | NOT STARTED |  |
 | 17.4 Email through a verified free provider | DONE | Owner confirmed the message arrived |
 | 17.5 Preferences | NOT STARTED |  |
@@ -238,23 +238,23 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 18.1 Volume, throughput, abandonment, no-shows | DONE | Checked in the browser |
 | 18.2 Average, median and 90th percentile wait | DONE | Checked in the browser |
 | 18.3 Service duration and staff workload | DONE | Workload per staff member in Reports |
-| 18.4 Peak demand by hour and weekday | NOT STARTED |  |
+| 18.4 Peak demand by hour and weekday | DONE | Busiest hours and weekdays in Reports |
 | 18.5 Branch and service comparison | DONE | Checked in the browser |
 | 18.6 Customer feedback report | DONE | Ratings, topics and comments |
-| 18.7 Metric definitions, date range and data freshness | IN PROGRESS | Definitions and date range shown. Update time still to add |
-| 18.8 Filter, sort and paginate | NOT STARTED |  |
-| 18.9 CSV export with permission checks | IN PROGRESS | Built, full check still to do |
-| 18.10 PDF and Excel export | NOT STARTED |  |
+| 18.7 Metric definitions, date range and data freshness | DONE | Definitions, date range and update time shown in Reports |
+| 18.8 Filter, sort and paginate | DONE | Reports filter by date and branch and sort. The activity log has pages |
+| 18.9 CSV export with permission checks | DONE | Another organization cannot download it |
+| 18.10 PDF and Excel export | DONE | Excel file opened in Excel. PDF through Print or save as PDF |
 
 ## 19. Kiosk and display
 | Item | Status | Notes |
 |---|---|---|
-| 19.1 Kiosk: choose a service, join, get a ticket and QR | IN PROGRESS | Built, full check still to do |
-| 19.2 Kiosk ticket printing through the browser | IN PROGRESS | Built, full check still to do |
-| 19.3 Kiosk resets itself for the next person | IN PROGRESS | Built, full check still to do |
-| 19.4 Display: called tickets, counters, announcements | IN PROGRESS | Built, full check still to do |
-| 19.5 Voice announcements and high contrast | NOT STARTED |  |
-| 19.6 No personal information on public screens | IN PROGRESS | Built, full check still to do |
+| 19.1 Kiosk: choose a service, join, get a ticket and QR | DONE | Tested in the browser |
+| 19.2 Kiosk ticket printing through the browser | DONE | Prints black on white without the buttons |
+| 19.3 Kiosk resets itself for the next person | DONE | Clears itself after 30 seconds |
+| 19.4 Display: called tickets, counters, announcements | DONE | Tested in the browser |
+| 19.5 Voice announcements and high contrast | DONE | Voice tested in the browser. Dark screen with large text passes the contrast check |
+| 19.6 No personal information on public screens | DONE | Customer names never reach the screen |
 
 ## 20. Design system
 | Item | Status | Notes |
@@ -292,11 +292,11 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | Item | Status | Notes |
 |---|---|---|
 | 23.1 Rate limiting and abuse prevention | IN PROGRESS | Built, full check still to do |
-| 23.2 Security headers and content security policy | NOT STARTED |  |
+| 23.2 Security headers and content security policy | DONE | Sent on every page. The policy blocks other sites. Inline scripts stay allowed because pages are partly prebuilt |
 | 23.3 File upload checks | DONE | Database and browser tests pass |
 | 23.4 Tests: cross-tenant, role escalation, IDOR, injection | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
 | 23.5 Tests: QR abuse, replay, unauthorized export | NOT STARTED |  |
-| 23.6 Dependency review | NOT STARTED |  |
+| 23.6 Dependency review | DONE | npm audit found no known vulnerabilities on Dec 31, 2026 |
 | 23.7 Known risks documented | NOT STARTED |  |
 
 ## 24. Real functionality
@@ -312,8 +312,8 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 25.1 Lint, format and type checks | DONE | Lint, types and 22 unit tests pass |
 | 25.2 Unit tests | DONE | Lint, types and 22 unit tests pass |
 | 25.3 Database and RLS tests | DONE | Database and browser tests pass |
-| 25.4 End-to-end: customer journey | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
-| 25.5 End-to-end: staff journey | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
+| 25.4 End-to-end: customer journey | DONE | Join, get called, get served and leave feedback, on desktop and phone |
+| 25.5 End-to-end: staff journey | DONE | Open counter, call, recall, start and complete, on desktop and phone |
 | 25.6 End-to-end: admin and platform journeys | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
 | 25.7 Failure tests: network, stale session, invalid input, no AI | NOT STARTED |  |
 | 25.8 Console errors, broken links and server log check | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |

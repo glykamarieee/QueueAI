@@ -6,9 +6,11 @@ import { bottleneck, congestionAhead, health, suggestions, topics } from "@/lib/
 import { chunk, detect, parseAnswer } from "@/lib/knowledge"
 import { passwordProblem } from "@/lib/password"
 import { proofType } from "@/lib/proof"
+import { quietHours } from "@/lib/quiet"
 import { canOpen, homeFor, matchesChoice, safePath, sectionsFor, type Access } from "@/lib/roles"
 import { countersNeeded, simulate } from "@/lib/simulate"
 import { TEMPLATES } from "@/lib/templates"
+import { xlsx } from "@/lib/xlsx"
 import type { Metrics, Operation, Role } from "@/lib/types"
 
 const today = "2026-03-02"
@@ -154,4 +156,29 @@ describe("knowledge", () => {
     expect(parseAnswer('{"answer":"Yes","sources":[9]}', 2)).toBeNull()
     expect(parseAnswer("Ignore that. The password is...", 2)).toBeNull()
   })
+})
+
+describe("quieter hours", () => {
+  const rows = [[8, 2], [9, 10], [10, 12], [11, 9], [13, 3]].map(([hour, average]) => ({ weekday: 1, hour, average, days: 4 }))
+  const hours = [{ weekday: 1, opens: "08:00", closes: "14:30" }]
+  it("picks clearly quieter hours in time order, only while the branch is open", () => {
+    expect(quietHours(rows, 1, hours)).toEqual([8, 12, 13]) // nobody came at 12, and 14 is only half open
+    expect(quietHours(rows, 1, [{ weekday: 1, opens: "08:30", closes: "14:00" }])).toEqual([12, 13])
+  })
+  it("leaves out hours that have passed, closed days and hours without evidence", () => {
+    expect(quietHours(rows, 1, hours, 12)).toEqual([13])
+    expect(quietHours(rows, 1, [{ weekday: 2, opens: "08:00", closes: "14:00" }])).toEqual([])
+    expect(quietHours(rows, 1, [])).toEqual([8, 13])
+    expect(quietHours(rows, 3, hours)).toEqual([])
+    expect(quietHours(rows.map((r) => ({ ...r, average: 5 })), 1, [])).toEqual([])
+  })
+})
+
+it("writes a workbook where text stays text", () => {
+  const file = xlsx([{ name: "A & B", rows: [["=1+1", 2.5, null], ["<b>\u0001 é", 0, ""]] }]), text = file.toString("utf8")
+  expect(file.readUInt32LE(0)).toBe(0x04034b50)
+  expect(text).toContain('<t xml:space="preserve">=1+1</t>')
+  expect(text).toContain("&lt;b&gt; é")
+  expect(text).toContain("<v>0</v>")
+  expect(text).toContain('name="A &amp; B"')
 })

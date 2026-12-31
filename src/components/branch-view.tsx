@@ -6,8 +6,9 @@ import { dayIn, dayLabel, waitBasis, waitRange, WEEKDAYS } from "@/lib/format"
 import { attempt, call } from "@/lib/supabase/client"
 import type { BranchPublic } from "@/lib/types"
 import { Ask } from "./ask"
-import { BusyHours, type Busy } from "./charts"
+import type { Busy } from "@/lib/quiet"
 import { ActionButton, useLive } from "./client"
+import { VisitPlanner } from "./visit-planner"
 import { Badge, ButtonLink, Empty, Notice, Panel } from "./ui"
 
 export function BranchView({ initial, busy, signedIn, answers }: { initial: BranchPublic; busy: Busy[]; signedIn: boolean; answers: boolean }) {
@@ -15,6 +16,7 @@ export function BranchView({ initial, busy, signedIn, answers }: { initial: Bran
   const { data, failed, refresh } = useLive(load, 20, initial)
   const b = data ?? initial
   const today = dayIn(b.timezone, new Date(b.as_of))
+  const hour = Number(new Intl.DateTimeFormat("en", { hour: "numeric", hourCycle: "h23", timeZone: b.timezone }).format(new Date(b.as_of)))
   const weekday = new Date(`${today}T00:00:00Z`).getUTCDay()
   return (
     <>
@@ -45,7 +47,7 @@ export function BranchView({ initial, busy, signedIn, answers }: { initial: Bran
             {!b.accepting && <p className="mt-3 text-bad">Not taking new tickets at the moment.</p>}
             {b.holidays.length > 0 && <div className="mt-4 border-t border-line pt-3"><h3 className="text-base">Closed on</h3><ul>{b.holidays.map((h) => <li key={h.day}>{dayLabel(h.day)}: {h.name}</li>)}</ul></div>}
             <p className="mt-3 text-sm text-soft">Times are local to the branch ({b.timezone.replaceAll("_", " ")}).</p></Panel>
-          <BusyHours rows={busy} weekday={weekday} />
+          <VisitPlanner rows={busy} hours={b.hours} today={weekday} hour={hour} />
           <p className="text-sm text-soft">No smartphone? Ask staff at the branch to add you to the queue. <Link className="font-semibold text-navy underline" href={`/kiosk/${b.code}`}>Open the large-button screen</Link></p>
         </div>
       </div>
