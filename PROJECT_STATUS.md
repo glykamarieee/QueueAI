@@ -216,7 +216,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 |---|---|---|
 | 16.1 Bookable services, slot length and capacity | DONE | Owner form for slot length and places added and tested |
 | 16.2 Lead time, booking window and cancellation rules | DONE | Owner form for all three rules added and tested |
-| 16.3 Book, reschedule, cancel | DONE | Tested in the browser on desktop and phone |
+| 16.3 Book, reschedule, cancel | DONE | Tested in the browser on desktop and phone, also at a branch with no opening hours |
 | 16.4 No double booking, enforced by a database constraint | DONE | 12 people booking 3 places at once: exactly 3 succeed |
 | 16.5 Check-in into the live queue | DONE | Tested in the browser on desktop and phone |
 | 16.6 Reminders | DONE | In-app, once within 24 hours, when the customer opens the app. Database tests pass |
