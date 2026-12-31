@@ -1,0 +1,12 @@
+# Vercel does not read every rule in .gitignore, so anything private or local is repeated here.
+.local-stack
+.env
+.env.*
+.next
+.vercel
+node_modules
+supabase
+tests
+test-results
+playwright-report
+coverage
