@@ -1,7 +1,7 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 46%** (108 of 236 tasks done: 108 DONE, 72 IN PROGRESS, 49 NOT STARTED, 7 TESTING)
+**Overall progress: 45%** (107 of 236 tasks done: 107 DONE, 73 IN PROGRESS, 49 NOT STARTED, 7 TESTING)
 <!-- progress:end -->
 
 **Current phase:** Analytics, prediction and advanced features
@@ -241,7 +241,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 18.4 Peak demand by hour and weekday | NOT STARTED |  |
 | 18.5 Branch and service comparison | DONE | Checked in the browser |
 | 18.6 Customer feedback report | DONE | Ratings, topics and comments |
-| 18.7 Metric definitions, date range and data freshness | DONE | Definitions, date range and update time shown in Reports |
+| 18.7 Metric definitions, date range and data freshness | IN PROGRESS | Definitions and date range shown. Update time still to add |
 | 18.8 Filter, sort and paginate | NOT STARTED |  |
 | 18.9 CSV export with permission checks | IN PROGRESS | Built, full check still to do |
 | 18.10 PDF and Excel export | NOT STARTED |  |
