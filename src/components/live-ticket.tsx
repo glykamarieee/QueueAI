@@ -55,7 +55,7 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
     seen.current = calls
     if (!now) return
     chime(); navigator.vibrate?.([200, 100, 200])
-    if ("Notification" in window && Notification.permission === "granted") void navigator.serviceWorker?.getRegistration().then((r) => r?.showNotification(`Your turn: ${t.label}`, { body: title, tag: token, icon: "/icon-192.png", data: { path: `/t/${token}` } })).catch(() => {})
+    if ("Notification" in window && Notification.permission === "granted") void navigator.serviceWorker?.ready.then((r) => r.showNotification(`Your turn: ${t.label}`, { body: title, tag: token, icon: "/icon-192.png", data: { path: `/t/${token}` } })).catch(() => {})
   }, [calls, now, t.label, title, token])
 
   return (

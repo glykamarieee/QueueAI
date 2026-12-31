@@ -10,6 +10,12 @@ test("a customer joins, staff serve them, the screen calls them, and they leave 
   test.setTimeout(120_000)
   const o = await org(), staff = await member(o.id, "staff", o.branch.id), seen = problems(page)
   await page.context().grantPermissions(["notifications"], { origin: baseURL })
+  // Records each pop-up the app asks for and whether the browser accepted it.
+  await page.addInitScript(() => {
+    const sent: string[] = [], show = ServiceWorkerRegistration.prototype.showNotification
+    Object.assign(window, { sent })
+    ServiceWorkerRegistration.prototype.showNotification = function (...a) { return show.apply(this, a).then(() => { sent.push(a[0]) }, (e) => { sent.push(`refused: ${e}`); throw e }) }
+  })
   await page.goto(`/j/${o.service.join_code}`)
   await page.getByLabel("Your name (optional)").fill("Secret Name")
   await page.getByRole("button", { name: "Get my ticket" }).click()
@@ -31,7 +37,7 @@ test("a customer joins, staff serve them, the screen calls them, and they leave 
   await expect(desk.getByText("Secret Name").first()).toBeVisible()
 
   await expect(page.getByText("Go to Counter 1")).toBeVisible()
-  await expect.poll(() => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => n.title))).toEqual([`Your turn: ${label}`])
+  await expect.poll(() => page.evaluate(() => (window as unknown as { sent: string[] }).sent)).toEqual([`Your turn: ${label}`])
   await expect(screen.getByText(label, { exact: true })).toBeVisible()
   await expect.poll(() => screen.evaluate(() => (window as unknown as { said: string[] }).said.join())).toContain("please go to Counter 1")
   expect(await screen.content()).not.toContain("Secret Name")
