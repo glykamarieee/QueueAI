@@ -146,7 +146,7 @@ test("an owner publishes the profile, clears old details and gets an answer from
   await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
   await page.goto(`/o/${o.slug}/organization`)
   await page.getByLabel("Organization Name").fill(name); await page.getByLabel("Description").fill("Walk in or book ahead.")
-  await page.getByLabel("Keep customer names for").fill("30"); await page.getByLabel("List in Find a place").check()
+  await page.getByLabel("Keep customer names for").fill("30"); await page.getByLabel("when this many people are ahead").fill("4"); await page.getByLabel("List in Find a place").check()
   await page.getByRole("button", { name: "Save changes" }).first().click()
   await expect(page.getByText("tickets older than 30 days")).toBeVisible()
   await button(page, "Clear old details").click(); await inDialog(page, "Clear details").click()

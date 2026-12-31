@@ -1,11 +1,11 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 80%** (189 of 236 tasks done: 189 DONE, 27 NOT STARTED, 19 IN PROGRESS, 1 TESTING)
+**Overall progress: 92%** (218 of 236 tasks done: 218 DONE, 10 IN PROGRESS, 7 NOT STARTED, 1 TESTING)
 <!-- progress:end -->
 
 **Current phase:** Testing, security review and documentation
-**Current task:** Next are the security review, seed data and the reference documents
+**Current task:** Final design checks, then the optional extras: push messages, smart routing and read-only agents
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras.
 
@@ -38,23 +38,23 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 2. Project facts and constraints
 | Item | Status | Notes |
 |---|---|---|
-| 2.1 Zero-cost stack: free tiers and open source only | NOT STARTED |  |
+| 2.1 Zero-cost stack: free tiers and open source only | DONE | Supabase free, Vercel Hobby, Gmail sender and open-source packages. Limits in docs/DECISIONS.md |
 | 2.2 Verify free-tier limits for Supabase and Vercel | DONE | Built-in Supabase email: 2 per hour and only to project team members. Real use needs a free SMTP sender |
-| 2.3 Usage limits and safe fallbacks when a service is down or rate-limited | NOT STARTED |  |
-| 2.4 No secrets in code, logs, commits or docs | NOT STARTED |  |
+| 2.3 Usage limits and safe fallbacks when a service is down or rate-limited | DONE | Table of limits and what happens in docs/DECISIONS.md. Lost connection, rate limit and missing model tested |
+| 2.4 No secrets in code, logs, commits or docs | DONE | Whole Git history, tracked files and app code searched on Dec 31, 2026. Nothing found |
 | 2.5 Remove the test password published in README.md | DONE | Removed. Change that password on the live site too |
-| 2.6 Git identity glykamarieee, no unneeded co-author lines | NOT STARTED |  |
+| 2.6 Git identity glykamarieee, no unneeded co-author lines | DONE | All commits by glykamarieee, no co-author lines |
 
 ## 3. Working method
 | Item | Status | Notes |
 |---|---|---|
-| 3.1 Market and competitor research | IN PROGRESS | First pass on Qminder, Waitwhile and QLess |
-| 3.2 Queue operations and optimization research | NOT STARTED |  |
-| 3.3 AI and forecasting approach review | NOT STARTED |  |
-| 3.4 UX and interaction review | NOT STARTED |  |
-| 3.5 Architecture and database review | NOT STARTED |  |
-| 3.6 Security and privacy review | NOT STARTED |  |
-| 3.7 Testing and reliability review | NOT STARTED |  |
+| 3.1 Market and competitor research | DONE | Qminder, Waitwhile and QLess compared from their public pages only |
+| 3.2 Queue operations and optimization research | DONE | Staffing and wait-estimate studies, summarized in docs/DECISIONS.md and docs/AI.md |
+| 3.3 AI and forecasting approach review | DONE | Methods, data and tests in docs/AI.md |
+| 3.4 UX and interaction review | DONE | Waiting research applied to the ticket page. Every page checked at 8 widths |
+| 3.5 Architecture and database review | DONE | docs/REFERENCE.md. Supabase performance check run and its findings fixed |
+| 3.6 Security and privacy review | DONE | docs/DECISIONS.md. Supabase security check, access list and secret search |
+| 3.7 Testing and reliability review | DONE | Test layers and failure tests described in the README |
 
 ## 4. Industry coverage
 | Item | Status | Notes |
@@ -70,7 +70,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 |---|---|---|
 | 5.1 Responsive web app | DONE | Every main page checked at 320, 375, 390, 430, 768, 1024, 1366 and 1920 |
 | 5.2 Installable PWA with an offline page | DONE | Install files, offline page and recovery tested in the browser |
-| 5.3 Reusable API layer documented for a future Flutter app | NOT STARTED |  |
+| 5.3 Reusable API layer documented for a future Flutter app | DONE | API with inputs, codes and live updates in docs/REFERENCE.md. Not yet tried from a Flutter app |
 | 5.4 Separate experiences: customer, staff, organization admin, platform admin, kiosk, display | DONE | Database and browser tests pass |
 
 ## 6. Technology and architecture
@@ -148,7 +148,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 11.6 Weekly schedules and holidays | DONE | Tested in the browser on desktop and phone |
 | 11.7 Priority policy | DONE | Database and browser tests pass |
 | 11.8 Display settings and announcements | DONE | Announcement on branch page and display, tested in the browser |
-| 11.9 Notification settings | IN PROGRESS | Customers choose their own. No organization-wide setting yet |
+| 11.9 Notification settings | DONE | Customers choose theirs. The organization sets how early "Almost your turn" is sent |
 | 11.10 Platform overview: organizations, usage, system health | DONE | Browser tests pass |
 | 11.11 Platform abuse signals and suspension, audited, no access to tenant tickets | DONE | Database and browser tests pass |
 | 11.12 Support requests workflow | DONE | Tested in the browser on desktop and phone |
@@ -170,8 +170,8 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 13. AI, machine learning and prediction
 | Item | Status | Notes |
 |---|---|---|
-| 13.1 Wait-time prediction from service history with a range | IN PROGRESS | Built, full check still to do |
-| 13.2 Service-duration estimates per service | IN PROGRESS | Built, full check still to do |
+| 13.1 Wait-time prediction from service history with a range | DONE | Database tests for both sources, accuracy shown on Planning |
+| 13.2 Service-duration estimates per service | DONE | From the last 100 visits, or the setting until there are 8. Tested |
 | 13.3 Demand forecast by hour | DONE | Planning screen: hourly forecast for today and 6 days ahead |
 | 13.4 Time-based validation against a simple baseline | DONE | Tested on the last 14 days against copying last week; the better one is used and both errors are shown |
 | 13.5 Congestion detection | DONE | Dashboard warns when a queue is in trouble or waits will pass 30 minutes |
@@ -275,34 +275,34 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 21.1 Phone widths: 320, 375, 390, 430 | DONE | Every main page checked at 320, 375, 390, 430, 768, 1024, 1366 and 1920 |
 | 21.2 Tablet and desktop widths: 768, 1024, 1366, 1920 | DONE | Every main page checked at 320, 375, 390, 430, 768, 1024, 1366 and 1920 |
 | 21.3 Keyboard navigation and visible focus | DONE | Skip link, menu, dialogs and focus tested by keyboard |
-| 21.4 Screen-reader names, headings and live announcements | NOT STARTED |  |
+| 21.4 Screen-reader names, headings and live announcements | DONE | One main heading, no skipped levels, a title and named controls on every page, tested. Not tried with a real screen reader |
 | 21.5 Automated accessibility scan on every main page | DONE | Automatic scan on every main page |
 | 21.6 Color contrast at WCAG AA | DONE | Automatic scan on every main page |
 
 ## 22. Database and data governance
 | Item | Status | Notes |
 |---|---|---|
-| 22.1 Normalized schema with keys, indexes and constraints | IN PROGRESS | Built, full check still to do |
-| 22.2 Audit events for admin and queue actions | IN PROGRESS | Built, full check still to do |
+| 22.1 Normalized schema with keys, indexes and constraints | DONE | Every link indexed and every table protected, checked by a test |
+| 22.2 Audit events for admin and queue actions | DONE | Settings, team, access and platform in the audit log, tickets in their history. Tested |
 | 22.3 Retention setting and clearing of old customer details | DONE | Owner button added and tested |
 | 22.4 Delete my account | DONE | Tested in the browser: sign-in gone, tickets unlinked |
-| 22.5 Safe labeled seed data | NOT STARTED |  |
+| 22.5 Safe labeled seed data | DONE | npm run seed, labelled as sample data, local database only |
 
 ## 23. Security and privacy
 | Item | Status | Notes |
 |---|---|---|
-| 23.1 Rate limiting and abuse prevention | IN PROGRESS | Built, full check still to do |
+| 23.1 Rate limiting and abuse prevention | DONE | Limits on joining, booking, inviting, asking and priority requests. Bursts tested |
 | 23.2 Security headers and content security policy | DONE | Sent on every page. The policy blocks other sites. Inline scripts stay allowed because pages are partly prebuilt |
 | 23.3 File upload checks | DONE | Database and browser tests pass |
-| 23.4 Tests: cross-tenant, role escalation, IDOR, injection | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
+| 23.4 Tests: cross-tenant, role escalation, IDOR, injection | DONE | Every team function called with real IDs from outside: nothing returned or changed |
 | 23.5 Tests: QR abuse, replay, unauthorized export | DONE | Replaced codes, bursts, repeated requests and report downloads tested |
 | 23.6 Dependency review | DONE | npm audit found no known vulnerabilities on Dec 31, 2026 |
-| 23.7 Known risks documented | NOT STARTED |  |
+| 23.7 Known risks documented | DONE | docs/DECISIONS.md |
 
 ## 24. Real functionality
 | Item | Status | Notes |
 |---|---|---|
-| 24.1 Every control works or is removed | NOT STARTED |  |
+| 24.1 Every control works or is removed | DONE | Every button and form used in a browser test. The last ten were added on Dec 31, 2026 |
 | 24.2 Loading, success, error and empty states on every workflow | DONE | Failures tested at joining, tickets and the counter |
 | 24.3 Success shown only after the server confirms | DONE | Database and browser tests pass |
 
@@ -327,7 +327,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 27. Deployment
 | Item | Status | Notes |
 |---|---|---|
-| 27.1 Migrations ready for Supabase | DONE | Files 0001 to 0009, steps in the README |
+| 27.1 Migrations ready for Supabase | DONE | Files 0001 to 0015, steps in the README |
 | 27.2 Apply migrations to the live Supabase project | DONE | Files 0005 to 0009 applied to the live database, existing data kept |
 | 27.3 Vercel environment and production build | DONE | Production build on Vercel, running in Singapore next to the database |
 | 27.4 Deploy and verify the live site | DONE | https://queueai-app.vercel.app, 13 pages checked on desktop and phone sizes |
@@ -335,12 +335,12 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 28. Documentation
 | Item | Status | Notes |
 |---|---|---|
-| 28.1 README: setup, environment names, tests, deployment, troubleshooting | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
-| 28.2 Feature status matrix | NOT STARTED |  |
-| 28.3 Database, roles, ticket states and API reference | NOT STARTED |  |
-| 28.4 AI methods, data sources and evaluation | NOT STARTED |  |
-| 28.5 Free-tier limits, security decisions, known limitations | NOT STARTED |  |
-| 28.6 Handover | NOT STARTED |  |
+| 28.1 README: setup, environment names, tests, deployment, troubleshooting | DONE | Architecture, setup, sample data, tests, deployment and troubleshooting |
+| 28.2 Feature status matrix | DONE | In docs/HANDOVER.md, details in this file |
+| 28.3 Database, roles, ticket states and API reference | DONE | docs/REFERENCE.md |
+| 28.4 AI methods, data sources and evaluation | DONE | docs/AI.md |
+| 28.5 Free-tier limits, security decisions, known limitations | DONE | docs/DECISIONS.md |
+| 28.6 Handover | DONE | docs/HANDOVER.md |
 
 ## 29. Definition of done
 | Item | Status | Notes |

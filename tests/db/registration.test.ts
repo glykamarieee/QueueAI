@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { describe, expect, it } from "vitest"
 import { PERMISSIONS } from "@/lib/roles"
-import { admin, as, join, member, org, rpc, ticket, user } from "./helpers"
+import { admin, as, join, member, org, pool, rpc, ticket, user } from "./helpers"
 
 const services = JSON.stringify([{ name: "General", prefix: "G", minutes: 5 }])
 const signup = async (meta: object, confirmed = true) => (await admin<{ id: string }>("insert into auth.users (email, raw_user_meta_data, email_confirmed_at) values ($1, $2, $3) returning id", [`${randomUUID()}@example.test`, meta, confirmed ? new Date() : null]))[0].id
@@ -29,6 +29,18 @@ describe("registration", () => {
   })
 })
 
+it("closing sign-ups stops new organizations, and only the platform can do it", async () => {
+  const boss = await user(), someone = await user()
+  await admin("insert into platform_admins values ($1)", [boss])
+  await expect(rpc(someone, "save_platform_settings", { p_organization_signup: false, p_announcement: null })).rejects.toThrow("NOT_ALLOWED")
+  const c = await pool.connect()
+  try {
+    await c.query("begin") // undone at the end, so other tests are not affected
+    const be = (id: string) => c.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: id, role: "authenticated" })])
+    await be(boss); await c.query("select save_platform_settings(false, null)")
+    await be(someone); await expect(c.query(`select create_organization('Late Org', 'other', 'UTC', 'Main', '[{"name":"General","prefix":"G","minutes":5}]')`)).rejects.toThrow("SIGNUP_CLOSED")
+  } finally { await c.query("rollback"); c.release() }
+})
 describe("permissions", () => {
   it("the menu rules in the app match the database exactly", async () => {
     const rows = await admin<{ role: string; list: string[] }>("select role, array_agg(permission order by permission) list from role_permissions group by role")

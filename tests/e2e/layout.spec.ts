@@ -10,6 +10,11 @@ async function check(page: Page, path: string, name: string) {
   await page.goto(path)
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await page.waitForLoadState("networkidle", { timeout: 3000 }).catch(() => {})
+  // Screen-reader users move by title and headings: one main heading, no skipped levels, a title of its own.
+  const levels = await page.evaluate(() => [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].filter((h) => h.checkVisibility()).map((h) => Number(h.tagName[1])))
+  expect(levels.filter((l) => l === 1), `${name} main headings`).toHaveLength(1)
+  levels.forEach((l, i) => expect(l - (levels[i - 1] ?? 0), `${name} headings ${levels}`).toBeLessThanOrEqual(i ? 1 : 2))
+  expect((await page.title()).trim(), `${name} title`).not.toBe("")
   for (const width of SIZES) {
     await page.setViewportSize({ width, height: 900 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${name} at ${width}`).toBeLessThanOrEqual(0)

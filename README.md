@@ -2,7 +2,15 @@
 
 Queue management for any place with a line: clinics, schools, government offices, banks, shops, restaurants and more. Customers join from a phone, a kiosk or with staff help, and follow their place live.
 
-Progress is tracked in [PROJECT_STATUS.md](PROJECT_STATUS.md).
+It is a Next.js site on Vercel with Supabase for data, sign-in and files. All queue rules and permissions are enforced inside the database.
+
+| Read | For |
+|---|---|
+| [docs/HANDOVER.md](docs/HANDOVER.md) | Feature status, what the owner still has to do, everyday tasks |
+| [docs/REFERENCE.md](docs/REFERENCE.md) | Database, roles, ticket states, API |
+| [docs/AI.md](docs/AI.md) | How predictions and the assistant work, and their limits |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Free-plan limits, choices, security, known risks |
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | Every task and its status |
 
 ## Run it on your computer
 
@@ -22,6 +30,8 @@ Create `.env.local` with these names. Never commit this file.
 | `NEXT_PUBLIC_SITE_URL` | Optional. Public address used in emails, for example `https://queue.example.com` |
 
 To work without a Supabase project, run `npm run stack` and use the two values it prints. It needs PostgREST v14.18 in `.local-stack/postgrest/`; the command shows the download address if it is missing. Emails from this local stack are listed at `http://localhost:54321/test/outbox`.
+
+Run `npm run seed` in a second window to fill the local stack with a sample clinic, six weeks of made-up visits and one account per role. It prints the accounts. It can only reach the database on your computer.
 
 ## Accounts and roles
 
@@ -73,7 +83,7 @@ Owners, admins, managers and analysts see expected customers per hour, how many 
 
 ## Set up Supabase
 
-1. Back up the database, then run the files in `supabase/migrations` in order. Files 0005 to 0013 replace the old open access rules, so deploy the new site at the same time: the old one stops working with them.
+1. Back up the database, then run the files in `supabase/migrations` in order. Files 0005 to 0015 replace the old open access rules, so deploy the new site at the same time: the old one stops working with them.
 2. If an organization existed before these files, give it an owner:
    ```sql
    insert into organization_memberships (organization_id, user_id, role)
@@ -92,10 +102,25 @@ Owners, admins, managers and analysts see expected customers per hour, how many 
 |---|---|
 | `npm run typecheck`, `npm run lint` | Types and code rules |
 | `npm run test:unit` | Calculations and rules |
-| `npm run test:db` | Migrations, access rules and the queue on a real Postgres |
-| `npm run test:e2e` | A production build in Microsoft Edge: sign-in, registration, roles, priority, assistant, planning, the full visit from joining to feedback, kiosk, display, appointments, ticket scanning, posters, layout and accessibility |
+| `npm run test:db` | Migrations, access rules, attempts from other organizations and the queue on a real Postgres |
+| `npm run test:e2e` | A production build in Microsoft Edge: sign-in, registration, roles, priority, assistant, planning, the full visit from joining to feedback, kiosk, display, appointments, ticket scanning, posters, every settings screen, lost connections, layout at 8 widths and accessibility |
 
 The local stack imitates Supabase sign-in, email and file storage. The file access rules are the real ones, but the Supabase services themselves are not part of these tests.
+
+The browser tests refuse to start when the build points at a hosted database.
+
+## When something goes wrong
+
+| Problem | Try |
+|---|---|
+| Nothing loads on the live site | Open the project in Supabase. Free projects pause after a week without use and have to be resumed |
+| "The local stack is not running" | Keep `npm run stack` open in another window |
+| "PostgREST did not start" | Check that ports 54321, 54322 and 54329 are free |
+| "This build does not use the local test database" | Run `npm run test:e2e` without `--no-build` |
+| Confirmation emails do not arrive | Check spam, then the SMTP settings and the Auth logs in Supabase |
+| A confirmation link says it is not valid | Open it in the browser that asked for it, or do step 6 above |
+| Appointment times or ticket numbers are off by hours | Set the time zone under Organization |
+| No forecast | It needs 21 days and 100 visits |
 
 ## Known limits
 

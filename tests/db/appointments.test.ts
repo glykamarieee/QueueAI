@@ -86,6 +86,20 @@ it("each notification choice silences only its own kind", async () => {
   expect(await titles(turn)).toEqual(["Almost your turn"])
   expect(await titles(all)).toEqual(["Almost your turn", "It's your turn", "Visit complete"])
 })
+it("the organization decides how early the almost-your-turn message is sent", async () => {
+  const o = await org(), staff = await member(o.id, "staff"), admins = await member(o.id, "admin")
+  await expect(as(o.owner, "update organizations set near_count = 0 where id = $1", [o.id])).rejects.toThrow()
+  await as(staff, "update organizations set near_count = 9 where id = $1", [o.id])
+  await as(admins, "update organizations set near_count = 4 where id = $1", [o.id])
+  expect(await admin("select near_count from organizations where id = $1", [o.id])).toEqual([{ near_count: 4 }])
+  await rpc(staff, "open_counter", { p_counter: o.counters[0] })
+  const people = await Promise.all(Array.from({ length: 7 }, () => user()))
+  for (const u of people) await rpc(u, "join_queue", { p_code: o.service.join_code, p_source: "web" })
+  await rpc(staff, "call_next", { p_counter: o.counters[0] })
+  // The first is called. The next five have 0 to 4 people ahead, the last has 5.
+  const told = await Promise.all(people.map(async (u) => (await as(u, "select 1 from notifications where title like 'Almost%'")).length))
+  expect(told).toEqual([0, 1, 1, 1, 1, 1, 0])
+})
 it("a branch without opening hours can be booked all day, and a day off or closed date cannot", async () => {
   const o = await org([{ name: "Consult", prefix: "C", minutes: 30, appointments: true }])
   await admin("update services set slot_minutes = 30 where id = $1", [o.service.id])

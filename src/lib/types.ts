@@ -27,7 +27,7 @@ export type DirectoryRow = { code: string; branch: string; organization: string;
 export type MyTicket = { token: string; label: string; status: TicketStatus; service: string; branch: string; organization: string; branch_code: string; created_at: string; ahead: number | null; rated: boolean }
 export type MyAppointment = { id: string; service: string; service_code: string; branch: string; organization: string; timezone: string; starts_at: string; status: string; can_change: boolean; can_check_in: boolean }
 
-export type Organization = { id: string; name: string; slug: string; industry: string; description: string | null; timezone: string; is_public: boolean; status: "active" | "suspended"; retention_days: number; phone: string | null; country: string | null; address: string | null }
+export type Organization = { id: string; name: string; slug: string; industry: string; description: string | null; timezone: string; is_public: boolean; status: "active" | "suspended"; retention_days: number; near_count: number; phone: string | null; country: string | null; address: string | null }
 export type Branch = { id: string; organization_id: string; name: string; address: string | null; timezone: string | null; announcement: string | null; is_active: boolean; accepting: boolean; join_code: string }
 export type Service = {
   id: string; branch_id: string; name: string; description: string | null; prefix: string; default_minutes: number; capacity: number | null; is_active: boolean; is_paused: boolean
