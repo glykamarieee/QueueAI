@@ -37,6 +37,7 @@ test("a customer joins, staff serve them, the screen calls them, and they leave 
   expect(await screen.content()).not.toContain("Secret Name")
   await accessible(screen)
 
+  await desk.waitForTimeout(3100) // a second call within 3 seconds counts as a double tap
   await desk.getByRole("button", { name: "Recall" }).click()
   await expect(page.getByText("This is a repeat call. Please go now.")).toBeVisible()
   await desk.getByRole("button", { name: "Start service" }).click()
