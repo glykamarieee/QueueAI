@@ -61,6 +61,8 @@ update services s set organization_id = b.organization_id from branches b
 update services s set branch_id = (
     select b.id from branches b where b.organization_id = s.organization_id order by b.created_at, b.id limit 1)
   where s.branch_id is null and s.organization_id is not null;
+-- Give them their own ticket letter, so numbers of two services differ.
+update services set prefix = upper(left(name, 1)) where name ~ '^[A-Za-z0-9]';
 
 alter table services drop constraint if exists services_branch_same_org;
 alter table services add constraint services_branch_same_org
@@ -75,6 +77,8 @@ alter table profiles
   add column if not exists status text not null default 'active' check (status in ('active', 'suspended')),
   add column if not exists notify_in_app boolean not null default true,
   add column if not exists notify_browser boolean not null default false;
+-- Accounts made before the sign-up trigger existed have no profile yet.
+insert into profiles (id, email) select id, email from auth.users on conflict (id) do nothing;
 
 -- ---------------------------------------------------------------- new tables
 -- What each role may do. Changed only by migrations, never by the app.
