@@ -4,12 +4,12 @@ import { useCallback, useState } from "react"
 import { addDays, dayLabel, duration, time } from "@/lib/format"
 import { attempt, call } from "@/lib/supabase/client"
 import type { ServicePublic } from "@/lib/types"
-import { ActionForm, useLive } from "./client"
+import { ActionForm, useEarlyChoice, useLive } from "./client"
 import { Empty, Field, Input, Notice, Skeleton, Textarea } from "./ui"
 type Slot = { starts_at: string; remaining: number }
 export function Booking({ service: s, today, move }: { service: ServicePublic; today: string; move?: string }) {
-  const [day, setDay] = useState(today)
-  return <div className="space-y-6"><Field label="Day" hint={`You can book up to ${s.window_days} days ahead.`}><Input type="date" value={day} min={today} max={addDays(today, s.window_days)} onChange={(e) => e.target.value && setDay(e.target.value)} className="max-w-60" /></Field><Slots key={day} s={s} day={day} move={move} /></div>
+  const [day, setDay] = useState(today), field = useEarlyChoice<HTMLInputElement>(today, setDay)
+  return <div className="space-y-6"><Field label="Day" hint={`You can book up to ${s.window_days} days ahead.`}><Input ref={field} type="date" value={day} min={today} max={addDays(today, s.window_days)} onChange={(e) => e.target.value && setDay(e.target.value)} className="max-w-60" /></Field><Slots key={day} s={s} day={day} move={move} /></div>
 }
 function Slots({ s, day, move }: { s: ServicePublic; day: string; move?: string }) {
   const router = useRouter()

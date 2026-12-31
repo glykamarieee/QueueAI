@@ -109,3 +109,15 @@ test("QR posters print, download and point to the right place; replaced codes st
   await loginAs(page, await member(o.id, "staff", o.branch.id), "Staff"); await expect(page).toHaveURL(/counter/)
   await page.goto(`/poster/${o.slug}`); await expect(page).toHaveURL(/counter/)
 })
+
+test("a day picked before the page has finished loading is the day that gets offered", async ({ page }) => {
+  const o = await org(), cora = await user("Cora"), day = new Date(Date.now() + 2 * 864e5)
+  await admin("update services set appointments_enabled = true where id = $1", [o.service.id])
+  await loginAs(page, cora); await expect(page).toHaveURL(/customer$/)
+  await page.route("**/_next/static/**/*.js*", async (r) => { await new Promise((ok) => setTimeout(ok, 2500)); await r.continue() })
+  await page.goto(`/book/${o.service.join_code}`, { waitUntil: "commit" })
+  await page.locator("input[type=date]").fill(day.toISOString().slice(0, 10))
+  const long = new Intl.DateTimeFormat("en", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(day)
+  await expect(page.getByRole("group", { name: `Time on ${long}` })).toBeVisible()
+  await expect(page.locator("input[type=date]")).toHaveValue(day.toISOString().slice(0, 10))
+})

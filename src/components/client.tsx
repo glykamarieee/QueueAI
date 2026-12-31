@@ -156,6 +156,14 @@ export function useLive<T>(load: () => Promise<T>, seconds: number, initial: T |
   return { data, failed, refresh: useCallback(() => kick.current(), []) }
 }
 
+/** On a slow connection people can change a field before the page has finished loading. The browser keeps
+ *  their choice but the app never hears about it, so this passes it on once the page is ready. */
+export function useEarlyChoice<T extends HTMLInputElement | HTMLSelectElement>(current: string, apply: (value: string) => void) {
+  const field = useRef<T>(null), start = useRef({ current, apply })
+  useEffect(() => { const v = field.current?.value; if (v && v !== start.current.current) start.current.apply(v) }, [])
+  return field
+}
+
 /** Reloads the server data of the current page after a change. */
 export function useSaved() {
   const router = useRouter()

@@ -4,7 +4,7 @@ import { useState } from "react"
 import { dayLabel, WEEKDAYS } from "@/lib/format"
 import { attempt, save } from "@/lib/supabase/client"
 import type { Branch, Counter, Member, Result, Service } from "@/lib/types"
-import { ActionButton, ActionForm, CopyButton, ModalButton, useSaved } from "./client"
+import { ActionButton, ActionForm, CopyButton, ModalButton, useEarlyChoice, useSaved } from "./client"
 import { Qr } from "./qr"
 import { Badge, ButtonLink, Check, Empty, Field, Input, Panel, Select, Textarea } from "./ui"
 
@@ -14,8 +14,8 @@ export type Holiday = { id: string; day: string; name: string }
 const title = (t: string, action?: React.ReactNode) => <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl">{t}</h2>{action}</div>
 
 export function BranchPicker({ branches, current, base }: { branches: Branch[]; current: string; base: string }) {
-  const router = useRouter()
-  return <Field label="Branch" className="w-full max-w-xs"><Select value={current} onChange={(e) => router.push(`${base}?branch=${e.target.value}`)}>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}{b.is_active ? "" : " (closed)"}</option>)}</Select></Field>
+  const router = useRouter(), go = (id: string) => router.push(`${base}?branch=${id}`), field = useEarlyChoice<HTMLSelectElement>(current, go)
+  return <Field label="Branch" className="w-full max-w-xs"><Select ref={field} value={current} onChange={(e) => go(e.target.value)}>{branches.map((b) => <option key={b.id} value={b.id}>{b.name}{b.is_active ? "" : " (closed)"}</option>)}</Select></Field>
 }
 export function AddBranch({ from, base }: { from: Branch; base: string }) {
   const router = useRouter()
