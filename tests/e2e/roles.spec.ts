@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test"
 import { admin, loginAs, member, org, user } from "./helpers"
 
-const SECTIONS = ["dashboard", "counter", "reports", "settings", "knowledge", "priority", "team", "activity", "organization"]
+const SECTIONS = ["dashboard", "counter", "reports", "planning", "settings", "knowledge", "priority", "team", "activity", "organization"]
 const CASES = [
   { role: "staff", choice: "Staff", home: "counter", title: "Staff dashboard", open: ["counter"] },
-  { role: "manager", choice: "Branch Manager", home: "dashboard", title: "Branch dashboard", open: ["dashboard", "counter", "reports", "settings", "priority", "team"] },
-  { role: "analyst", choice: "Staff", home: "reports", title: "Analytics dashboard", open: ["reports", "activity"] },
+  { role: "manager", choice: "Branch Manager", home: "dashboard", title: "Branch dashboard", open: ["dashboard", "counter", "reports", "planning", "settings", "priority", "team"] },
+  { role: "analyst", choice: "Staff", home: "reports", title: "Analytics dashboard", open: ["reports", "planning", "activity"] },
   { role: "admin", choice: "Organization Admin", home: "dashboard", title: "Organization dashboard", open: SECTIONS },
   { role: "owner", choice: "Organization Admin", home: "dashboard", title: "Organization owner dashboard", open: SECTIONS },
 ]

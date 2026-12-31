@@ -8,6 +8,8 @@ export function duration(seconds: number | null | undefined): string {
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`
 }
 
+export const people = (n: number) => `${n} ${n === 1 ? "person" : "people"}`
+
 /** Shows a wait as a range, because it is an estimate. */
 export function waitRange(e: Estimate): string {
   if (e.seconds < 60) return "Under 1 min"

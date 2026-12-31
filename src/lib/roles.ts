@@ -28,6 +28,7 @@ export const SECTIONS = {
   dashboard: { label: "Dashboard", needs: "branch.manage" },
   counter: { label: "Counter", needs: "queue.operate" },
   reports: { label: "Reports", needs: "reports.view" },
+  planning: { label: "Planning", needs: "reports.view" },
   settings: { label: "Branches and services", needs: "branch.manage" },
   knowledge: { label: "Assistant", needs: "knowledge.manage" },
   priority: { label: "Priority requests", needs: "priority.review" },

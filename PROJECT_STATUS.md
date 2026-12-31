@@ -1,11 +1,11 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 36%** (85 of 236 tasks done: 85 DONE, 83 IN PROGRESS, 60 NOT STARTED, 8 TESTING)
+**Overall progress: 46%** (108 of 236 tasks done: 108 DONE, 72 IN PROGRESS, 49 NOT STARTED, 7 TESTING)
 <!-- progress:end -->
 
-**Current phase:** Assistant and knowledge base
-**Current task:** Next is the planning and insights screens (13 and 14)
+**Current phase:** Analytics, prediction and advanced features
+**Current task:** Next is the quieter-times planner for customers and the remaining reports work
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras.
 
@@ -172,28 +172,28 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 |---|---|---|
 | 13.1 Wait-time prediction from service history with a range | IN PROGRESS | Built, full check still to do |
 | 13.2 Service-duration estimates per service | IN PROGRESS | Built, full check still to do |
-| 13.3 Demand forecast by hour | IN PROGRESS | Calculations built and tested, no screen yet |
-| 13.4 Time-based validation against a simple baseline | IN PROGRESS | Calculations built and tested, no screen yet |
-| 13.5 Congestion detection | NOT STARTED |  |
-| 13.6 Staffing recommendation, decision left to people | NOT STARTED |  |
-| 13.7 Anomaly detection | IN PROGRESS | Calculations built and tested, no screen yet |
-| 13.8 Accuracy, data quality and drift tracking with model versions | NOT STARTED |  |
-| 13.9 Clear fallback and explanation when data is too thin | NOT STARTED |  |
+| 13.3 Demand forecast by hour | DONE | Planning screen: hourly forecast for today and 6 days ahead |
+| 13.4 Time-based validation against a simple baseline | DONE | Tested on the last 14 days against copying last week; the better one is used and both errors are shown |
+| 13.5 Congestion detection | DONE | Dashboard warns when a queue is in trouble or waits will pass 30 minutes |
+| 13.6 Staffing recommendation, decision left to people | DONE | Counters to consider per hour for a chosen wait goal. Nothing changes by itself |
+| 13.7 Anomaly detection | DONE | Unusual days on the Planning screen |
+| 13.8 Accuracy, data quality and drift tracking with model versions | DONE | Estimate error, range hit rate, comparison and 7-day drift on Planning |
+| 13.9 Clear fallback and explanation when data is too thin | DONE | Planning says what is missing until there are 21 days and 100 visits |
 
 ## 14. Advanced features
 | Item | Status | Notes |
 |---|---|---|
-| 14.1 Queue digital twin built from live and recent data | NOT STARTED |  |
-| 14.2 What-if simulator: counters, demand, service speed | IN PROGRESS | Calculations built and tested, no screen yet |
-| 14.3 Queue health score with visible formula | IN PROGRESS | Calculations built and tested, no screen yet |
-| 14.4 Bottleneck discovery | IN PROGRESS | Calculations built and tested, no screen yet |
-| 14.5 Proactive congestion alerts | NOT STARTED |  |
-| 14.6 Fairness monitoring | NOT STARTED |  |
+| 14.1 Queue digital twin built from live and recent data | DONE | Simulator starts from live counters, arrivals, visit length and people waiting |
+| 14.2 What-if simulator: counters, demand, service speed | DONE | What if? on Planning, tested in the browser |
+| 14.3 Queue health score with visible formula | DONE | Health score on the dashboard with the formula explained |
+| 14.4 Bottleneck discovery | DONE | Dashboard names the queue and the cause |
+| 14.5 Proactive congestion alerts | DONE | Needs attention notice, refreshed every 10 seconds |
+| 14.6 Fairness monitoring | DONE | Fairness between lanes in Reports |
 | 14.7 Customer visit planner: quieter times to come | NOT STARTED |  |
 | 14.8 Intelligent routing to a suitable service or counter | NOT STARTED |  |
-| 14.9 Feedback sentiment and topics | NOT STARTED |  |
-| 14.10 Improvement suggestions based on measured data | NOT STARTED |  |
-| 14.11 Experimental features labeled | NOT STARTED |  |
+| 14.9 Feedback sentiment and topics | DONE | Comment topics and latest comments in Reports |
+| 14.10 Improvement suggestions based on measured data | DONE | Suggestions in Reports from measured data |
+| 14.11 Experimental features labeled | DONE | Simulator has an Experimental label |
 
 ## 15. Assistant, knowledge base and agents
 | Item | Status | Notes |
@@ -228,20 +228,20 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 17.1 In-app notifications | IN PROGRESS | Built, full check still to do |
 | 17.2 Browser notifications while the app is open | IN PROGRESS | Built, full check still to do |
 | 17.3 PWA push notifications | NOT STARTED |  |
-| 17.4 Email through a verified free provider | TESTING | Sign-up and password emails go through Gmail. Gmail accepted the test message |
+| 17.4 Email through a verified free provider | DONE | Owner confirmed the message arrived |
 | 17.5 Preferences | NOT STARTED |  |
 | 17.6 Delivery status and in-app fallback | NOT STARTED |  |
 
 ## 18. Analytics and exports
 | Item | Status | Notes |
 |---|---|---|
-| 18.1 Volume, throughput, abandonment, no-shows | IN PROGRESS | Built, full check still to do |
-| 18.2 Average, median and 90th percentile wait | IN PROGRESS | Built, full check still to do |
-| 18.3 Service duration and staff workload | IN PROGRESS | Built, full check still to do |
+| 18.1 Volume, throughput, abandonment, no-shows | DONE | Checked in the browser |
+| 18.2 Average, median and 90th percentile wait | DONE | Checked in the browser |
+| 18.3 Service duration and staff workload | DONE | Workload per staff member in Reports |
 | 18.4 Peak demand by hour and weekday | NOT STARTED |  |
-| 18.5 Branch and service comparison | IN PROGRESS | Built, full check still to do |
-| 18.6 Customer feedback report | IN PROGRESS | Built, full check still to do |
-| 18.7 Metric definitions, date range and data freshness | NOT STARTED |  |
+| 18.5 Branch and service comparison | DONE | Checked in the browser |
+| 18.6 Customer feedback report | DONE | Ratings, topics and comments |
+| 18.7 Metric definitions, date range and data freshness | DONE | Definitions, date range and update time shown in Reports |
 | 18.8 Filter, sort and paginate | NOT STARTED |  |
 | 18.9 CSV export with permission checks | IN PROGRESS | Built, full check still to do |
 | 18.10 PDF and Excel export | NOT STARTED |  |

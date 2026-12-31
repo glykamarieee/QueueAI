@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest"
 import { explain } from "@/lib/errors"
 import { forecast, unusualDays, type HourCount } from "@/lib/forecast"
 import { addDays, csv, dayIn, duration, waitRange } from "@/lib/format"
-import { bottleneck, health, topics } from "@/lib/health"
+import { bottleneck, congestionAhead, health, suggestions, topics } from "@/lib/health"
 import { chunk, detect, parseAnswer } from "@/lib/knowledge"
 import { passwordProblem } from "@/lib/password"
 import { proofType } from "@/lib/proof"
 import { canOpen, homeFor, matchesChoice, safePath, sectionsFor, type Access } from "@/lib/roles"
 import { countersNeeded, simulate } from "@/lib/simulate"
 import { TEMPLATES } from "@/lib/templates"
-import type { Operation, Role } from "@/lib/types"
+import type { Metrics, Operation, Role } from "@/lib/types"
 
 const today = "2026-03-02"
 const history = (days: number, count: (day: string, hour: number, i: number) => number): HourCount[] =>
@@ -21,10 +21,10 @@ describe("roles", () => {
   const who = (role: Role, x: Partial<Access> = {}): Access => ({ role, branch_id: null, withheld: [], ...x })
   it("each role sees only its own sections", () => {
     expect(sectionsFor(who("staff"))).toEqual(["counter"])
-    expect(sectionsFor(who("analyst"))).toEqual(["reports", "activity"])
-    expect(sectionsFor(who("analyst", { branch_id: "b" }))).toEqual(["reports"])
-    expect(sectionsFor(who("manager", { branch_id: "b" }))).toEqual(["dashboard", "counter", "reports", "settings", "priority", "team"])
-    expect(sectionsFor(who("owner"))).toHaveLength(9)
+    expect(sectionsFor(who("analyst"))).toEqual(["reports", "planning", "activity"])
+    expect(sectionsFor(who("analyst", { branch_id: "b" }))).toEqual(["reports", "planning"])
+    expect(sectionsFor(who("manager", { branch_id: "b" }))).toEqual(["dashboard", "counter", "reports", "planning", "settings", "priority", "team"])
+    expect(sectionsFor(who("owner"))).toHaveLength(10)
     expect(canOpen(who("admin", { withheld: ["organization.manage"] }), "organization")).toBe(false)
     for (const r of ["owner", "admin", "manager", "staff", "analyst"] as const) expect(canOpen(who(r), homeFor(who(r))!)).toBe(true)
   })
@@ -112,6 +112,22 @@ describe("health", () => {
     expect(health(op({ waiting: 9, longest_wait: 3600, joined_hour: 30 }))).toMatchObject({ score: 20, level: "act" })
     expect(bottleneck([op({}), op({ id: "2", waiting: 9, longest_wait: 3000, joined_hour: 30 })])?.o.id).toBe("2")
     expect(bottleneck([op({ waiting: 1 })])).toBeNull()
+  })
+  it("warns before waits get long, not when all is calm or already late", () => {
+    expect(congestionAhead(op({ waiting: 5, joined_hour: 30 }))).toBe(true)
+    expect(congestionAhead(op({ waiting: 1, joined_hour: 4 }))).toBe(false)
+    expect(congestionAhead(op({}))).toBe(false)
+    expect(congestionAhead(op({ waiting: 5, joined_hour: 30, longest_wait: 2400 }))).toBe(false)
+    expect(congestionAhead(op({ waiting: 5, joined_hour: 30, open_counters: 0, capacity: 0 }))).toBe(false)
+    // One counter shared by three services is slower for each of them.
+    expect(congestionAhead(op({ waiting: 3, joined_hour: 4 }))).toBe(false)
+    expect(congestionAhead(op({ waiting: 3, joined_hour: 4, capacity: 1 / 3 }))).toBe(true)
+  })
+  it("suggests only what enough numbers support", () => {
+    const m = { joined: 50, completed: 30, cancelled: 2, no_show: 10, by_service: [], fairness: [], feedback: { n: 0, avg: null, counts: {} } } as unknown as Metrics
+    expect(suggestions(m, duration).map((s) => s.title)).toEqual(["Many people miss their turn"])
+    expect(suggestions({ ...m, joined: 5, completed: 1, no_show: 3 }, duration)).toEqual([])
+    expect(suggestions({ ...m, no_show: 0, fairness: [{ lane: "standard", n: 20, wait: 3000, p90: 1 }, { lane: "priority", n: 20, wait: 300, p90: 1 }] }, duration)[0].why).toContain("50 min against 5 min")
   })
   it("groups comments by keyword", () => {
     expect(topics([{ rating: 2, comment: "Waited too long" }, { rating: 4, comment: "Friendly staff but long wait" }, { rating: 5, comment: null }])).toEqual([

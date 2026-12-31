@@ -32,7 +32,7 @@ test("workspace pages", async ({ page }) => {
   await admin("insert into organization_memberships (organization_id, user_id, role) values ($1, $2, 'staff')", [a.id, o.owner])
   await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
   await check(page, "/start", "start")
-  for (const s of ["dashboard", "counter", "reports", "settings", "priority", "team", "activity", "organization"]) await check(page, `/o/${o.slug}/${s}`, `o-${s}`)
+  for (const s of ["dashboard", "counter", "reports", "planning", "settings", "knowledge", "priority", "team", "activity", "organization"]) await check(page, `/o/${o.slug}/${s}`, `o-${s}`)
 })
 test("platform pages", async ({ page }) => {
   const id = await user("Boss"); await admin("insert into platform_admins values ($1)", [id])

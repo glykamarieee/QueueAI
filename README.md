@@ -63,6 +63,10 @@ Owners and admins add documents (PDF, Word or text, up to 4 MB each, 50 per orga
 
 To get written answers, run an open model with [Ollama](https://ollama.com) and set `OLLAMA_URL` (for example `http://localhost:11434`) and `OLLAMA_MODEL`. Answers that do not cite a given document are thrown away. Without these settings, or when the model is down, the assistant shows search results. The hosted site cannot reach a model on your own computer.
 
+## Planning
+
+Owners, admins, managers and analysts see expected customers per hour, how many counters to consider, a what-if simulator, how accurate past wait estimates were, and unusual days. Forecasts need 21 days and 100 visits of history. They are suggestions and never change a queue. The dashboard warns when a queue needs attention.
+
 ## Set up Supabase
 
 1. Back up the database, then run the files in `supabase/migrations` in order. Files 0005 to 0010 replace the old open access rules, so deploy the new site at the same time: the old one stops working with them.
@@ -85,7 +89,7 @@ To get written answers, run an open model with [Ollama](https://ollama.com) and 
 | `npm run typecheck`, `npm run lint` | Types and code rules |
 | `npm run test:unit` | Calculations and rules |
 | `npm run test:db` | Migrations, access rules and the queue on a real Postgres |
-| `npm run test:e2e` | A production build in Microsoft Edge: sign-in, registration, roles, priority, assistant, layout and accessibility |
+| `npm run test:e2e` | A production build in Microsoft Edge: sign-in, registration, roles, priority, assistant, planning, layout and accessibility |
 
 The local stack imitates Supabase sign-in, email and file storage. The file access rules are the real ones, but the Supabase services themselves are not part of these tests.
 

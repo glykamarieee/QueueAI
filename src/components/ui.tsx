@@ -68,9 +68,9 @@ export const PageSkeleton = () => (
   <div role="status" className="space-y-5"><span className="sr-only">Loading</span><Skeleton className="h-9 w-56" /><Skeleton className="h-28" /><Skeleton className="h-56" /></div>
 )
 /** Wide tables scroll inside their own frame, never the page. */
-export const Table = ({ label, head, children }: { label: string; head: ReactNode[]; children: ReactNode }) => (
+export const Table = ({ label, head, narrow, children }: { label: string; head: ReactNode[]; narrow?: boolean; children: ReactNode }) => (
   <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={label}>
-    <table className="w-full min-w-130 text-left tabular-nums">
+    <table className={`w-full text-left tabular-nums ${narrow ? "" : "min-w-130"}`}>
       <thead><tr className="border-b border-line text-sm text-soft">{head.map((h, i) => <th key={i} scope="col" className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead>
       <tbody className="[&_td]:py-2.5 [&_td]:pr-4 [&_tr+tr]:border-t [&_tr+tr]:border-line">{children}</tbody>
     </table>
