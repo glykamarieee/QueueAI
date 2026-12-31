@@ -1,30 +1,90 @@
 # QueueAI
 
-Universal, AI-powered queue management and customer-flow platform.
+Queue management for any place with a line: clinics, schools, government offices, banks, shops, restaurants and more. Customers join from a phone, a kiosk or with staff help, and follow their place live.
 
-## Stack
-- Next.js (App Router) + TypeScript + Tailwind CSS
-- Supabase (PostgreSQL, Auth, RLS, Realtime)
-- Vercel deployment
+Progress is tracked in [PROJECT_STATUS.md](PROJECT_STATUS.md).
 
-## Setup
-1. Copy `.env.local.example` to `.env.local` and fill Supabase URL + anon key.
-2. Run migrations in `supabase/migrations` via Supabase SQL editor or CLI.
-3. `npm install && npm run dev`
+## Run it on your computer
 
-## Feature status
-| Feature | Status |
+You need Node.js 22 or newer. Docker is not needed.
+
+```bash
+npm install
+npm run dev
+```
+
+Create `.env.local` with these names. Never commit this file.
+
+| Name | What it is |
 |---|---|
-| Auth (signup/login) | Implemented |
-| Customer queue join | Implemented |
-| Staff dashboard | Implemented |
-| Admin service mgmt | Implemented |
-| Kiosk / Display | Implemented |
-| QR codes | Planned |
-| Analytics | Planned |
-| AI features | Planned |
-| Appointments | Planned |
-| RLS tenant isolation | Partial |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project address |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public key. Database rules limit what it can do |
+| `NEXT_PUBLIC_SITE_URL` | Optional. Public address used in emails, for example `https://queue.example.com` |
 
-## Deployment
-https://queue-lglw37hl8-glyka-maries-projects.vercel.app
+To work without a Supabase project, run `npm run stack` and use the two values it prints. It needs PostgREST v14.18 in `.local-stack/postgrest/`; the command shows the download address if it is missing. Emails from this local stack are listed at `http://localhost:54321/test/outbox`.
+
+## Accounts and roles
+
+There are two public ways to register: as a customer (`/signup`) or as an organization (`/signup/organization`). Everyone else joins through an invitation.
+
+| Role | Gets it by | Can open |
+|---|---|---|
+| Customer | Registering | Own tickets, appointments, priority requests, profile |
+| Staff | Invitation | Counter |
+| Branch manager | Invitation | Dashboard, counter, reports, settings, priority requests and staff list of the branch |
+| Organization admin | Invitation by an owner | The whole organization, except managing admins and owners |
+| Organization owner | Registering an organization | The whole organization |
+| Analyst / auditor | Invitation | Reports, and the activity log when not limited to one branch |
+| Super Admin | Database access only | Platform page: organizations, users, health, audit log, configuration |
+
+How access is decided:
+
+- The role chosen on the sign-in page only picks the first page. The real role is read from the database on every request.
+- `role_permissions` lists what each role may do. Database rules check it for every read and write, so typing an address or calling the API directly does not get around it.
+- An owner can take single permissions away from one person. Nobody can be given more than their role has.
+- Managers, staff and analysts can be limited to one branch.
+- Invitation links work once, for one email address, for 7 days, and can be revoked. Only a hash of the link is stored.
+
+### Make someone a Super Admin
+
+There is no page for this on purpose. Register the account normally, then run this in the Supabase SQL editor:
+
+```sql
+insert into platform_admins (user_id) select id from auth.users where email = 'person@example.com';
+```
+
+## Priority lane
+
+Each organization chooses its priority groups and whether they need a document. Picking a group when joining gives no priority by itself. It counts only after an authorized person approves the request online or staff confirm it in person. Documents go to the private `priority-proofs` bucket (JPG, PNG or PDF, up to 4 MB) and open through links that last one minute, only for the customer and reviewers of that organization.
+
+## Set up Supabase
+
+1. Back up the database, then run the files in `supabase/migrations` in order. Files 0005 to 0009 replace the old open access rules, so deploy the new site at the same time: the old one stops working with them.
+2. If an organization existed before these files, give it an owner:
+   ```sql
+   insert into organization_memberships (organization_id, user_id, role)
+   select o.id, u.id, 'owner' from organizations o, auth.users u where o.name = 'NAME' and u.email = 'person@example.com';
+   ```
+3. Authentication, URL Configuration: set the site address and add `https://YOUR-SITE/auth/callback**` to the redirect list.
+4. Authentication, Email: keep "Confirm email" on and set the minimum password length to 8.
+5. Add an SMTP sender. Supabase's built-in email is only for trying things out: it sends 2 messages per hour, and only to members of the Supabase project team.
+6. So that email links also work on another device, change the links in the email templates:
+   - Confirm signup: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email`
+   - Reset password: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery`
+
+## Tests
+
+| Command | Checks |
+|---|---|
+| `npm run typecheck`, `npm run lint` | Types and code rules |
+| `npm run test:unit` | Calculations and rules |
+| `npm run test:db` | Migrations, access rules and the queue on a real Postgres |
+| `npm run test:e2e` | A production build in Microsoft Edge: sign-in, registration, roles, priority, layout and accessibility |
+
+The local stack imitates Supabase sign-in, email and file storage. The file access rules are the real ones, but the Supabase services themselves are not part of these tests.
+
+## Known limits
+
+- The app does not send invitation emails. It creates the link to copy or put in an email.
+- Until the email templates are changed (step 6), a confirmation or reset link works only in the browser that asked for it.
+- Vercel's free plan is for non-commercial use only.

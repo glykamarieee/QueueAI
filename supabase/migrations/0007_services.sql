@@ -24,7 +24,7 @@ revoke all on appointments from anon, authenticated;
 alter table appointments enable row level security;
 grant select on appointments to authenticated;
 create policy "own or branch team" on appointments for select to authenticated using (customer_id = auth.uid()
-  or private.has_role(organization_id, array['owner', 'admin', 'manager', 'staff'], branch_id));
+  or private.can(organization_id, 'queue.operate', branch_id));
 
 create function private.slots(s services, p_day date) returns table (starts_at timestamptz, remaining int)
 language sql stable security definer set search_path = public, pg_temp as $$
@@ -65,6 +65,7 @@ language plpgsql security definer set search_path = public, pg_temp as $$
 declare s services; r uuid;
 begin
   if auth.uid() is null then perform private.fail('NOT_SIGNED_IN'); end if;
+  if exists (select 1 from profiles where id = auth.uid() and status <> 'active') then perform private.fail('ACCOUNT_SUSPENDED'); end if;
   select * into s from services where join_code = p_code and is_active and appointments_enabled for update;
   if s.id is null or not exists (select 1 from branches b join organizations o on o.id = b.organization_id
       where b.id = s.branch_id and b.is_active and o.status = 'active') then perform private.fail('SERVICE_NOT_FOUND'); end if;
@@ -83,7 +84,7 @@ declare a appointments; s services; team boolean;
 begin
   select * into s from services where id = (select service_id from appointments where id = p_id) for update;
   select * into a from appointments where id = p_id for update;
-  team := private.has_role(a.organization_id, array['owner', 'admin', 'manager', 'staff'], a.branch_id);
+  team := private.can(a.organization_id, 'queue.operate', a.branch_id);
   if a.id is null or not (a.customer_id = auth.uid() or team) then perform private.fail('NOT_FOUND'); end if;
   if a.status <> 'booked' then perform private.fail('WRONG_STATE'); end if;
   if not team and a.starts_at < now() + make_interval(mins => s.cancel_minutes) then perform private.fail('TOO_LATE'); end if;
@@ -107,7 +108,7 @@ declare a appointments; s services; t tickets; team boolean;
 begin
   select * into s from services where id = (select service_id from appointments where id = p_id) for update;
   select * into a from appointments where id = p_id for update;
-  team := private.has_role(a.organization_id, array['owner', 'admin', 'manager', 'staff'], a.branch_id);
+  team := private.can(a.organization_id, 'queue.operate', a.branch_id);
   if a.id is null or not (a.customer_id = auth.uid() or team) then perform private.fail('NOT_FOUND'); end if;
   if a.status <> 'booked' then perform private.fail('WRONG_STATE'); end if;
   if not team and now() not between a.starts_at - interval '30 minutes' and a.starts_at + interval '15 minutes' then
@@ -146,7 +147,7 @@ language sql stable security definer set search_path = public, pg_temp as $$
   select a.id, a.starts_at, a.status, s.name, coalesce(p.full_name, 'Customer'), a.note
   from appointments a join services s on s.id = a.service_id left join profiles p on p.id = a.customer_id
   where a.branch_id = p_branch and (a.starts_at at time zone private.branch_tz(p_branch))::date = p_day
-    and private.has_role(a.organization_id, array['owner', 'admin', 'manager', 'staff'], a.branch_id)
+    and private.can(a.organization_id, 'queue.operate', a.branch_id)
   order by a.starts_at, s.name
 $$;
 
@@ -182,15 +183,15 @@ grant select on knowledge_documents, knowledge_chunks to authenticated;
 grant update (title, is_public), delete on knowledge_documents to authenticated;
 create policy "members read" on knowledge_documents for select to authenticated using (private.is_member(organization_id));
 create policy "admins update" on knowledge_documents for update to authenticated
-  using (private.has_role(organization_id, array['owner', 'admin'])) with check (private.has_role(organization_id, array['owner', 'admin']));
-create policy "admins delete" on knowledge_documents for delete to authenticated using (private.has_role(organization_id, array['owner', 'admin']));
+  using (private.can(organization_id, 'knowledge.manage')) with check (private.can(organization_id, 'knowledge.manage'));
+create policy "admins delete" on knowledge_documents for delete to authenticated using (private.can(organization_id, 'knowledge.manage'));
 create policy "members read" on knowledge_chunks for select to authenticated using (private.is_member(organization_id));
 
 create function save_document(p_org uuid, p_title text, p_source text, p_public boolean, p_chunks text[], p_id uuid default null) returns uuid
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare d uuid := p_id; total int;
 begin
-  if not private.has_role(p_org, array['owner', 'admin']) then perform private.fail('NOT_ALLOWED'); end if;
+  if not private.can(p_org, 'knowledge.manage') then perform private.fail('NOT_ALLOWED'); end if;
   select coalesce(sum(length(c)), 0) into total from unnest(p_chunks) c;
   if coalesce(array_length(p_chunks, 1), 0) not between 1 and 600 or total > 600000 then perform private.fail('DOCUMENT_TOO_LARGE'); end if;
   if d is null then
@@ -246,7 +247,7 @@ create index on assistant_log (organization_id, created_at desc);
 revoke all on assistant_log from anon, authenticated;
 alter table assistant_log enable row level security;
 grant select on assistant_log to authenticated;
-create policy "admins read" on assistant_log for select to authenticated using (private.has_role(organization_id, array['owner', 'admin']));
+create policy "admins read" on assistant_log for select to authenticated using (private.can(organization_id, 'audit.view'));
 
 create function log_assistant(p_method text, p_model text, p_sources int, p_code text default null, p_org uuid default null) returns void
 language plpgsql security definer set search_path = public, pg_temp as $$
@@ -266,10 +267,10 @@ end $$;
 -- A branch-limited member always gets their own branch.
 create function private.report_branch(p_org uuid, p_branch uuid) returns uuid
 language plpgsql stable security definer set search_path = public, pg_temp as $$
-declare m memberships;
+declare m organization_memberships;
 begin
-  select * into m from memberships where organization_id = p_org and user_id = auth.uid();
-  if m.id is null or m.role not in ('owner', 'admin', 'manager', 'analyst') then perform private.fail('NOT_ALLOWED'); end if;
+  select * into m from organization_memberships where organization_id = p_org and user_id = auth.uid();
+  if m.id is null or not private.can(p_org, 'reports.view', coalesce(m.branch_id, p_branch)) then perform private.fail('NOT_ALLOWED'); end if;
   if m.branch_id is not null and p_branch is not null and p_branch <> m.branch_id then perform private.fail('NOT_ALLOWED'); end if;
   return coalesce(m.branch_id, p_branch);
 end $$;
@@ -306,7 +307,7 @@ begin
       count(*) filter (where status = 'completed') completed, avg(wait) wait, avg(dur) service, count(*) filter (where status = 'no_show') no_show
       from t group by branch_id, branch_name) x),
     'by_staff', (select coalesce(jsonb_agg(to_jsonb(x) order by x.completed desc), '[]') from (select coalesce(pr.full_name, 'Team member') name,
-      count(*) filter (where status = 'completed') completed, avg(dur) service, coalesce(sum(dur), 0) busy
+      count(*) filter (where t.status = 'completed') completed, avg(dur) service, coalesce(sum(dur), 0) busy
       from t join profiles pr on pr.id = t.served_by group by pr.id, pr.full_name) x),
     'fairness', (select coalesce(jsonb_agg(to_jsonb(x)), '[]') from (select case when priority = 'standard' then 'standard' else 'priority' end lane,
       count(*) n, avg(wait) wait, percentile_cont(0.9) within group (order by wait) p90 from t where wait is not null group by 1) x),
@@ -346,7 +347,7 @@ begin
       (select count(*)::int from tickets t where t.service_id = s.id and t.status = 'completed' and t.finished_at > now() - interval '1 hour') completed_hour
     from services s join branches b on b.id = s.branch_id, lateral private.service_speed(s.id) v
     where s.organization_id = p_org and s.is_active and b.is_active
-      and private.has_role(p_org, array['owner', 'admin', 'manager', 'staff', 'analyst'], b.id)) x);
+      and (private.can(p_org, 'tickets.view', b.id) or private.can(p_org, 'reports.view', b.id))) x);
 end $$;
 
 -- Quieter times for customers: average joins per hour over the last 8 weeks.
@@ -379,8 +380,8 @@ grant select on support_requests to authenticated;
 grant insert (organization_id, subject, message) on support_requests to authenticated;
 alter table support_requests alter column created_by set default auth.uid();
 create policy "admins and platform read" on support_requests for select to authenticated
-  using (private.has_role(organization_id, array['owner', 'admin']) or private.is_platform_admin());
-create policy "admins ask" on support_requests for insert to authenticated with check (private.has_role(organization_id, array['owner', 'admin']));
+  using (private.can(organization_id, 'organization.manage') or private.is_platform_admin());
+create policy "admins ask" on support_requests for insert to authenticated with check (private.can(organization_id, 'organization.manage'));
 
 create function answer_support(p_id uuid, p_reply text, p_close boolean default false) returns void
 language plpgsql security definer set search_path = public, pg_temp as $$
@@ -402,7 +403,7 @@ begin
     'tickets_day', (select count(*) from tickets where created_at > now() - interval '1 day'),
     'organizations', (select coalesce(jsonb_agg(to_jsonb(x) order by x.tickets_week desc, x.name), '[]') from (
       select o.id, o.name, o.industry, o.status, o.created_at,
-        (select count(*) from memberships where organization_id = o.id) members,
+        (select count(*) from organization_memberships where organization_id = o.id) members,
         (select count(*) from branches where organization_id = o.id) branches,
         (select count(*) from tickets where organization_id = o.id and created_at > now() - interval '7 days') tickets_week,
         (select round(avg((status = 'cancelled')::int) * 100) from tickets where organization_id = o.id and created_at > now() - interval '7 days') cancelled_percent
@@ -431,7 +432,7 @@ language plpgsql security definer set search_path = public, pg_temp as $$
 declare b branches; n uuid;
 begin
   select * into b from branches where id = p_branch;
-  if not private.has_role(b.organization_id, array['owner', 'admin']) then perform private.fail('NOT_ALLOWED'); end if;
+  if not private.can(b.organization_id, 'branches.create') then perform private.fail('NOT_ALLOWED'); end if;
   if length(trim(coalesce(p_name, ''))) not between 1 and 80 then perform private.fail('INVALID_INPUT'); end if;
   insert into branches (organization_id, name, timezone) values (b.organization_id, trim(p_name), b.timezone) returning id into n;
   insert into business_hours select n, weekday, opens, closes from business_hours where branch_id = b.id;
@@ -443,29 +444,4 @@ begin
       allow_transfer_in, appointments_enabled, slot_minutes, slot_capacity, lead_minutes, window_days, cancel_minutes
     from services where branch_id = b.id and is_active;
   return n;
-end $$;
-
--- ---------------------------------------------------------------- function access
--- Functions are callable by everyone by default, so close all, then open by name.
-do $$
-declare f record;
-  anyone text[] := array['branch_public', 'service_public', 'public_directory', 'ticket_public', 'display_board', 'join_queue',
-    'cancel_ticket', 'submit_feedback', 'invitation_preview', 'appointment_slots', 'search_knowledge', 'log_assistant', 'busy_hours'];
-  signed_in text[] := array['create_organization', 'rotate_join_code', 'org_members', 'create_invitation', 'revoke_invitation',
-    'accept_invitation', 'set_member_role', 'remove_member', 'my_tickets', 'set_favorite', 'my_favorites', 'open_counter', 'close_counter',
-    'call_next', 'ticket_action', 'set_service_paused', 'find_ticket', 'clear_old_customer_details', 'delete_my_account',
-    'book_appointment', 'change_appointment', 'check_in_appointment', 'mark_appointment_missed', 'my_appointments', 'branch_appointments',
-    'save_document', 'org_metrics', 'hourly_arrivals', 'live_operations', 'answer_support', 'platform_overview',
-    'set_organization_status', 'am_platform_admin', 'copy_branch'];
-begin
-  for f in select p.oid::regprocedure sig, n.nspname, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-      where n.nspname = 'private' or (n.nspname = 'public' and p.proname = any (anyone || signed_in || array['handle_new_user'])) loop
-    execute format('revoke all on function %s from public, anon, authenticated', f.sig);
-    if f.nspname = 'public' and f.proname = any (anyone) then execute format('grant execute on function %s to anon, authenticated', f.sig);
-    elsif f.nspname = 'public' and f.proname = any (signed_in) then execute format('grant execute on function %s to authenticated', f.sig);
-    -- Row policies run as the caller, so these checks must stay callable.
-    elsif f.nspname = 'private' and f.proname = any (array['has_role', 'is_member', 'is_platform_admin', 'can_edit_branch', 'sees_branch']) then
-      execute format('grant execute on function %s to authenticated', f.sig);
-    end if;
-  end loop;
 end $$;

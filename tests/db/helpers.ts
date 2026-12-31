@@ -29,7 +29,7 @@ export async function rpc<T = unknown>(user: User, name: string, params: Record<
   return rows[0]?.v
 }
 export async function user(name = "Person") {
-  const [{ id }] = await admin<{ id: string }>("insert into auth.users (email, raw_user_meta_data) values ($1, $2) returning id", [`${randomUUID()}@example.test`, { full_name: name }])
+  const [{ id }] = await admin<{ id: string }>("insert into auth.users (email, raw_user_meta_data, email_confirmed_at) values ($1, $2, now()) returning id", [`${randomUUID()}@example.test`, { full_name: name }])
   return id
 }
 export async function org(services: object[] = [{ name: "General", prefix: "G", minutes: 5 }]) {
@@ -40,11 +40,12 @@ export async function org(services: object[] = [{ name: "General", prefix: "G", 
   await admin("delete from business_hours where branch_id = $1", [branch.id]) // no hours means always open
   const list = await admin<{ id: string; join_code: string; name: string }>("select * from services where organization_id = $1 order by prefix", [id])
   const counters = await admin<{ id: string }>("select id from counters where organization_id = $1 order by name", [id])
-  return { id, slug, owner, branch, services: list, service: list[0], counters: counters.map((c) => c.id) }
+  const categories = await admin<{ id: string }>("select id from priority_categories where organization_id = $1 order by name", [id])
+  return { id, slug, owner, categories: categories.map((c) => c.id), branch, services: list, service: list[0], counters: counters.map((c) => c.id) }
 }
 export async function member(orgId: string, role: string, branch: string | null = null) {
   const id = await user(role)
-  await admin("insert into memberships (organization_id, user_id, role, branch_id) values ($1, $2, $3, $4)", [orgId, id, role, branch])
+  await admin("insert into organization_memberships (organization_id, user_id, role, branch_id) values ($1, $2, $3, $4)", [orgId, id, role, branch])
   return id
 }
 export type Joined = { token: string; label: string; existing: boolean }

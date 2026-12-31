@@ -1,8 +1,10 @@
 import { createServerClient } from "@supabase/ssr"
+import { io } from "next/cache"
 import { cookies } from "next/headers"
 
 export async function createClient() {
   const cookieStore = await cookies()
+  await io() // session checks read the clock, so never run them while prerendering
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,

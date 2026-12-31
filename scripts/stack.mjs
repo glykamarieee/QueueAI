@@ -3,7 +3,7 @@
 //   npm run stack    starts it on http://localhost:54321
 import EmbeddedPostgres from "embedded-postgres"
 import { spawn } from "node:child_process"
-import { createHmac, randomBytes, randomUUID, scryptSync } from "node:crypto"
+import { createHash, createHmac, randomBytes, randomUUID, scryptSync } from "node:crypto"
 import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs"
 import http from "node:http"
 import path from "node:path"
@@ -23,6 +23,8 @@ function verify(token) {
   const claims = JSON.parse(Buffer.from(p, "base64url"))
   return claims.exp && claims.exp < Date.now() / 1000 ? null : claims
 }
+/** For made-up test passwords only. Supabase itself uses bcrypt. */
+export const hash = (password) => scryptSync(password, "local", 32).toString("hex")
 export const ANON_KEY = sign({ role: "anon", iss: "local", exp: 4102444800 })
 
 // The parts of Supabase the migrations rely on, including its broad default
@@ -32,13 +34,18 @@ const PRELUDE = `
   grant anon, authenticated to authenticator;
   create schema auth; grant usage on schema auth to anon, authenticated;
   create table auth.users (id uuid primary key default gen_random_uuid(), email text unique not null, password text,
-    raw_user_meta_data jsonb default '{}', email_confirmed_at timestamptz default now(), created_at timestamptz default now());
+    raw_user_meta_data jsonb default '{}', email_confirmed_at timestamptz, created_at timestamptz default now());
+  create table auth.codes (code text primary key, user_id uuid references auth.users on delete cascade, challenge text);
   create table auth.refresh (token text primary key, user_id uuid references auth.users on delete cascade);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(nullif(current_setting('request.jwt.claims', true), '')::json ->> 'sub', '')::uuid $$;
   alter default privileges in schema public grant all on tables to anon, authenticated;
   alter default privileges in schema public grant all on functions to anon, authenticated;
   grant usage on schema public to anon, authenticated;
-  create publication supabase_realtime;`
+  create publication supabase_realtime;
+  create schema storage; grant usage on schema storage to anon, authenticated;
+  create table storage.buckets (id text primary key, name text, public boolean default false, file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets, name text, owner uuid default auth.uid(), unique (bucket_id, name));
+  alter table storage.objects enable row level security; grant all on storage.objects to anon, authenticated;`
 
 export async function startDatabase({ port, dir, persistent = false }) {
   const databaseDir = path.join(root, ".local-stack", dir)
@@ -74,7 +81,6 @@ export async function startApi({ port, dbPort, databaseUrl }) {
   let log = ""
   rest.stderr.on("data", (d) => { log = (log + d).slice(-4000) })
   const pool = new pg.Pool({ connectionString: databaseUrl })
-  const hash = (password) => scryptSync(password, "local", 32).toString("hex")
   const publicUser = (u) => ({ id: u.id, aud: "authenticated", role: "authenticated", email: u.email, email_confirmed_at: u.email_confirmed_at,
     created_at: u.created_at, app_metadata: { provider: "email" }, user_metadata: u.raw_user_meta_data, identities: [] })
   async function session(u) {
@@ -87,14 +93,46 @@ export async function startApi({ port, dbPort, databaseUrl }) {
   async function auth(req, url, body) {
     const one = async (sql, args) => (await pool.query(sql, args)).rows[0]
     const current = async () => { const c = verify(req.headers.authorization?.slice(7)); return c?.sub && one("select * from auth.users where id = $1", [c.sub]) }
+    // Emails are kept in memory, where tests read them at /test/outbox.
+    const mail = async (u, kind) => {
+      const code = randomBytes(16).toString("hex")
+      await pool.query("insert into auth.codes values ($1, $2, $3)", [code, u.id, body.code_challenge ?? null])
+      const link = new URL(url.searchParams.get("redirect_to") ?? "http://localhost:3000")
+      link.searchParams.set("code", code)
+      outbox.push({ to: u.email, kind, link: link.href })
+    }
     if (url.pathname.endsWith("/signup")) {
-      if (await one("select 1 from auth.users where email = $1", [body.email.toLowerCase()])) return [422, { code: "user_already_exists", msg: "User already registered" }]
-      return [200, await session(await one("insert into auth.users (email, password, raw_user_meta_data) values ($1, $2, $3) returning *", [body.email.toLowerCase(), hash(body.password), body.data ?? {}]))]
+      const found = await one("select * from auth.users where email = $1", [body.email.toLowerCase()])
+      // Like Supabase: an existing address gets a normal-looking reply with no identities.
+      if (found) return [200, { ...publicUser({ ...found, id: randomUUID() }), identities: [] }]
+      const u = await one("insert into auth.users (email, password, raw_user_meta_data) values ($1, $2, $3) returning *", [body.email.toLowerCase(), hash(body.password), body.data ?? {}])
+      await mail(u, "confirm")
+      return [200, { ...publicUser(u), identities: [{ provider: "email" }] }]
+    }
+    if (url.pathname.endsWith("/recover")) {
+      const u = await one("select * from auth.users where email = $1", [body.email.toLowerCase()])
+      if (u) await mail(u, "recover")
+      return [200, {}]
+    }
+    if (url.pathname.endsWith("/resend")) {
+      const u = await one("select * from auth.users where email = $1 and email_confirmed_at is null", [body.email.toLowerCase()])
+      if (u) await mail(u, "confirm")
+      return [200, {}]
+    }
+    if (url.pathname.endsWith("/verify")) {
+      const c = await one("delete from auth.codes where code = $1 returning *", [body.token_hash])
+      return c ? [200, await session(await one("update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) where id = $1 returning *", [c.user_id]))] : [403, { code: "otp_expired", msg: "expired" }]
+    }
+    if (url.pathname.endsWith("/token") && url.searchParams.get("grant_type") === "pkce") {
+      const c = await one("delete from auth.codes where code = $1 returning *", [body.auth_code])
+      if (!c || createHash("sha256").update(body.code_verifier ?? "").digest("base64url") !== c.challenge) return [400, { code: "bad_code_verifier", msg: "invalid code" }]
+      return [200, await session(await one("update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) where id = $1 returning *", [c.user_id]))]
     }
     if (url.pathname.endsWith("/token")) {
       const u = url.searchParams.get("grant_type") === "password"
         ? await one("select * from auth.users where email = $1 and password = $2", [body.email.toLowerCase(), hash(body.password)])
         : await one("select u.* from auth.users u join auth.refresh r on r.user_id = u.id where r.token = $1", [body.refresh_token])
+      if (u && !u.email_confirmed_at) return [400, { code: "email_not_confirmed", msg: "Email not confirmed" }]
       return u ? [200, await session(u)] : [400, { code: "invalid_credentials", msg: "Invalid login credentials" }]
     }
     if (url.pathname.endsWith("/user")) {
@@ -103,13 +141,56 @@ export async function startApi({ port, dbPort, databaseUrl }) {
       if (req.method === "PUT" && body.password) await pool.query("update auth.users set password = $1 where id = $2", [hash(body.password), u.id])
       return [200, publicUser(u)]
     }
-    if (url.pathname.endsWith("/logout")) return [204]
-    if (url.pathname.endsWith("/recover")) return [200, {}]
+    if (url.pathname.endsWith("/logout")) {
+      const u = await current()
+      if (u && url.searchParams.get("scope") !== "local") await pool.query("delete from auth.refresh where user_id = $1", [u.id])
+      return [204]
+    }
     return [404, { msg: "Not available in the local test stack" }]
+  }
+  const outbox = [], files = new Map()
+  /** Private files. Every request is checked by the real storage policies, as the caller. */
+  async function storage(req, url) {
+    const [, action, rest] = url.pathname.match(/^\/storage\/v1\/object\/(?:(sign)\/)?(.*)$/) ?? []
+    if (!rest) return [404, { message: "not found" }]
+    const [bucket, ...parts] = decodeURIComponent(rest).split("/"), name = parts.join("/")
+    if (action && req.method === "GET") {
+      const file = verify(url.searchParams.get("token"))?.url === `${bucket}/${name}` && files.get(name)
+      return file ? [200, file.data, file.type] : [400, { message: "invalid signature" }]
+    }
+    const chunks = []
+    for await (const c of req) chunks.push(c)
+    let data = Buffer.concat(chunks), type = req.headers["content-type"] ?? ""
+    if (type.startsWith("multipart/")) {
+      for (const [, value] of await new Response(data, { headers: { "content-type": type } }).formData()) if (typeof value !== "string") { type = value.type; data = Buffer.from(await value.arrayBuffer()) }
+    }
+    const claims = verify(req.headers.authorization?.slice(7)) ?? { role: "anon" }
+    const c = await pool.connect()
+    try {
+      await c.query("begin")
+      await c.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify(claims)])
+      await c.query(`set local role ${claims.sub ? "authenticated" : "anon"}`)
+      let out
+      if (req.method === "DELETE") {
+        const names = JSON.parse(data.toString()).prefixes
+        const { rows } = await c.query("delete from storage.objects where bucket_id = $1 and name = any ($2) returning name", [bucket, names])
+        rows.forEach((r) => files.delete(r.name))
+        out = [200, rows]
+      } else if (action) {
+        const { rows } = await c.query("select 1 from storage.objects where bucket_id = $1 and name = $2", [bucket, name])
+        out = rows.length ? [200, { signedURL: `/object/sign/${bucket}/${name}?token=${sign({ url: `${bucket}/${name}`, exp: Math.floor(Date.now() / 1000) + JSON.parse(data.toString()).expiresIn })}` }] : [400, { message: "Object not found" }]
+      } else {
+        const { rows: [b] } = await pool.query("select * from storage.buckets where id = $1", [bucket])
+        if (data.length > b.file_size_limit || !b.allowed_mime_types.includes(type)) out = [400, { message: "file not allowed" }]
+        else { await c.query("insert into storage.objects (bucket_id, name) values ($1, $2)", [bucket, name]); files.set(name, { data, type }); out = [200, { Key: `${bucket}/${name}`, path: name }] }
+      }
+      await c.query("commit")
+      return out
+    } catch (error) { await c.query("rollback"); return [403, { message: error.message }] } finally { c.release() }
   }
   const server = http.createServer(async (req, res) => {
     const cors = { "access-control-allow-origin": req.headers.origin ?? "*", "access-control-allow-headers": req.headers["access-control-request-headers"] ?? "*",
-      "access-control-allow-methods": "*", "access-control-expose-headers": "*" }
+      "access-control-allow-methods": "*", "access-control-expose-headers": "*", "x-supabase-api-version": "2024-01-01" }
     if (req.method === "OPTIONS") return res.writeHead(204, cors).end()
     const url = new URL(req.url, "http://localhost")
     try {
@@ -118,6 +199,11 @@ export async function startApi({ port, dbPort, databaseUrl }) {
         for await (const part of req) raw += part
         const [status, json] = await auth(req, url, raw ? JSON.parse(raw) : {})
         return res.writeHead(status, { ...cors, "content-type": "application/json" }).end(json && JSON.stringify(json))
+      }
+      if (url.pathname === "/test/outbox") return res.writeHead(200, { ...cors, "content-type": "application/json" }).end(JSON.stringify(outbox))
+      if (url.pathname.startsWith("/storage/v1/")) {
+        const [status, value, type] = await storage(req, url)
+        return res.writeHead(status, { ...cors, "content-type": type ?? "application/json" }).end(type ? value : JSON.stringify(value))
       }
       if (url.pathname.startsWith("/rest/v1/")) {
         const headers = { ...req.headers, host: `localhost:${restPort}` }
@@ -142,7 +228,7 @@ export async function startApi({ port, dbPort, databaseUrl }) {
   return { url: `http://localhost:${port}`, async stop() { rest.kill(); server.closeAllConnections(); server.close(); await pool.end() } }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const db = await startDatabase({ port: 54329, dir: "dev-db", persistent: true })
   const api = await startApi({ port: 54321, dbPort: 54329, databaseUrl: db.url })
   console.log(`Local stack ready.\nNEXT_PUBLIC_SUPABASE_URL=${api.url}\nNEXT_PUBLIC_SUPABASE_ANON_KEY=${ANON_KEY}\nDatabase: ${db.url}`)

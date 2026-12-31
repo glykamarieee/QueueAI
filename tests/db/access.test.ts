@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest"
 import { admin, as, join, member, org, rpc, ticket, user } from "./helpers"
 
 const denied = /permission denied/
-const TABLES = ["organizations", "branches", "services", "tickets", "profiles", "memberships", "invitations", "counters", "ticket_events",
-  "audit_events", "feedback", "notifications", "appointments", "knowledge_documents", "knowledge_chunks", "platform_admins", "support_requests"]
+const TABLES = ["organizations", "branches", "services", "tickets", "profiles", "organization_memberships", "invitations", "counters", "ticket_events",
+  "audit_logs", "feedback", "notifications", "appointments", "knowledge_documents", "knowledge_chunks", "platform_admins", "support_requests", "customer_priority_requests", "customer_documents", "role_permissions"]
 
 describe("signed-out visitors", () => {
   it.each(TABLES)("cannot read %s", async (table) => {
@@ -26,7 +26,7 @@ describe("customers", () => {
     const c = await user("Customer")
     const mine = await join(o.service.join_code, { p_source: "web" }, c)
     const t = await ticket(mine.token)
-    for (const table of ["organizations", "branches", "services", "tickets", "counters", "memberships", "audit_events", "ticket_events"])
+    for (const table of ["organizations", "branches", "services", "tickets", "counters", "organization_memberships", "audit_logs", "ticket_events"])
       expect(await as(c, `select 1 from ${table === "tickets" ? "tickets" : table}`), table).toHaveLength(0)
     await expect(rpc(c, "open_counter", { p_counter: o.counters[0] })).rejects.toThrow("NOT_ALLOWED")
     await expect(rpc(c, "ticket_action", { p_ticket: t.id, p_action: "urgent", p_reason: "me first" })).rejects.toThrow("NOT_ALLOWED")
@@ -40,7 +40,7 @@ describe("customers", () => {
     const o = await org()
     const c = await user()
     await expect(as(c, "update profiles set role = 'admin' where id = $1", [c])).rejects.toThrow(denied)
-    await expect(as(c, "insert into memberships (organization_id, user_id, role) values ($1, $2, 'owner')", [o.id, c])).rejects.toThrow(denied)
+    await expect(as(c, "insert into organization_memberships (organization_id, user_id, role) values ($1, $2, 'owner')", [o.id, c])).rejects.toThrow(denied)
     await expect(as(c, "insert into platform_admins values ($1)", [c])).rejects.toThrow(denied)
   })
   it("cannot see another customer's tickets, profile, notifications or appointments", async () => {
@@ -62,7 +62,7 @@ describe("roles inside an organization", () => {
     await expect(rpc(s, "org_members", { p_org: o.id })).rejects.toThrow("NOT_ALLOWED")
     await expect(rpc(s, "create_invitation", { p_org: o.id, p_email: "a@b.co", p_role: "admin" })).rejects.toThrow("NOT_ALLOWED")
     await expect(rpc(s, "org_metrics", { p_org: o.id, p_from: "2026-01-01", p_to: "2026-01-02" })).rejects.toThrow("NOT_ALLOWED")
-    expect(await as(s, "select 1 from audit_events")).toHaveLength(0)
+    expect(await as(s, "select 1 from audit_logs")).toHaveLength(0)
   })
   it("analysts read reports but cannot call customers", async () => {
     const o = await org()
@@ -102,7 +102,7 @@ describe("tenant isolation", () => {
   it("one owner cannot read or change another organization", async () => {
     const [a, b] = [await org(), await org()]
     const t = await ticket((await join(b.service.join_code)).token)
-    for (const table of ["branches", "services", "tickets", "counters", "memberships", "audit_events", "ticket_events"])
+    for (const table of ["branches", "services", "tickets", "counters", "organization_memberships", "audit_logs", "ticket_events"])
       expect(await as(a.owner, `select organization_id from ${table} where organization_id = $1`, [b.id]), table).toHaveLength(0)
     await expect(rpc(a.owner, "ticket_action", { p_ticket: t.id, p_action: "cancel" })).rejects.toThrow("NOT_ALLOWED")
     await expect(rpc(a.owner, "open_counter", { p_counter: b.counters[0] })).rejects.toThrow("NOT_ALLOWED")
@@ -157,5 +157,5 @@ it("platform admins see counts only, and suspension blocks the organization", as
   await rpc(p, "set_organization_status", { p_org: o.id, p_status: "suspended", p_reason: "Abuse report" })
   await expect(join(o.service.join_code)).rejects.toThrow("SERVICE_NOT_FOUND")
   await expect(rpc(o.owner, "open_counter", { p_counter: o.counters[0] })).rejects.toThrow("ORG_SUSPENDED")
-  expect(await as(o.owner, "select 1 from audit_events where action = 'platform_suspended'")).toHaveLength(1)
+  expect(await as(o.owner, "select 1 from audit_logs where action = 'platform_suspended'")).toHaveLength(1)
 })

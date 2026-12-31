@@ -1,11 +1,11 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 1%** (2 of 210 tasks done: 2 DONE, 200 NOT STARTED, 5 IN PROGRESS, 3 PENDING)
+**Overall progress: 30%** (70 of 236 tasks done: 70 DONE, 84 IN PROGRESS, 72 NOT STARTED, 4 PENDING, 6 TESTING)
 <!-- progress:end -->
 
-**Current phase:** Phase 1, foundation
-**Current task:** 6.5 Local test stack, then 7.1 closing the live security holes
+**Current phase:** Sign-in, registration and role access: built and tested
+**Current task:** Put it live. Waiting for access to the live Supabase project (27.2)
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras.
 
@@ -33,16 +33,16 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 |---|---|---|
 | 1.1 Inspect the repository, database, branches and build | DONE | Build passed, lint had 6 errors, kiosk and display were mockups |
 | 1.2 Full roadmap covering every section of the master prompt | DONE | This file |
-| 1.3 General-purpose product, no hard-coded industry, school or country | NOT STARTED |  |
+| 1.3 General-purpose product, no hard-coded industry, school or country | IN PROGRESS | Built, full check still to do |
 
 ## 2. Project facts and constraints
 | Item | Status | Notes |
 |---|---|---|
 | 2.1 Zero-cost stack: free tiers and open source only | NOT STARTED |  |
-| 2.2 Verify free-tier limits for Supabase and Vercel | IN PROGRESS | Main limits checked, email sending limit still to confirm |
+| 2.2 Verify free-tier limits for Supabase and Vercel | DONE | Built-in Supabase email: 2 per hour and only to project team members. Real use needs a free SMTP sender |
 | 2.3 Usage limits and safe fallbacks when a service is down or rate-limited | NOT STARTED |  |
 | 2.4 No secrets in code, logs, commits or docs | NOT STARTED |  |
-| 2.5 Remove the test password published in README.md | NOT STARTED |  |
+| 2.5 Remove the test password published in README.md | DONE | Removed. Change that password on the live site too |
 | 2.6 Git identity glykamarieee, no unneeded co-author lines | NOT STARTED |  |
 
 ## 3. Working method
@@ -59,11 +59,11 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 4. Industry coverage
 | Item | Status | Notes |
 |---|---|---|
-| 4.1 Organizations with multiple branches | NOT STARTED |  |
-| 4.2 Service categories, counters and staff teams | NOT STARTED |  |
-| 4.3 Operating hours, holidays and service rules | NOT STARTED |  |
-| 4.4 Editable templates: school, hospital, clinic, laboratory, government, bank | NOT STARTED |  |
-| 4.5 Editable templates: retail, restaurant, support center, office, transport, event, other | NOT STARTED |  |
+| 4.1 Organizations with multiple branches | IN PROGRESS | Built, full check still to do |
+| 4.2 Service categories, counters and staff teams | IN PROGRESS | Built, full check still to do |
+| 4.3 Operating hours, holidays and service rules | IN PROGRESS | Built, full check still to do |
+| 4.4 Editable templates: school, hospital, clinic, laboratory, government, bank | IN PROGRESS | Built, full check still to do |
+| 4.5 Editable templates: retail, restaurant, support center, office, transport, event, other | IN PROGRESS | Built, full check still to do |
 
 ## 5. Product ecosystem
 | Item | Status | Notes |
@@ -71,112 +71,112 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 5.1 Responsive web app | NOT STARTED |  |
 | 5.2 Installable PWA with an offline page | NOT STARTED |  |
 | 5.3 Reusable API layer documented for a future Flutter app | NOT STARTED |  |
-| 5.4 Separate experiences: customer, staff, organization admin, platform admin, kiosk, display | NOT STARTED |  |
+| 5.4 Separate experiences: customer, staff, organization admin, platform admin, kiosk, display | DONE | Database and browser tests pass |
 
 ## 6. Technology and architecture
 | Item | Status | Notes |
 |---|---|---|
-| 6.1 Next.js, TypeScript, Tailwind and Supabase structure with clear layers | NOT STARTED |  |
-| 6.2 Reviewable SQL migrations that keep existing data | NOT STARTED |  |
-| 6.3 Typed data access and input validation | NOT STARTED |  |
-| 6.4 Error boundaries and secure server actions | NOT STARTED |  |
-| 6.5 Local test stack: real Postgres and API server, no Docker | IN PROGRESS | Binaries downloaded |
-| 6.6 Vitest and Playwright set up | IN PROGRESS | Packages installed, not configured |
+| 6.1 Next.js, TypeScript, Tailwind and Supabase structure with clear layers | IN PROGRESS | Built, full check still to do |
+| 6.2 Reviewable SQL migrations that keep existing data | DONE | 9 migrations, applied to a clean Postgres in every test run |
+| 6.3 Typed data access and input validation | IN PROGRESS | Built, full check still to do |
+| 6.4 Error boundaries and secure server actions | IN PROGRESS | Built, full check still to do |
+| 6.5 Local test stack: real Postgres and API server, no Docker | DONE | Database and browser tests pass |
+| 6.6 Vitest and Playwright set up | DONE | Database and browser tests pass |
 
 ## 7. Authentication, tenancy and roles
 | Item | Status | Notes |
 |---|---|---|
-| 7.1 Close live security holes: anyone can edit tickets, users can edit their own role | NOT STARTED |  |
-| 7.2 Sign up, sign in, sign out, email confirmation | NOT STARTED |  |
-| 7.3 Password reset and change | NOT STARTED |  |
-| 7.4 Roles: owner, admin, branch manager, staff, analyst, customer, platform superadmin | NOT STARTED |  |
-| 7.5 Permissions enforced in the database and on the server | NOT STARTED |  |
-| 7.6 Tenant and branch isolation with RLS | NOT STARTED |  |
-| 7.7 Invitations: create, accept, expire, revoke | NOT STARTED |  |
-| 7.8 Change role, remove member, protect the last owner | NOT STARTED |  |
-| 7.9 Tenant isolation tests with several organizations and roles | NOT STARTED |  |
+| 7.1 Close live security holes: anyone can edit tickets, users can edit their own role | PENDING | Fixed in the new migrations. The live database is still open until they are applied |
+| 7.2 Sign up, sign in, sign out, email confirmation | DONE | Database and browser tests pass. Real email delivery needs an SMTP sender on Supabase |
+| 7.3 Password reset and change | DONE | Database and browser tests pass. Real email delivery needs an SMTP sender on Supabase |
+| 7.4 Roles: owner, admin, branch manager, staff, analyst, customer, platform superadmin | DONE | Database and browser tests pass |
+| 7.5 Permissions enforced in the database and on the server | DONE | Database and browser tests pass |
+| 7.6 Tenant and branch isolation with RLS | DONE | Database and browser tests pass |
+| 7.7 Invitations: create, accept, expire, revoke | DONE | Database and browser tests pass |
+| 7.8 Change role, remove member, protect the last owner | DONE | Database and browser tests pass |
+| 7.9 Tenant isolation tests with several organizations and roles | DONE | Database and browser tests pass |
 
 ## 8. Customer experience
 | Item | Status | Notes |
 |---|---|---|
-| 8.1 Find an organization or branch | NOT STARTED |  |
-| 8.2 Browse services with wait estimates, hours and open status | NOT STARTED |  |
-| 8.3 Join a queue and get a digital ticket | NOT STARTED |  |
-| 8.4 Live position, status and what to do next | NOT STARTED |  |
-| 8.5 All states: waiting, called, serving, paused, completed, cancelled, no-show | NOT STARTED |  |
-| 8.6 Cancel a ticket | NOT STARTED |  |
-| 8.7 Ticket history | NOT STARTED |  |
-| 8.8 Feedback after service | NOT STARTED |  |
-| 8.9 Saved places | NOT STARTED |  |
-| 8.10 Join without an account or smartphone (guest, kiosk, staff-assisted) | NOT STARTED |  |
+| 8.1 Find an organization or branch | IN PROGRESS | Built, full check still to do |
+| 8.2 Browse services with wait estimates, hours and open status | IN PROGRESS | Built, full check still to do |
+| 8.3 Join a queue and get a digital ticket | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
+| 8.4 Live position, status and what to do next | IN PROGRESS | Built, full check still to do |
+| 8.5 All states: waiting, called, serving, paused, completed, cancelled, no-show | IN PROGRESS | Built, full check still to do |
+| 8.6 Cancel a ticket | IN PROGRESS | Built, full check still to do |
+| 8.7 Ticket history | IN PROGRESS | Built, full check still to do |
+| 8.8 Feedback after service | IN PROGRESS | Built, full check still to do |
+| 8.9 Saved places | IN PROGRESS | Built, full check still to do |
+| 8.10 Join without an account or smartphone (guest, kiosk, staff-assisted) | IN PROGRESS | Built, full check still to do |
 
 ## 9. QR codes
 | Item | Status | Notes |
 |---|---|---|
 | 9.1 QR for organization, branch, service, joining and customer ticket | NOT STARTED |  |
 | 9.2 Download and print QR posters | NOT STARTED |  |
-| 9.3 Replace a QR code so old copies stop working | NOT STARTED |  |
+| 9.3 Replace a QR code so old copies stop working | TESTING | Database tests pass, screen not tested yet |
 | 9.4 Ticket code expiry | NOT STARTED |  |
 | 9.5 Staff camera scanning and manual lookup | NOT STARTED |  |
-| 9.6 Protection from forged, guessed, replayed and duplicate use | NOT STARTED |  |
-| 9.7 Rate limits on joining and lookup | NOT STARTED |  |
+| 9.6 Protection from forged, guessed, replayed and duplicate use | DONE | Database tests pass |
+| 9.7 Rate limits on joining and lookup | DONE | Database tests pass |
 
 ## 10. Staff operations
 | Item | Status | Notes |
 |---|---|---|
-| 10.1 Open and close a counter, see assigned queues | NOT STARTED |  |
-| 10.2 Call next eligible customer | NOT STARTED |  |
-| 10.3 Recall, skip, no-show | NOT STARTED |  |
-| 10.4 Start and complete service | NOT STARTED |  |
-| 10.5 Hold and resume a ticket | NOT STARTED |  |
-| 10.6 Transfer to another service | NOT STARTED |  |
-| 10.7 Pause and resume a service | NOT STARTED |  |
-| 10.8 Add a walk-in for a customer | NOT STARTED |  |
-| 10.9 Customer notes needed for service | NOT STARTED |  |
-| 10.10 Two staff can never take the same ticket | NOT STARTED |  |
-| 10.11 Confirmation on consequential actions | NOT STARTED |  |
-| 10.12 Ticket history and audit trail | NOT STARTED |  |
+| 10.1 Open and close a counter, see assigned queues | DONE | Database and browser tests pass |
+| 10.2 Call next eligible customer | DONE | Database and browser tests pass |
+| 10.3 Recall, skip, no-show | IN PROGRESS | Built, full check still to do |
+| 10.4 Start and complete service | DONE | Database and browser tests pass |
+| 10.5 Hold and resume a ticket | IN PROGRESS | Built, full check still to do |
+| 10.6 Transfer to another service | IN PROGRESS | Built, full check still to do |
+| 10.7 Pause and resume a service | IN PROGRESS | Built, full check still to do |
+| 10.8 Add a walk-in for a customer | DONE | Database and browser tests pass |
+| 10.9 Customer notes needed for service | IN PROGRESS | Built, full check still to do |
+| 10.10 Two staff can never take the same ticket | DONE | Database tests pass |
+| 10.11 Confirmation on consequential actions | IN PROGRESS | Built, full check still to do |
+| 10.12 Ticket history and audit trail | DONE | Database tests pass |
 
 ## 11. Administration
 | Item | Status | Notes |
 |---|---|---|
 | 11.1 Organization profile and public information | NOT STARTED |  |
-| 11.2 Branches | NOT STARTED |  |
-| 11.3 Services and queue rules | NOT STARTED |  |
-| 11.4 Counters | NOT STARTED |  |
-| 11.5 Staff and memberships | NOT STARTED |  |
-| 11.6 Weekly schedules and holidays | NOT STARTED |  |
-| 11.7 Priority policy | NOT STARTED |  |
-| 11.8 Display settings and announcements | NOT STARTED |  |
+| 11.2 Branches | IN PROGRESS | Built, full check still to do |
+| 11.3 Services and queue rules | IN PROGRESS | Built, full check still to do |
+| 11.4 Counters | IN PROGRESS | Built, full check still to do |
+| 11.5 Staff and memberships | DONE | Database and browser tests pass |
+| 11.6 Weekly schedules and holidays | IN PROGRESS | Built, full check still to do |
+| 11.7 Priority policy | DONE | Database and browser tests pass |
+| 11.8 Display settings and announcements | IN PROGRESS | Built, full check still to do |
 | 11.9 Notification settings | NOT STARTED |  |
-| 11.10 Platform overview: organizations, usage, system health | NOT STARTED |  |
-| 11.11 Platform abuse signals and suspension, audited, no access to tenant tickets | NOT STARTED |  |
-| 11.12 Support requests workflow | NOT STARTED |  |
+| 11.10 Platform overview: organizations, usage, system health | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
+| 11.11 Platform abuse signals and suspension, audited, no access to tenant tickets | DONE | Database and browser tests pass |
+| 11.12 Support requests workflow | IN PROGRESS | Built, full check still to do |
 
 ## 12. Queue engine
 | Item | Status | Notes |
 |---|---|---|
-| 12.1 FIFO queues per service and branch | NOT STARTED |  |
-| 12.2 Published priority rule that cannot starve regular customers | NOT STARTED |  |
-| 12.3 Appointments and walk-ins in one queue | NOT STARTED |  |
-| 12.4 Capacity limits | NOT STARTED |  |
-| 12.5 Transfers that keep the customer's place | NOT STARTED |  |
-| 12.6 Simultaneous joins and duplicate submissions | NOT STARTED |  |
-| 12.7 Idempotent retries after network failure | NOT STARTED |  |
-| 12.8 Stale screens, service pauses and staff handoff | NOT STARTED |  |
-| 12.9 Server-side position and wait estimates | NOT STARTED |  |
-| 12.10 Concurrency tests against real Postgres | NOT STARTED |  |
+| 12.1 FIFO queues per service and branch | DONE | Database tests pass |
+| 12.2 Published priority rule that cannot starve regular customers | DONE | Database tests pass |
+| 12.3 Appointments and walk-ins in one queue | DONE | Database tests pass |
+| 12.4 Capacity limits | DONE | Database tests pass |
+| 12.5 Transfers that keep the customer's place | DONE | Database tests pass |
+| 12.6 Simultaneous joins and duplicate submissions | DONE | Database tests pass |
+| 12.7 Idempotent retries after network failure | DONE | Database tests pass |
+| 12.8 Stale screens, service pauses and staff handoff | IN PROGRESS | Built, full check still to do |
+| 12.9 Server-side position and wait estimates | DONE | Database tests pass |
+| 12.10 Concurrency tests against real Postgres | DONE | Database tests pass |
 
 ## 13. AI, machine learning and prediction
 | Item | Status | Notes |
 |---|---|---|
-| 13.1 Wait-time prediction from service history with a range | NOT STARTED |  |
-| 13.2 Service-duration estimates per service | NOT STARTED |  |
-| 13.3 Demand forecast by hour | NOT STARTED |  |
-| 13.4 Time-based validation against a simple baseline | NOT STARTED |  |
+| 13.1 Wait-time prediction from service history with a range | IN PROGRESS | Built, full check still to do |
+| 13.2 Service-duration estimates per service | IN PROGRESS | Built, full check still to do |
+| 13.3 Demand forecast by hour | IN PROGRESS | Calculations built and tested, no screen yet |
+| 13.4 Time-based validation against a simple baseline | IN PROGRESS | Calculations built and tested, no screen yet |
 | 13.5 Congestion detection | NOT STARTED |  |
 | 13.6 Staffing recommendation, decision left to people | NOT STARTED |  |
-| 13.7 Anomaly detection | NOT STARTED |  |
+| 13.7 Anomaly detection | IN PROGRESS | Calculations built and tested, no screen yet |
 | 13.8 Accuracy, data quality and drift tracking with model versions | NOT STARTED |  |
 | 13.9 Clear fallback and explanation when data is too thin | NOT STARTED |  |
 
@@ -184,9 +184,9 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | Item | Status | Notes |
 |---|---|---|
 | 14.1 Queue digital twin built from live and recent data | NOT STARTED |  |
-| 14.2 What-if simulator: counters, demand, service speed | NOT STARTED |  |
-| 14.3 Queue health score with visible formula | NOT STARTED |  |
-| 14.4 Bottleneck discovery | NOT STARTED |  |
+| 14.2 What-if simulator: counters, demand, service speed | IN PROGRESS | Calculations built and tested, no screen yet |
+| 14.3 Queue health score with visible formula | IN PROGRESS | Calculations built and tested, no screen yet |
+| 14.4 Bottleneck discovery | IN PROGRESS | Calculations built and tested, no screen yet |
 | 14.5 Proactive congestion alerts | NOT STARTED |  |
 | 14.6 Fairness monitoring | NOT STARTED |  |
 | 14.7 Customer visit planner: quieter times to come | NOT STARTED |  |
@@ -214,19 +214,19 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 16. Appointments
 | Item | Status | Notes |
 |---|---|---|
-| 16.1 Bookable services, slot length and capacity | NOT STARTED |  |
-| 16.2 Lead time, booking window and cancellation rules | NOT STARTED |  |
-| 16.3 Book, reschedule, cancel | NOT STARTED |  |
-| 16.4 No double booking, enforced by a database constraint | NOT STARTED |  |
-| 16.5 Check-in into the live queue | NOT STARTED |  |
+| 16.1 Bookable services, slot length and capacity | TESTING | Database tests pass, screen not tested yet |
+| 16.2 Lead time, booking window and cancellation rules | TESTING | Database tests pass, screen not tested yet |
+| 16.3 Book, reschedule, cancel | TESTING | Database tests pass, screen not tested yet |
+| 16.4 No double booking, enforced by a database constraint | TESTING | Database tests pass, screen not tested yet |
+| 16.5 Check-in into the live queue | TESTING | Database tests pass, screen not tested yet |
 | 16.6 Reminders | NOT STARTED |  |
 | 16.7 Staff appointment list | NOT STARTED |  |
 
 ## 17. Notifications
 | Item | Status | Notes |
 |---|---|---|
-| 17.1 In-app notifications | NOT STARTED |  |
-| 17.2 Browser notifications while the app is open | NOT STARTED |  |
+| 17.1 In-app notifications | IN PROGRESS | Built, full check still to do |
+| 17.2 Browser notifications while the app is open | IN PROGRESS | Built, full check still to do |
 | 17.3 PWA push notifications | NOT STARTED |  |
 | 17.4 Email through a verified free provider | NOT STARTED |  |
 | 17.5 Preferences | NOT STARTED |  |
@@ -235,66 +235,66 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 18. Analytics and exports
 | Item | Status | Notes |
 |---|---|---|
-| 18.1 Volume, throughput, abandonment, no-shows | NOT STARTED |  |
-| 18.2 Average, median and 90th percentile wait | NOT STARTED |  |
-| 18.3 Service duration and staff workload | NOT STARTED |  |
+| 18.1 Volume, throughput, abandonment, no-shows | IN PROGRESS | Built, full check still to do |
+| 18.2 Average, median and 90th percentile wait | IN PROGRESS | Built, full check still to do |
+| 18.3 Service duration and staff workload | IN PROGRESS | Built, full check still to do |
 | 18.4 Peak demand by hour and weekday | NOT STARTED |  |
-| 18.5 Branch and service comparison | NOT STARTED |  |
-| 18.6 Customer feedback report | NOT STARTED |  |
+| 18.5 Branch and service comparison | IN PROGRESS | Built, full check still to do |
+| 18.6 Customer feedback report | IN PROGRESS | Built, full check still to do |
 | 18.7 Metric definitions, date range and data freshness | NOT STARTED |  |
 | 18.8 Filter, sort and paginate | NOT STARTED |  |
-| 18.9 CSV export with permission checks | NOT STARTED |  |
+| 18.9 CSV export with permission checks | IN PROGRESS | Built, full check still to do |
 | 18.10 PDF and Excel export | NOT STARTED |  |
 
 ## 19. Kiosk and display
 | Item | Status | Notes |
 |---|---|---|
-| 19.1 Kiosk: choose a service, join, get a ticket and QR | NOT STARTED |  |
-| 19.2 Kiosk ticket printing through the browser | NOT STARTED |  |
-| 19.3 Kiosk resets itself for the next person | NOT STARTED |  |
-| 19.4 Display: called tickets, counters, announcements | NOT STARTED |  |
+| 19.1 Kiosk: choose a service, join, get a ticket and QR | IN PROGRESS | Built, full check still to do |
+| 19.2 Kiosk ticket printing through the browser | IN PROGRESS | Built, full check still to do |
+| 19.3 Kiosk resets itself for the next person | IN PROGRESS | Built, full check still to do |
+| 19.4 Display: called tickets, counters, announcements | IN PROGRESS | Built, full check still to do |
 | 19.5 Voice announcements and high contrast | NOT STARTED |  |
-| 19.6 No personal information on public screens | NOT STARTED |  |
+| 19.6 No personal information on public screens | IN PROGRESS | Built, full check still to do |
 
 ## 20. Design system
 | Item | Status | Notes |
 |---|---|---|
-| 20.1 Tokens: color, type, spacing, radius, elevation, motion, focus | NOT STARTED |  |
-| 20.2 Buttons, inputs, forms, tables, cards, tabs | NOT STARTED |  |
-| 20.3 Dialogs, menus, tooltips, badges, alerts, toasts | NOT STARTED |  |
-| 20.4 Charts | NOT STARTED |  |
-| 20.5 Empty, loading and error states | NOT STARTED |  |
-| 20.6 Navigation that adapts to each role and screen | NOT STARTED |  |
-| 20.7 Landing page | NOT STARTED |  |
-| 20.8 Purposeful motion with reduced-motion support | NOT STARTED |  |
+| 20.1 Tokens: color, type, spacing, radius, elevation, motion, focus | IN PROGRESS | Built, full check still to do |
+| 20.2 Buttons, inputs, forms, tables, cards, tabs | IN PROGRESS | Built, full check still to do |
+| 20.3 Dialogs, menus, tooltips, badges, alerts, toasts | IN PROGRESS | Built, full check still to do |
+| 20.4 Charts | IN PROGRESS | Built, full check still to do |
+| 20.5 Empty, loading and error states | IN PROGRESS | Built, full check still to do |
+| 20.6 Navigation that adapts to each role and screen | DONE | Database and browser tests pass |
+| 20.7 Landing page | IN PROGRESS | Built, full check still to do |
+| 20.8 Purposeful motion with reduced-motion support | IN PROGRESS | Built, full check still to do |
 | 20.9 No dead links, fake buttons or placeholder controls | NOT STARTED |  |
 
 ## 21. Responsive and accessible
 | Item | Status | Notes |
 |---|---|---|
-| 21.1 Phone widths: 320, 375, 390, 430 | NOT STARTED |  |
-| 21.2 Tablet and desktop widths: 768, 1024, 1366, 1920 | NOT STARTED |  |
+| 21.1 Phone widths: 320, 375, 390, 430 | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
+| 21.2 Tablet and desktop widths: 768, 1024, 1366, 1920 | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
 | 21.3 Keyboard navigation and visible focus | NOT STARTED |  |
 | 21.4 Screen-reader names, headings and live announcements | NOT STARTED |  |
-| 21.5 Automated accessibility scan on every main page | NOT STARTED |  |
-| 21.6 Color contrast at WCAG AA | NOT STARTED |  |
+| 21.5 Automated accessibility scan on every main page | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
+| 21.6 Color contrast at WCAG AA | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
 
 ## 22. Database and data governance
 | Item | Status | Notes |
 |---|---|---|
-| 22.1 Normalized schema with keys, indexes and constraints | NOT STARTED |  |
-| 22.2 Audit events for admin and queue actions | NOT STARTED |  |
-| 22.3 Retention setting and clearing of old customer details | NOT STARTED |  |
-| 22.4 Delete my account | NOT STARTED |  |
+| 22.1 Normalized schema with keys, indexes and constraints | IN PROGRESS | Built, full check still to do |
+| 22.2 Audit events for admin and queue actions | IN PROGRESS | Built, full check still to do |
+| 22.3 Retention setting and clearing of old customer details | IN PROGRESS | Built, full check still to do |
+| 22.4 Delete my account | IN PROGRESS | Built, full check still to do |
 | 22.5 Safe labeled seed data | NOT STARTED |  |
 
 ## 23. Security and privacy
 | Item | Status | Notes |
 |---|---|---|
-| 23.1 Rate limiting and abuse prevention | NOT STARTED |  |
+| 23.1 Rate limiting and abuse prevention | IN PROGRESS | Built, full check still to do |
 | 23.2 Security headers and content security policy | NOT STARTED |  |
-| 23.3 File upload checks | NOT STARTED |  |
-| 23.4 Tests: cross-tenant, role escalation, IDOR, injection | NOT STARTED |  |
+| 23.3 File upload checks | DONE | Database and browser tests pass |
+| 23.4 Tests: cross-tenant, role escalation, IDOR, injection | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
 | 23.5 Tests: QR abuse, replay, unauthorized export | NOT STARTED |  |
 | 23.6 Dependency review | NOT STARTED |  |
 | 23.7 Known risks documented | NOT STARTED |  |
@@ -303,31 +303,31 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | Item | Status | Notes |
 |---|---|---|
 | 24.1 Every control works or is removed | NOT STARTED |  |
-| 24.2 Loading, success, error and empty states on every workflow | NOT STARTED |  |
-| 24.3 Success shown only after the server confirms | NOT STARTED |  |
+| 24.2 Loading, success, error and empty states on every workflow | IN PROGRESS | Built, full check still to do |
+| 24.3 Success shown only after the server confirms | DONE | Database and browser tests pass |
 
 ## 25. Testing
 | Item | Status | Notes |
 |---|---|---|
-| 25.1 Lint, format and type checks | NOT STARTED |  |
-| 25.2 Unit tests | NOT STARTED |  |
-| 25.3 Database and RLS tests | NOT STARTED |  |
-| 25.4 End-to-end: customer journey | NOT STARTED |  |
-| 25.5 End-to-end: staff journey | NOT STARTED |  |
-| 25.6 End-to-end: admin and platform journeys | NOT STARTED |  |
+| 25.1 Lint, format and type checks | DONE | Lint, types and 22 unit tests pass |
+| 25.2 Unit tests | DONE | Lint, types and 22 unit tests pass |
+| 25.3 Database and RLS tests | DONE | Database and browser tests pass |
+| 25.4 End-to-end: customer journey | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
+| 25.5 End-to-end: staff journey | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
+| 25.6 End-to-end: admin and platform journeys | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
 | 25.7 Failure tests: network, stale session, invalid input, no AI | NOT STARTED |  |
-| 25.8 Console errors, broken links and server log check | NOT STARTED |  |
+| 25.8 Console errors, broken links and server log check | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
 
 ## 26. Repository workflow
 | Item | Status | Notes |
 |---|---|---|
-| 26.1 Feature branch with clear commits | IN PROGRESS | On feat/queueai-platform, nothing committed yet |
+| 26.1 Feature branch with clear commits | IN PROGRESS | On feat/queueai-platform |
 | 26.2 Push to GitHub | PENDING | Needs the owner's go-ahead |
 
 ## 27. Deployment
 | Item | Status | Notes |
 |---|---|---|
-| 27.1 Migrations ready for Supabase | NOT STARTED |  |
+| 27.1 Migrations ready for Supabase | DONE | Files 0001 to 0009, steps in the README |
 | 27.2 Apply migrations to the live Supabase project | PENDING | Needs the owner: the connected account does not include this project |
 | 27.3 Vercel environment and production build | NOT STARTED |  |
 | 27.4 Deploy and verify the live site | PENDING | After migrations and push |
@@ -335,7 +335,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 28. Documentation
 | Item | Status | Notes |
 |---|---|---|
-| 28.1 README: setup, environment names, tests, deployment, troubleshooting | NOT STARTED |  |
+| 28.1 README: setup, environment names, tests, deployment, troubleshooting | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
 | 28.2 Feature status matrix | NOT STARTED |  |
 | 28.3 Database, roles, ticket states and API reference | NOT STARTED |  |
 | 28.4 AI methods, data sources and evaluation | NOT STARTED |  |
@@ -355,9 +355,40 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 32. Extras beyond the prompt
 | Item | Status | Notes |
 |---|---|---|
-| 32.1 Predicted versus actual wait shown to admins | NOT STARTED |  |
-| 32.2 Shareable live ticket link for family or companions | NOT STARTED |  |
-| 32.3 Chime and page-title alert when called | NOT STARTED |  |
-| 32.4 Service busy-hours chart on public pages | NOT STARTED |  |
-| 32.5 Step-by-step setup checklist for new organizations | NOT STARTED |  |
-| 32.6 Copy a branch setup to a new branch | NOT STARTED |  |
+| 32.1 Predicted versus actual wait shown to admins | IN PROGRESS | Calculations built and tested, no screen yet |
+| 32.2 Shareable live ticket link for family or companions | IN PROGRESS | Built, full check still to do |
+| 32.3 Chime and page-title alert when called | IN PROGRESS | Built, full check still to do |
+| 32.4 Service busy-hours chart on public pages | IN PROGRESS | Built, full check still to do |
+| 32.5 Step-by-step setup checklist for new organizations | DONE | Database and browser tests pass |
+| 32.6 Copy a branch setup to a new branch | IN PROGRESS | Built, full check still to do |
+
+## 33. Sign-in, registration and role access (current focus)
+The 18 acceptance tests from the owner's specification are 33.9 to 33.26.
+| Item | Status | Notes |
+|---|---|---|
+| 33.1 Login page with role guidance, password toggle and clear errors | DONE | Database and browser tests pass |
+| 33.2 Customer registration | DONE | Database and browser tests pass |
+| 33.3 Organization registration that survives interruption | DONE | Database and browser tests pass |
+| 33.4 Employee Management and invitations | DONE | Database and browser tests pass |
+| 33.5 Role permissions table and per-person limits | DONE | Database and browser tests pass |
+| 33.6 Role dashboards and workspace selection | DONE | Database and browser tests pass |
+| 33.7 Priority groups, requests, private proof files and review | DONE | Database and browser tests pass |
+| 33.8 Super Admin platform page | DONE | Database and browser tests pass |
+| 33.9 Customer can register and sign in | DONE | Database and browser tests pass |
+| 33.10 Customer cannot open staff or admin dashboards | DONE | Database and browser tests pass |
+| 33.11 Owner can register and create an organization | DONE | Database and browser tests pass |
+| 33.12 Owner can invite employees | DONE | Database and browser tests pass |
+| 33.13 Invited staff can accept and sign in | DONE | Database and browser tests pass |
+| 33.14 Staff cannot reach another branch | DONE | Database and browser tests pass |
+| 33.15 Branch manager cannot reach other branches | DONE | Database and browser tests pass |
+| 33.16 Admin cannot reach another organization | DONE | Database and browser tests pass |
+| 33.17 Analyst cannot operate queues | DONE | Database and browser tests pass |
+| 33.18 Super Admin cannot be created publicly | DONE | Database and browser tests pass |
+| 33.19 Password reset works | DONE | Database and browser tests pass |
+| 33.20 Email verification works | DONE | Database and browser tests pass |
+| 33.21 Expired and revoked invitations are refused | DONE | Database and browser tests pass |
+| 33.22 Priority requests stay pending until reviewed | DONE | Database and browser tests pass |
+| 33.23 Proof documents are closed to unauthorized users | DONE | Database and browser tests pass |
+| 33.24 Several memberships are handled | DONE | Database and browser tests pass |
+| 33.25 Typed addresses do not bypass permissions | DONE | Database and browser tests pass |
+| 33.26 Works on mobile and desktop | DONE | Database and browser tests pass |

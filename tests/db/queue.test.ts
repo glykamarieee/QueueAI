@@ -62,10 +62,10 @@ describe("joining", () => {
     await expect(join(o.service.join_code)).rejects.toThrow("SERVICE_NOT_FOUND")
     expect((await join(code)).label).toBe("G-001")
   })
-  it("only staff can add a staff walk-in, and nobody can claim urgent priority", async () => {
+  it("only staff can add a staff walk-in, and a made-up priority group is refused", async () => {
     const o = await org()
     await expect(join(o.service.join_code, { p_source: "staff" })).rejects.toThrow("NOT_ALLOWED")
-    await expect(join(o.service.join_code, { p_priority: "urgent" })).rejects.toThrow("INVALID_INPUT")
+    await expect(join(o.service.join_code, { p_category: "00000000-0000-0000-0000-000000000000" })).rejects.toThrow("INVALID_INPUT")
   })
 })
 
@@ -89,7 +89,7 @@ describe("calling", () => {
   it("follows the published priority rule, and the position shown matches the real order", async () => {
     const o = await org()
     const joined: { token: string; label: string }[] = []
-    for (const p of ["standard", "standard", "standard", "senior", "disability", "pregnancy", "senior", "senior"]) joined.push(await join(o.service.join_code, { p_priority: p }))
+    for (const p of [0, 0, 0, 1, 1, 1, 1, 1]) joined.push(await join(o.service.join_code, p ? { p_category: o.categories[0], p_source: "staff" } : {}, o.owner))
     const [d] = await counters(o, 1)
     const order: string[] = []
     for (let step = 0; step < 8; step++) {
@@ -116,7 +116,7 @@ describe("calling", () => {
 
 describe("ticket states", () => {
   const legal: Record<string, string[]> = {
-    waiting: ["cancel", "transfer", "call", "standard", "urgent"], called: ["recall", "start", "no_show", "skip", "hold", "cancel", "transfer"],
+    waiting: ["cancel", "transfer", "call", "standard", "priority", "urgent"], called: ["recall", "start", "no_show", "skip", "hold", "cancel", "transfer"],
     serving: ["complete", "hold", "transfer"], paused: ["resume", "cancel", "transfer"], completed: [], cancelled: [], no_show: [],
   }
   const actions = [...new Set(Object.values(legal).flat())]
@@ -124,7 +124,7 @@ describe("ticket states", () => {
     const o = await org([{ name: "A", prefix: "A", minutes: 5 }, { name: "B", prefix: "B", minutes: 5 }])
     const [d] = await counters(o, 1)
     for (const action of actions) {
-      const t = await ticket((await join(o.services[0].join_code)).token)
+      const t = await ticket((await join(o.services[0].join_code, { p_category: o.categories[0] })).token)
       const at = ["called", "serving"].includes(state)
       await admin("update tickets set status = $2, counter_id = $3, called_at = now() - interval '1 minute', started_at = now() where id = $1", [t.id, state, at ? d.counter : null])
       const target = action === "transfer" ? o.services[1].id : action === "call" ? d.counter : null

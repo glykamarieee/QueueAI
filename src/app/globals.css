@@ -1,51 +1,65 @@
 @import "tailwindcss";
 
-:root {
-  --background: #fafaf7;
-  --foreground: #1a1a1a;
-  --muted: #f2f1ec;
-  --muted-foreground: #6b6b6b;
-  --border: #e6e4dd;
-  --accent: #1f3a5f;
-  --accent-foreground: #ffffff;
-  --card: #ffffff;
-  --radius: 12px;
+@theme {
+  --font-sans: var(--font-overpass), ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #f5f5f2;
+  --color-surface: #ffffff;
+  --color-sunken: #ebebe6;
+  --color-ink: #20262d;
+  --color-soft: #58616b;
+  --color-line: #d9dad4;
+  --color-edge: #858c93;
+  --color-navy: #1f3a5f;
+  --color-navy-deep: #152a47;
+  --color-navy-tint: #e6ecf4;
+  --color-signal: #f6b93b;
+  --color-signal-tint: #fdf1d3;
+  --color-signal-ink: #6b4700;
+  --color-good: #1d6b45;
+  --color-good-tint: #e0f0e7;
+  --color-bad: #a8281e;
+  --color-bad-tint: #fae7e4;
+
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --shadow-lift: 0 1px 2px rgb(32 38 45 / 0.06), 0 8px 24px -12px rgb(32 38 45 / 0.22);
+  --shadow-float: 0 24px 60px -20px rgb(32 38 45 / 0.45);
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-enter: enter 180ms var(--ease-settle);
+  --animate-call: call 600ms var(--ease-settle);
+  --animate-pulse-soft: pulse-soft 1.4s ease-in-out infinite;
+
+  @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes call { 0% { transform: scale(0.94); } 55% { transform: scale(1.03); } 100% { transform: scale(1); } }
+  @keyframes pulse-soft { 50% { opacity: 0.5; } }
 }
 
-.dark {
-  --background: #0f1115;
-  --foreground: #f5f5f2;
-  --muted: #1a1d23;
-  --muted-foreground: #9a9a9a;
-  --border: #2a2d33;
-  --accent: #5b8def;
-  --accent-foreground: #0f1115;
-  --card: #161922;
-}
-
-* { box-sizing: border-box; }
-
-html, body {
-  margin: 0;
-  padding: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-a { color: inherit; text-decoration: none; }
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body { min-height: 100dvh; font-size: 1rem; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
+  h1, h2, h3 { line-height: 1.15; font-weight: 700; text-wrap: balance; letter-spacing: -0.015em; }
+  button, [role="button"], summary, label:has(input[type="checkbox"]), select { cursor: pointer; }
+  :disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-navy); outline-offset: 2px; border-radius: 4px; }
+  .on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-signal); }
+  dialog { margin: auto; color: inherit; }
+  dialog::backdrop { background: rgb(21 27 34 / 0.5); }
+  dialog[open], dialog[open]::backdrop { animation: enter 180ms var(--ease-settle); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after, ::backdrop { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
+}
+
+/* A paper ticket: a notch on each side at the tear line. */
+@utility ticket-top {
+  mask: radial-gradient(circle 9px at 0 100%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 100%, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+@utility ticket-bottom {
+  mask: radial-gradient(circle 9px at 0 0, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 0, #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+@media print {
+  .no-print { display: none !important; }
+  html, body { background: #fff; }
 }

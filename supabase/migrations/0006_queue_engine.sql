@@ -13,7 +13,9 @@ alter table tickets
   add column if not exists customer_name text,
   add column if not exists note text,
   add column if not exists priority text not null default 'standard'
-    check (priority in ('standard', 'senior', 'disability', 'pregnancy', 'appointment', 'urgent')),
+    check (priority in ('standard', 'priority', 'appointment', 'urgent')),
+  -- A group the customer asked for. It gives no priority until it is confirmed.
+  add column if not exists priority_category_id uuid references priority_categories(id) on delete set null,
   add column if not exists source text not null default 'legacy'
     check (source in ('legacy', 'web', 'qr', 'kiosk', 'staff', 'appointment')),
   add column if not exists access_token text not null default replace(gen_random_uuid()::text, '-', ''),
@@ -104,6 +106,23 @@ create table favorites (
   primary key (user_id, branch_id)
 );
 
+create table customer_priority_requests (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references organizations(id) on delete cascade,
+  customer_id uuid not null references auth.users(id) on delete cascade,
+  category_id uuid not null,
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  message text check (length(message) <= 500),
+  reviewer_id uuid references auth.users(id) on delete set null,
+  reviewed_at timestamptz,
+  reason text check (length(reason) <= 500),
+  expires_at timestamptz,
+  created_at timestamptz not null default now(),
+  foreign key (category_id, organization_id) references priority_categories (id, organization_id) on delete cascade
+);
+create unique index on customer_priority_requests (customer_id, category_id) where status = 'pending';
+create index on customer_priority_requests (organization_id, status, created_at);
+
 -- ---------------------------------------------------------------- access
 revoke all on tickets, ticket_events, notifications, feedback, favorites from anon, authenticated;
 alter table ticket_events enable row level security;
@@ -112,7 +131,7 @@ alter table feedback enable row level security;
 alter table favorites enable row level security;
 
 -- access_token, client_key and idempotency_key are never readable.
-grant select (id, organization_id, branch_id, service_id, origin_service_id, label, number, service_day, status, priority,
+grant select (id, organization_id, branch_id, service_id, origin_service_id, label, number, service_day, status, priority, priority_category_id,
   source, customer_id, customer_name, note, sort_at, counter_id, served_by, created_at, first_called_at, called_at, started_at,
   finished_at, call_count, ahead_at_join, predicted_seconds, predicted_low, predicted_high, baseline_seconds, prediction_basis)
   on tickets to authenticated;
@@ -121,14 +140,14 @@ grant update (read_at) on notifications to authenticated;
 grant delete on notifications, favorites to authenticated;
 
 create policy "branch team read" on tickets for select to authenticated
-  using (private.has_role(organization_id, array['owner', 'admin', 'manager', 'staff', 'analyst'], branch_id));
+  using (private.can(organization_id, 'tickets.view', branch_id));
 create policy "branch team read" on ticket_events for select to authenticated
-  using (private.has_role(organization_id, array['owner', 'admin', 'manager', 'staff', 'analyst'], branch_id));
+  using (private.can(organization_id, 'tickets.view', branch_id));
 create policy "own" on notifications for select to authenticated using (user_id = auth.uid());
 create policy "own update" on notifications for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy "own delete" on notifications for delete to authenticated using (user_id = auth.uid());
 create policy "reports read" on feedback for select to authenticated
-  using (private.has_role(organization_id, array['owner', 'admin', 'manager', 'analyst'], branch_id));
+  using (private.can(organization_id, 'reports.view', branch_id));
 create policy "own" on favorites for select to authenticated using (user_id = auth.uid());
 create policy "own delete" on favorites for delete to authenticated using (user_id = auth.uid());
 
@@ -240,6 +259,8 @@ language sql stable security definer set search_path = public, pg_temp as $$
     'saved', exists (select 1 from favorites f where f.branch_id = b.id and f.user_id = auth.uid()),
     'hours', coalesce((select jsonb_agg(jsonb_build_object('weekday', weekday, 'opens', to_char(opens, 'HH24:MI'),
       'closes', to_char(closes, 'HH24:MI')) order by weekday) from business_hours where branch_id = b.id), '[]'),
+    'categories', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'name', name) order by name) from priority_categories
+      where organization_id = o.id and is_active), '[]'),
     'holidays', coalesce((select jsonb_agg(jsonb_build_object('day', day, 'name', name) order by day) from holidays
       where branch_id = b.id and day between current_date - 1 and current_date + 30), '[]'),
     'services', coalesce((select jsonb_agg(private.service_card(s) order by s.name) from services s
@@ -251,6 +272,9 @@ $$;
 create function service_public(p_code text) returns jsonb
 language sql stable security definer set search_path = public, pg_temp as $$
   select private.service_card(s) || jsonb_build_object('branch', b.name, 'branch_code', b.join_code, 'organization', o.name,
+    'categories', coalesce((select jsonb_agg(jsonb_build_object('id', c.id, 'name', c.name, 'approved', exists (select 1 from customer_priority_requests r
+        where r.customer_id = auth.uid() and r.category_id = c.id and r.status = 'approved' and r.expires_at > now())) order by c.name)
+      from priority_categories c where c.organization_id = o.id and c.is_active), '[]'),
     'open', private.branch_open(b.id), 'timezone', private.branch_tz(b.id), 'slot_minutes', s.slot_minutes,
     'window_days', s.window_days, 'cancel_minutes', s.cancel_minutes)
   from services s join branches b on b.id = s.branch_id join organizations o on o.id = s.organization_id
@@ -274,7 +298,8 @@ $$;
 -- Ticket links stop working 30 days after the visit.
 create function ticket_public(p_token text) returns jsonb
 language sql stable security definer set search_path = public, pg_temp as $$
-  select jsonb_build_object('label', t.label, 'status', t.status, 'priority', t.priority, 'service', s.name,
+  select jsonb_build_object('label', t.label, 'status', t.status, 'priority', t.priority,
+    'priority_requested', t.priority = 'standard' and t.priority_category_id is not null and s.priority_enabled, 'service', s.name,
     'service_code', s.join_code, 'branch', b.name, 'branch_code', b.join_code, 'organization', o.name,
     'announcement', b.announcement, 'service_paused', s.is_paused, 'counter', c.name, 'joined_at', t.created_at,
     'called_at', t.called_at, 'call_count', t.call_count, 'finished_at', t.finished_at, 'timezone', private.branch_tz(b.id),
@@ -317,16 +342,16 @@ $$;
 -- ---------------------------------------------------------------- joining
 -- Caller must hold the service row lock.
 create function private.add_ticket(s services, p_name text, p_priority text, p_note text, p_source text,
-  p_customer uuid, p_idempotency uuid, p_client text) returns tickets
+  p_customer uuid, p_idempotency uuid, p_client text, p_category uuid default null) returns tickets
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare t tickets; d date := (now() at time zone private.branch_tz(s.branch_id))::date; n int; a int; e jsonb;
 begin
   select coalesce(max(number), 0) + 1 into n from tickets where origin_service_id = s.id and service_day = d;
   insert into tickets (organization_id, branch_id, service_id, origin_service_id, number, label, service_day, status,
-      customer_id, customer_name, note, priority, source, idempotency_key, client_key, created_at)
+      customer_id, customer_name, note, priority, source, idempotency_key, client_key, created_at, priority_category_id)
     values (s.organization_id, s.branch_id, s.id, s.id, n, s.prefix || '-' || lpad(n::text, 3, '0'), d, 'waiting',
       p_customer, nullif(left(trim(p_name), 80), ''), nullif(left(trim(p_note), 300), ''), p_priority, p_source,
-      p_idempotency, p_client, clock_timestamp())
+      p_idempotency, p_client, clock_timestamp(), p_category)
     returning * into t;
   a := private.tickets_ahead(t.id);
   e := private.estimate(s.id, a);
@@ -338,20 +363,22 @@ begin
   return t;
 end $$;
 
-create function join_queue(p_code text, p_name text default null, p_priority text default 'standard', p_note text default null,
+create function join_queue(p_code text, p_name text default null, p_category uuid default null, p_note text default null,
   p_source text default 'web', p_idempotency uuid default null, p_client text default null)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
-declare s services; t tickets; uid uuid := auth.uid();
+declare s services; t tickets; uid uuid := auth.uid(); approved boolean := false;
 begin
   select * into s from services where join_code = p_code and is_active for update;
   if s.id is null or not exists (select 1 from branches b join organizations o on o.id = b.organization_id
       where b.id = s.branch_id and b.is_active and o.status = 'active') then
     perform private.fail('SERVICE_NOT_FOUND');
   end if;
-  if p_source not in ('web', 'qr', 'kiosk', 'staff') or p_priority not in ('standard', 'senior', 'disability', 'pregnancy') then
+  if p_source not in ('web', 'qr', 'kiosk', 'staff') 
+    or (p_category is not null and not exists (select 1 from priority_categories where id = p_category and organization_id = s.organization_id and is_active)) then
     perform private.fail('INVALID_INPUT');
   end if;
-  if p_source = 'staff' and not private.has_role(s.organization_id, array['owner', 'admin', 'manager', 'staff'], s.branch_id) then
+  if exists (select 1 from profiles where id = uid and status <> 'active') then perform private.fail('ACCOUNT_SUSPENDED'); end if;
+  if p_source = 'staff' and not private.can(s.organization_id, 'queue.operate', s.branch_id) then
     perform private.fail('NOT_ALLOWED');
   end if;
   -- A retry of the same request returns the same ticket.
@@ -372,8 +399,14 @@ begin
   end if;
   perform private.hit('join:' || s.id, 60, 60);
   if p_source in ('web', 'qr') then perform private.hit('join_client:' || coalesce(uid::text, p_client, 'unknown'), 10, 600); end if;
-  t := private.add_ticket(s, p_name, p_priority, p_note, p_source,
-    case when p_source in ('web', 'qr') then uid end, p_idempotency, case when p_source in ('web', 'qr') then p_client end);
+  -- Choosing a group is only a request. It counts at once when staff add the
+  -- ticket in person or this customer already has an approved request.
+  if p_category is not null then
+    approved := p_source = 'staff' or (p_source in ('web', 'qr') and exists (select 1 from customer_priority_requests r
+      where r.customer_id = uid and r.category_id = p_category and r.status = 'approved' and r.expires_at > now()));
+  end if;
+  t := private.add_ticket(s, p_name, case when approved then 'priority' else 'standard' end, p_note, p_source,
+    case when p_source in ('web', 'qr') then uid end, p_idempotency, case when p_source in ('web', 'qr') then p_client end, p_category);
   return jsonb_build_object('token', t.access_token, 'label', t.label, 'existing', false);
 end $$;
 
@@ -425,7 +458,7 @@ $$;
 create function private.require_staff(p_org uuid, p_branch uuid) returns void
 language plpgsql stable security definer set search_path = public, pg_temp as $$
 begin
-  if not private.has_role(p_org, array['owner', 'admin', 'manager', 'staff'], p_branch) then perform private.fail('NOT_ALLOWED'); end if;
+  if not private.can(p_org, 'queue.operate', p_branch) then perform private.fail('NOT_ALLOWED'); end if;
   if exists (select 1 from organizations where id = p_org and status <> 'active') then perform private.fail('ORG_SUSPENDED'); end if;
 end $$;
 
@@ -437,6 +470,8 @@ begin
   if c.id is null then perform private.fail('NOT_FOUND'); end if;
   perform private.require_staff(c.organization_id, c.branch_id);
   if not c.is_active then perform private.fail('WRONG_STATE'); end if;
+  if exists (select 1 from counter_staff where counter_id = c.id) and not exists (select 1 from counter_staff where counter_id = c.id and user_id = auth.uid())
+    and not private.can(c.organization_id, 'branch.manage', c.branch_id) then perform private.fail('COUNTER_NOT_ASSIGNED'); end if;
   if c.operator_id is not null and c.operator_id <> auth.uid() then perform private.fail('COUNTER_TAKEN'); end if;
   if exists (select 1 from tickets t join counters o on o.id = t.counter_id
       where o.operator_id = auth.uid() and o.id <> c.id and t.status in ('called', 'serving')) then
@@ -455,7 +490,7 @@ begin
   if c.id is null then perform private.fail('NOT_FOUND'); end if;
   -- Managers may close a counter that someone left open.
   if c.operator_id is distinct from auth.uid()
-    and not private.has_role(c.organization_id, array['owner', 'admin', 'manager'], c.branch_id) then
+    and not private.can(c.organization_id, 'branch.manage', c.branch_id) then
     perform private.fail('NOT_ALLOWED');
   end if;
   if exists (select 1 from tickets where counter_id = c.id and status in ('called', 'serving')) then perform private.fail('COUNTER_BUSY'); end if;
@@ -525,7 +560,7 @@ declare
     when 'no_show' then array['called'] when 'skip' then array['called'] when 'hold' then array['called', 'serving']
     when 'resume' then array['paused'] when 'cancel' then array['waiting', 'called', 'paused']
     when 'transfer' then array['waiting', 'called', 'serving', 'paused'] when 'call' then array['waiting']
-    when 'standard' then array['waiting'] when 'urgent' then array['waiting'] end;
+    when 'standard' then array['waiting'] when 'priority' then array['waiting'] when 'urgent' then array['waiting'] end;
 begin
   if allowed is null then perform private.fail('INVALID_INPUT'); end if;
   if p_action = 'call' then select * into c from counters where id = p_target for update; end if;
@@ -535,7 +570,7 @@ begin
   if t.id is null then perform private.fail('NOT_FOUND'); end if;
   perform private.require_staff(t.organization_id, t.branch_id);
   if not (t.status = any (allowed)) then perform private.fail('WRONG_STATE'); end if;
-  manager := private.has_role(t.organization_id, array['owner', 'admin', 'manager'], t.branch_id);
+  manager := private.can(t.organization_id, 'branch.manage', t.branch_id);
   if t.status in ('called', 'serving') and not manager
     and not exists (select 1 from counters where id = t.counter_id and operator_id = auth.uid()) then
     perform private.fail('NOT_YOUR_TICKET');
@@ -582,6 +617,7 @@ begin
     perform private.place_at_counter(t.id, c, 'call_out_of_order', jsonb_build_object('reason', reason));
     return;
   else -- change priority
+    if p_action = 'priority' and t.priority_category_id is null then perform private.fail('INVALID_INPUT'); end if;
     if p_action = 'urgent' and reason is null then perform private.fail('REASON_REQUIRED'); end if;
     info := jsonb_build_object('from_priority', t.priority, 'to_priority', p_action);
     update tickets set priority = p_action where id = t.id returning * into t;
@@ -607,7 +643,7 @@ begin
   if not private.is_member(p_org) then perform private.fail('NOT_ALLOWED'); end if;
   perform private.hit('find:' || auth.uid(), 60, 60);
   select id into r from tickets t where t.organization_id = p_org
-    and private.has_role(p_org, array['owner', 'admin', 'manager', 'staff'], t.branch_id)
+    and private.can(p_org, 'queue.operate', t.branch_id)
     and (t.access_token = p_query or (t.label = upper(trim(p_query)) and t.created_at > now() - interval '20 hours'))
     order by t.created_at desc limit 1;
   return r;
@@ -618,7 +654,7 @@ create function clear_old_customer_details(p_org uuid) returns int
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare n int;
 begin
-  if not private.has_role(p_org, array['owner', 'admin']) then perform private.fail('NOT_ALLOWED'); end if;
+  if not private.can(p_org, 'organization.manage') then perform private.fail('NOT_ALLOWED'); end if;
   update tickets t set customer_name = null, note = null, customer_id = null, client_key = null from organizations o
     where o.id = p_org and t.organization_id = p_org and t.created_at < now() - make_interval(days => o.retention_days)
       and (t.customer_name is not null or t.note is not null or t.customer_id is not null or t.client_key is not null);
@@ -632,7 +668,7 @@ language plpgsql security definer set search_path = public, pg_temp as $$
 declare o uuid;
 begin
   if auth.uid() is null then perform private.fail('NOT_SIGNED_IN'); end if;
-  for o in select organization_id from memberships where user_id = auth.uid() and role = 'owner' loop
+  for o in select organization_id from organization_memberships where user_id = auth.uid() and role = 'owner' loop
     perform private.guard_last_owner(o, auth.uid());
   end loop;
   update tickets set customer_name = null, note = null where customer_id = auth.uid();
