@@ -1,5 +1,6 @@
 const MESSAGES: Record<string, string> = {
   NOT_SIGNED_IN: "Sign in to do this.",
+  SESSION_ENDED: "Your session has ended. Sign in again to continue.",
   NOT_ALLOWED: "Your role does not allow this. Ask an owner or admin of the organization.",
   INVALID_INPUT: "Some details are not valid. Check them and try again.",
   RATE_LIMITED: "Too many requests in a short time. Wait a minute, then try again.",

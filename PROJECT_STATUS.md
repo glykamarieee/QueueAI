@@ -1,11 +1,11 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 71%** (168 of 236 tasks done: 168 DONE, 34 IN PROGRESS, 33 NOT STARTED, 1 TESTING)
+**Overall progress: 80%** (189 of 236 tasks done: 189 DONE, 27 NOT STARTED, 19 IN PROGRESS, 1 TESTING)
 <!-- progress:end -->
 
-**Current phase:** Finishing customer, staff and admin screens
-**Current task:** Next are failure tests (lost connection, expired session, wrong input) and a check of every control
+**Current phase:** Testing, security review and documentation
+**Current task:** Next are the security review, seed data and the reference documents
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras.
 
@@ -33,7 +33,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 |---|---|---|
 | 1.1 Inspect the repository, database, branches and build | DONE | Build passed, lint had 6 errors, kiosk and display were mockups |
 | 1.2 Full roadmap covering every section of the master prompt | DONE | This file |
-| 1.3 General-purpose product, no hard-coded industry, school or country | IN PROGRESS | Built, full check still to do |
+| 1.3 General-purpose product, no hard-coded industry, school or country | DONE | All 13 industry templates create a working queue, database tests |
 
 ## 2. Project facts and constraints
 | Item | Status | Notes |
@@ -59,17 +59,17 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 4. Industry coverage
 | Item | Status | Notes |
 |---|---|---|
-| 4.1 Organizations with multiple branches | IN PROGRESS | Built, full check still to do |
-| 4.2 Service categories, counters and staff teams | IN PROGRESS | Built, full check still to do |
-| 4.3 Operating hours, holidays and service rules | IN PROGRESS | Built, full check still to do |
-| 4.4 Editable templates: school, hospital, clinic, laboratory, government, bank | IN PROGRESS | Built, full check still to do |
-| 4.5 Editable templates: retail, restaurant, support center, office, transport, event, other | IN PROGRESS | Built, full check still to do |
+| 4.1 Organizations with multiple branches | DONE | Browser and database tests pass |
+| 4.2 Service categories, counters and staff teams | DONE | Browser and database tests pass |
+| 4.3 Operating hours, holidays and service rules | DONE | Browser and database tests pass |
+| 4.4 Editable templates: school, hospital, clinic, laboratory, government, bank | DONE | Every template tested on a real database |
+| 4.5 Editable templates: retail, restaurant, support center, office, transport, event, other | DONE | Every template tested on a real database |
 
 ## 5. Product ecosystem
 | Item | Status | Notes |
 |---|---|---|
-| 5.1 Responsive web app | NOT STARTED |  |
-| 5.2 Installable PWA with an offline page | NOT STARTED |  |
+| 5.1 Responsive web app | DONE | Every page checked at 320, 375, 390, 430, 768, 1024, 1366 and 1920 |
+| 5.2 Installable PWA with an offline page | DONE | Install files, offline page and recovery tested in the browser |
 | 5.3 Reusable API layer documented for a future Flutter app | NOT STARTED |  |
 | 5.4 Separate experiences: customer, staff, organization admin, platform admin, kiosk, display | DONE | Database and browser tests pass |
 
@@ -163,7 +163,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 12.5 Transfers that keep the customer's place | DONE | Database tests pass |
 | 12.6 Simultaneous joins and duplicate submissions | DONE | Database tests pass |
 | 12.7 Idempotent retries after network failure | DONE | Database tests pass |
-| 12.8 Stale screens, service pauses and staff handoff | IN PROGRESS | Built, full check still to do |
+| 12.8 Stale screens, service pauses and staff handoff | DONE | Lost connection, recovery, pause and reopening a counter tested |
 | 12.9 Server-side position and wait estimates | DONE | Database tests pass |
 | 12.10 Concurrency tests against real Postgres | DONE | Database tests pass |
 
@@ -267,17 +267,17 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 20.6 Navigation that adapts to each role and screen | DONE | Database and browser tests pass |
 | 20.7 Landing page | IN PROGRESS | Built, full check still to do |
 | 20.8 Purposeful motion with reduced-motion support | IN PROGRESS | Built, full check still to do |
-| 20.9 No dead links, fake buttons or placeholder controls | NOT STARTED |  |
+| 20.9 No dead links, fake buttons or placeholder controls | DONE | A browser test opens every link an owner can reach |
 
 ## 21. Responsive and accessible
 | Item | Status | Notes |
 |---|---|---|
-| 21.1 Phone widths: 320, 375, 390, 430 | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
-| 21.2 Tablet and desktop widths: 768, 1024, 1366, 1920 | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
-| 21.3 Keyboard navigation and visible focus | NOT STARTED |  |
+| 21.1 Phone widths: 320, 375, 390, 430 | DONE | Every page checked at 320, 375, 390, 430, 768, 1024, 1366 and 1920 |
+| 21.2 Tablet and desktop widths: 768, 1024, 1366, 1920 | DONE | Every page checked at 320, 375, 390, 430, 768, 1024, 1366 and 1920 |
+| 21.3 Keyboard navigation and visible focus | DONE | Skip link, menu, dialogs and focus tested by keyboard |
 | 21.4 Screen-reader names, headings and live announcements | NOT STARTED |  |
-| 21.5 Automated accessibility scan on every main page | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
-| 21.6 Color contrast at WCAG AA | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
+| 21.5 Automated accessibility scan on every main page | DONE | Automatic scan on every page |
+| 21.6 Color contrast at WCAG AA | DONE | Automatic scan on every page |
 
 ## 22. Database and data governance
 | Item | Status | Notes |
@@ -295,7 +295,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 23.2 Security headers and content security policy | DONE | Sent on every page. The policy blocks other sites. Inline scripts stay allowed because pages are partly prebuilt |
 | 23.3 File upload checks | DONE | Database and browser tests pass |
 | 23.4 Tests: cross-tenant, role escalation, IDOR, injection | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
-| 23.5 Tests: QR abuse, replay, unauthorized export | NOT STARTED |  |
+| 23.5 Tests: QR abuse, replay, unauthorized export | DONE | Replaced codes, bursts, repeated requests and report downloads tested |
 | 23.6 Dependency review | DONE | npm audit found no known vulnerabilities on Dec 31, 2026 |
 | 23.7 Known risks documented | NOT STARTED |  |
 
@@ -303,7 +303,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | Item | Status | Notes |
 |---|---|---|
 | 24.1 Every control works or is removed | NOT STARTED |  |
-| 24.2 Loading, success, error and empty states on every workflow | IN PROGRESS | Built, full check still to do |
+| 24.2 Loading, success, error and empty states on every workflow | DONE | Failures tested at joining, tickets and the counter |
 | 24.3 Success shown only after the server confirms | DONE | Database and browser tests pass |
 
 ## 25. Testing
@@ -315,8 +315,8 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 25.4 End-to-end: customer journey | DONE | Join, get called, get served and leave feedback, on desktop and phone |
 | 25.5 End-to-end: staff journey | DONE | Open counter, call, recall, start and complete, on desktop and phone |
 | 25.6 End-to-end: admin and platform journeys | DONE | Setup, profile, support, roles and platform tested in the browser |
-| 25.7 Failure tests: network, stale session, invalid input, no AI | NOT STARTED |  |
-| 25.8 Console errors, broken links and server log check | IN PROGRESS | Done for sign-in, roles, priority and workspace pages |
+| 25.7 Failure tests: network, stale session, invalid input, no AI | DONE | Lost connection, lost reply, ended session, bad addresses and no AI model tested |
+| 25.8 Console errors, broken links and server log check | DONE | Every reachable page opened with no browser errors. No server errors on Vercel |
 
 ## 26. Repository workflow
 | Item | Status | Notes |
@@ -356,8 +356,8 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | Item | Status | Notes |
 |---|---|---|
 | 32.1 Predicted versus actual wait shown to admins | DONE | On the Planning screen |
-| 32.2 Shareable live ticket link for family or companions | IN PROGRESS | Built, full check still to do |
-| 32.3 Chime and page-title alert when called | IN PROGRESS | Built, full check still to do |
+| 32.2 Shareable live ticket link for family or companions | DONE | Tested: follows live, shows no name |
+| 32.3 Chime and page-title alert when called | DONE | Tested in the browser |
 | 32.4 Service busy-hours chart on public pages | DONE | Part of Plan your visit |
 | 32.5 Step-by-step setup checklist for new organizations | DONE | Database and browser tests pass |
 | 32.6 Copy a branch setup to a new branch | DONE | Tested in the browser on desktop and phone |
