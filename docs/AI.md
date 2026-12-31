@@ -13,7 +13,10 @@ For anyone who wants to know what QueueAI calculates, from which data, and how f
 | Unusual days | Distance from the usual for that weekday | No |
 | Suggestions in Reports | Fixed rules, each shown with its number | No |
 | Feedback topics | Matching words | No |
-| Assistant, default | Text search in the organization's documents | No |
+| Finding a service, suggested counter | Matching words, then the shorter wait; people waiting that no open counter serves | No |
+| Assistant, words | Text search in the organization's documents | No |
+| Assistant, meaning | gte-small, a small open model that compares meaning and writes nothing | Yes, for searching only |
+| Team questions about queues | Fixed patterns choose one of 6 read-only lookups. With Ollama, a model may choose when no pattern fits | Yes, optional |
 | Assistant, with Ollama | Open model that rewrites the passages found | Yes, optional |
 
 The website says this too. Nothing is presented as AI when it is a calculation, and no feature changes a queue by itself.
@@ -42,13 +45,16 @@ Arrivals are random around the hourly rate, visit lengths follow a log-normal sh
 
 1. Owners and admins add PDF, Word or text files (4 MB each, 50 per organization). The text is split into parts and indexed by Postgres full-text search.
 2. A question returns the best parts from that organization only. Customers get public documents only.
-3. Without a model, those parts are shown with their document title. If nothing fits, the assistant says so.
-4. With `OLLAMA_URL` and `OLLAMA_MODEL` set, the parts go to that model, which must answer in a fixed format and name the parts it used. An answer that names none, or one that was not supplied, is thrown away and the parts are shown.
+3. Word search and search by meaning are combined, so a part found by both comes first. Meaning needs a likeness of at least 0.795. In a test with 18 sample questions, the right part always scored 0.806 or more and unrelated questions stayed below 0.786. That is a small sample in English, so check it with your own documents.
+4. Without a chat model, those parts are shown with their document title. If nothing fits, the assistant says so.
+5. With `OLLAMA_URL` and `OLLAMA_MODEL` set, the parts go to that model, which must answer in a fixed format and name the parts it used. An answer that names none, or one that was not supplied, is thrown away and the parts are shown.
+
+**Team questions:** the 6 lookups are waiting now, needs attention, summary, busiest hours, services and ratings. A model can only name one of them and a period. It never sees the data, and the reply is worded by fixed code from the database's numbers. The database checks the role again on every call. The log keeps the name of the lookup, not the question.
 
 **Protection:** documents and questions are passed as text to quote, never as instructions. The model has no tools and no access to data. Limits are 15 questions a minute per person and 120 per organization. Questions are not stored.
 
-**Limits:** search works best in English and matches words, not meaning. "Opening times" will not find a text that only says "schedule".
+**Limits:** search works best in English. Without the meaning model it matches words only, so "opening times" will not find a text that only says "schedule".
 
-**Tested:** real PDF, Word and text files, instructions hidden in documents, invented sources, other organizations' documents, and a model that is down. The model path was tested with a stand-in, **not yet with a real Ollama model**.
+**Tested:** real PDF, Word and text files, instructions hidden in documents, invented sources, other organizations' documents, and a model that is down. A real model was tried on December 31, 2026: `gpt-oss:20b` on a computer with a 4 GB graphics card. It answered 4 of 4 questions correctly from the documents, one of them in Filipino, gave no answer to the unrelated question and ignored an instruction hidden in a document. It took 10 to 39 seconds, so use a smaller model or a faster computer for real use.
 
 **Choosing a model:** any chat model Ollama offers in JSON mode can be used. Small ones run on a normal computer. Check the licence of the one you pick. The hosted site cannot reach a model on your own computer.

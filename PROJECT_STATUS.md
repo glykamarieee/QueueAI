@@ -1,11 +1,11 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 92%** (218 of 236 tasks done: 218 DONE, 10 IN PROGRESS, 7 NOT STARTED, 1 TESTING)
+**Overall progress: 94%** (222 of 236 tasks done: 222 DONE, 5 TESTING, 7 IN PROGRESS, 2 NOT STARTED)
 <!-- progress:end -->
 
-**Current phase:** Testing, security review and documentation
-**Current task:** Final design checks, then the optional extras: push messages, smart routing and read-only agents
+**Current phase:** 1 of 3, finishing the system
+**Current task:** Release of alerts, search by meaning, smart routing and the team assistant. Then the redesign with onboarding, guide and 3D robot, then the Android APK
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras.
 
@@ -76,10 +76,10 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 6. Technology and architecture
 | Item | Status | Notes |
 |---|---|---|
-| 6.1 Next.js, TypeScript, Tailwind and Supabase structure with clear layers | IN PROGRESS | Built, full check still to do |
-| 6.2 Reviewable SQL migrations that keep existing data | DONE | 9 migrations, applied to a clean Postgres in every test run |
-| 6.3 Typed data access and input validation | IN PROGRESS | Built, full check still to do |
-| 6.4 Error boundaries and secure server actions | IN PROGRESS | Built, full check still to do |
+| 6.1 Next.js, TypeScript, Tailwind and Supabase structure with clear layers | DONE | Structure in docs/REFERENCE.md, build passes |
+| 6.2 Reviewable SQL migrations that keep existing data | DONE | 18 migrations, applied to a clean Postgres in every test run |
+| 6.3 Typed data access and input validation | DONE | Strict types without exceptions, input checked in the site and again in the database |
+| 6.4 Error boundaries and secure server actions | DONE | Error pages at every level, every server action checks input and role |
 | 6.5 Local test stack: real Postgres and API server, no Docker | DONE | Database and browser tests pass |
 | 6.6 Vitest and Playwright set up | DONE | Database and browser tests pass |
 
@@ -190,7 +190,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 14.5 Proactive congestion alerts | DONE | Needs attention notice, refreshed every 10 seconds |
 | 14.6 Fairness monitoring | DONE | Fairness between lanes in Reports |
 | 14.7 Customer visit planner: quieter times to come | DONE | Plan your visit on the branch page: pick a day, see quieter hours |
-| 14.8 Intelligent routing to a suitable service or counter | NOT STARTED |  |
+| 14.8 Intelligent routing to a suitable service or counter | TESTING | Service finder and suggested counter. Tests written |
 | 14.9 Feedback sentiment and topics | DONE | Comment topics and latest comments in Reports |
 | 14.10 Improvement suggestions based on measured data | DONE | Suggestions in Reports from measured data |
 | 14.11 Experimental features labeled | DONE | Simulator has an Experimental label |
@@ -201,13 +201,13 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 15.1 Upload PDF, DOCX and TXT with safe validation | DONE | File type is checked from its contents, 4 MB limit |
 | 15.2 Text extraction and chunking | DONE | Read with free libraries, tested with real PDF, Word and text files |
 | 15.3 Search with source citations | DONE | Matching passages with their document title |
-| 15.4 Embeddings with pgvector | NOT STARTED | Needs a free embedding model, full-text search is the fallback |
+| 15.4 Embeddings with pgvector | TESTING | gte-small and pgvector. Tested locally, not live yet |
 | 15.5 Delete and re-index documents | DONE | Delete and replace on the Assistant page |
 | 15.6 Customer assistant | DONE | On the branch page, public documents only |
 | 15.7 Organization knowledge assistant | DONE | On the Assistant page and the counter |
-| 15.8 Local open model through Ollama, optional | TESTING | Built and tested with a stand-in model, not yet with a real one |
+| 15.8 Local open model through Ollama, optional | DONE | Tried with gpt-oss:20b: 6 of 6 questions handled correctly |
 | 15.9 Honest fallback to search results when no model is available | DONE | Shows search results, or says nothing was found |
-| 15.10 Agents with limited read-only tools, structured output and audit log | NOT STARTED |  |
+| 15.10 Agents with limited read-only tools, structured output and audit log | TESTING | 6 read-only lookups with log. Tests written |
 | 15.11 Prompt-injection and cross-tenant tests | DONE | Fake instructions, invented sources and other organizations are covered |
 | 15.12 Assistant rate limits | DONE | 15 questions a minute per person, 120 per organization |
 
@@ -227,10 +227,10 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 |---|---|---|
 | 17.1 In-app notifications | DONE | List, unread count and mark as read tested in the browser |
 | 17.2 Browser notifications while the app is open | DONE | Pop-up when called, tested in the browser. The missing worker file is now there |
-| 17.3 PWA push notifications | NOT STARTED |  |
+| 17.3 PWA push notifications | TESTING | Works without an account too. Not tried on a real phone yet |
 | 17.4 Email through a verified free provider | DONE | Owner confirmed the message arrived |
 | 17.5 Preferences | DONE | Turn, almost my turn, and appointments. Database and browser tests pass |
-| 17.6 Delivery status and in-app fallback | NOT STARTED |  |
+| 17.6 Delivery status and in-app fallback | TESTING | Shown under the bell, message always stays in the app |
 
 ## 18. Analytics and exports
 | Item | Status | Notes |

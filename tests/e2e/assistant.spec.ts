@@ -36,6 +36,11 @@ test("owner adds documents, customers get public answers only, staff can ask too
   await expect(guest.getByText("Bring one valid government ID")).toBeVisible()
   await expect(guest.getByText("4471")).toHaveCount(0)
   await expect(guest.getByText("Team notes")).toHaveCount(0)
+  // Nothing in the document says "identification" or "card", so only its meaning can match.
+  await expect(page.getByText("Search by meaning is ready.")).toBeVisible()
+  await guest.getByLabel("Your question").fill("identification card")
+  await guest.getByRole("button", { name: "Ask", exact: true }).click()
+  await expect(guest.getByText("identification card", { exact: true })).toBeVisible(); await expect(guest.getByText("Bring one valid government ID")).toBeVisible()
   await guest.getByLabel("Your question").fill("Helicopter")
   await guest.getByRole("button", { name: "Ask", exact: true }).click()
   await expect(guest.getByText("Nothing about this was found")).toBeVisible()

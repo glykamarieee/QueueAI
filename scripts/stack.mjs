@@ -3,7 +3,7 @@
 //   npm run stack    starts it on http://localhost:54321
 import EmbeddedPostgres from "embedded-postgres"
 import { spawn } from "node:child_process"
-import { createHash, createHmac, randomBytes, randomUUID, scryptSync } from "node:crypto"
+import { createECDH, createHash, createHmac, randomBytes, randomUUID, scryptSync } from "node:crypto"
 import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs"
 import http from "node:http"
 import path from "node:path"
@@ -27,6 +27,11 @@ function verify(token) {
 export const hash = (password) => scryptSync(password, "local", 32).toString("hex")
 export const ANON_KEY = sign({ role: "anon", iss: "local", exp: 4102444800 })
 
+/** Alert keys made from a fixed text. For the local stack only: the real site has its own secret ones. */
+const local = createECDH("prime256v1"); local.setPrivateKey(createHash("sha256").update("local alert key").digest())
+export const PUSH = { publicKey: local.getPublicKey("base64url"), privateKey: local.getPrivateKey("base64url"), key: "local-push-key" }
+export const EMBED_KEY = "local-embed-key"
+
 // The parts of Supabase the migrations rely on, including its broad default
 // grants, so tests prove that the migrations take them away.
 const PRELUDE = `
@@ -47,6 +52,27 @@ const PRELUDE = `
   create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets, name text, owner uuid default auth.uid(), unique (bucket_id, name));
   alter table storage.objects enable row level security; grant all on storage.objects to anon, authenticated;`
 
+// The local Postgres has no pgvector build for Windows. This stands in for the few parts the migrations use, with the same results.
+const VECTOR = `create schema if not exists extensions; grant usage on schema extensions to anon, authenticated;
+  create domain extensions.vector as real[];
+  create function extensions.vector_dims(real[]) returns int language sql immutable as $$ select coalesce(array_length($1, 1), 0) $$;
+  create function extensions.cosine_distance(real[], real[]) returns float language sql immutable as $$
+    select 1 - sum(a::float * b) / nullif(sqrt(sum(a::float * a)) * sqrt(sum(b::float * b)), 0) from unnest($1, $2) u(a, b) $$;
+  create operator extensions.<=> (leftarg = real[], rightarg = real[], function = extensions.cosine_distance);`
+const withVector = (sql) => sql.replace(/create extension if not exists vector with schema extensions;/, () => VECTOR)
+
+/** A tiny stand-in for the meaning model: words about the same thing point the same way. */
+const IDEAS = ["open opening hours time times schedule monday friday", "pay payment cashier money bill", "id identification card papers", "park parking car vehicle"].map((x) => x.split(" "))
+export function standInMeaning(text) {
+  const v = new Array(384).fill(0)
+  for (const w of new Set(text.toLowerCase().match(/[a-z]+/g) ?? [])) {
+    const idea = IDEAS.findIndex((i) => i.includes(w))
+    if (idea >= 0) v[idea] = 1; else v[10 + createHash("sha256").update(w).digest().readUInt16BE(0) % 370] += 0.1
+  }
+  const size = Math.hypot(...v) || 1
+  return v.map((x) => x / size)
+}
+
 export async function startDatabase({ port, dir, persistent = false }) {
   const databaseDir = path.join(root, ".local-stack", dir)
   const fresh = !existsSync(path.join(databaseDir, "PG_VERSION"))
@@ -62,9 +88,10 @@ export async function startDatabase({ port, dir, persistent = false }) {
     await client.query(PRELUDE)
     const folder = path.join(root, "supabase", "migrations")
     for (const file of readdirSync(folder).sort()) {
-      try { await client.query(readFileSync(path.join(folder, file), "utf8")) }
+      try { await client.query(withVector(readFileSync(path.join(folder, file), "utf8"))) }
       catch (error) { console.error(`Migration ${file} failed at character ${error.position}: ${error.message}\n${error.where ?? ""}`); await client.end(); await db.stop(); throw error }
     }
+    await client.query("insert into private.push_key (hash) values ($1)", [createHash("sha256").update(PUSH.key).digest("hex")])
     await client.end()
   }
   return { url, stop: () => db.stop() }
@@ -148,7 +175,7 @@ export async function startApi({ port, dbPort, databaseUrl }) {
     }
     return [404, { msg: "Not available in the local test stack" }]
   }
-  const outbox = [], files = new Map()
+  const outbox = [], files = new Map(), alerts = []
   /** Private files. Every request is checked by the real storage policies, as the caller. */
   async function storage(req, url) {
     const [, action, rest] = url.pathname.match(/^\/storage\/v1\/object\/(?:(sign)\/)?(.*)$/) ?? []
@@ -200,7 +227,21 @@ export async function startApi({ port, dbPort, databaseUrl }) {
         const [status, json] = await auth(req, url, raw ? JSON.parse(raw) : {})
         return res.writeHead(status, { ...cors, "content-type": "application/json" }).end(json && JSON.stringify(json))
       }
+      if (url.pathname === "/functions/v1/embed") {
+        let raw = ""
+        for await (const part of req) raw += part
+        if (req.headers["x-embed-key"] !== EMBED_KEY) return res.writeHead(403, cors).end()
+        return res.writeHead(200, { ...cors, "content-type": "application/json" }).end(JSON.stringify({ vectors: JSON.parse(raw).texts.map(standInMeaning) }))
+      }
       if (url.pathname === "/test/outbox") return res.writeHead(200, { ...cors, "content-type": "application/json" }).end(JSON.stringify(outbox))
+      // Stands in for a browser's alert service. An address with "gone" in it answers as if the browser had removed the device.
+      if (url.pathname.startsWith("/test/push")) {
+        if (req.method === "GET") return res.writeHead(200, { ...cors, "content-type": "application/json" }).end(JSON.stringify(alerts))
+        const parts = []
+        for await (const part of req) parts.push(part)
+        alerts.push({ path: url.pathname, body: Buffer.concat(parts).toString("base64"), authorization: req.headers.authorization, ttl: req.headers.ttl, urgency: req.headers.urgency })
+        return res.writeHead(url.pathname.includes("gone") ? 410 : url.pathname.includes("busy") ? 503 : 201, cors).end()
+      }
       if (url.pathname.startsWith("/storage/v1/")) {
         const [status, value, type] = await storage(req, url)
         return res.writeHead(status, { ...cors, "content-type": type ?? "application/json" }).end(type ? value : JSON.stringify(value))

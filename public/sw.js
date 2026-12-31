@@ -7,6 +7,12 @@ self.addEventListener("fetch", (e) => {
   if (e.request.mode === "navigate") e.respondWith(fetch(e.request).catch(() => caches.match("/offline.html").then((r) => r ?? Response.error())))
   else if (new URL(e.request.url).pathname === "/icon-192.png") e.respondWith(fetch(e.request).catch(() => caches.match("/icon-192.png").then((r) => r ?? Response.error())))
 })
+self.addEventListener("push", (e) => {
+  let m = {}
+  try { m = e.data.json() } catch { /* an empty message still has to show something */ }
+  const path = typeof m.path === "string" ? m.path : "/customer"
+  e.waitUntil(self.registration.showNotification(m.title ?? "QueueAI", { body: m.body ?? "Open QueueAI to see what changed.", tag: path, renotify: true, icon: "/icon-192.png", badge: "/icon-192.png", vibrate: [200, 100, 200], data: { path } }))
+})
 self.addEventListener("notificationclick", (e) => {
   e.notification.close()
   const url = new URL(e.notification.data?.path ?? "/customer", self.location.origin)

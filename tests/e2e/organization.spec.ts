@@ -42,6 +42,7 @@ test("owner registers an organization, invites staff, and the staff member start
   await expect(p.getByLabel("Role")).toHaveCount(0)
   await fillPerson(p, null)
   await p.getByRole("button", { name: "Create Account" }).click()
+  await expect(p.getByRole("heading", { name: "Check your email" })).toBeVisible() // the link needs what this reply stores
   await p.goto(await mailLink(staff))
   await p.getByRole("button", { name: "Accept invitation" }).click()
   await expect(p.getByRole("heading", { name: "Staff dashboard" })).toBeVisible()

@@ -120,3 +120,14 @@ test("reports open the print window", async ({ page }) => {
   await button(page, "Print or save as PDF").click()
   await expect(page).toHaveTitle("printed")
 })
+
+test("a page that failed on the server loads again with Try again", async ({ page }) => {
+  const o = await org()
+  await loginAs(page, o.owner, "Organization Admin"); await page.waitForURL(/dashboard/)
+  await admin("update organizations set timezone = 'Not/AZone' where id = $1", [o.id])
+  await page.goto(`/o/${o.slug}/reports`)
+  await expect(page.getByRole("heading", { name: "This page could not load" })).toBeVisible()
+  await admin("update organizations set timezone = 'UTC' where id = $1", [o.id])
+  await page.getByRole("button", { name: "Try again" }).click()
+  await expect(page.getByRole("heading", { name: "Reports", level: 1 })).toBeVisible()
+})

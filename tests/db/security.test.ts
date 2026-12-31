@@ -12,8 +12,8 @@ describe("the database as a whole", () => {
   it("signed-out visitors can call only the public functions", async () => {
     expect(names(await admin(`select distinct proname n from pg_proc where pronamespace = 'public'::regnamespace and has_function_privilege('anon', oid, 'execute')
       and not exists (select 1 from pg_depend d where d.objid = pg_proc.oid and d.deptype = 'e') order by 1`))).toEqual([
-      "appointment_slots", "branch_public", "busy_hours", "cancel_ticket", "display_board", "has_public_knowledge", "invitation_preview", "join_queue", "log_assistant",
-      "priority_options", "public_directory", "public_organizations", "search_knowledge", "service_public", "submit_feedback", "ticket_public"])
+      "appointment_slots", "branch_public", "busy_hours", "cancel_ticket", "display_board", "drop_push", "has_public_knowledge", "invitation_preview", "join_queue", "log_assistant",
+      "priority_options", "public_directory", "public_organizations", "save_push", "search_knowledge", "service_public", "submit_feedback", "ticket_public"])
   })
   it("signed-out visitors can read only the platform announcement", async () => {
     expect(names(await admin(`select relname n from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'v')
@@ -64,8 +64,11 @@ describe("people from outside an organization", () => {
     ["rotate_join_code", { p_kind: "service", p_id: o.service.id }], ["rotate_join_code", { p_kind: "branch", p_id: o.branch.id }],
     ["save_document", { p_org: o.id, p_title: "Mine", p_source: "text", p_public: true, p_chunks: ["x"], p_id: ids.document }],
     ["search_knowledge", { p_query: "door code", p_org: o.id }], ["log_assistant", { p_method: "search", p_model: null, p_sources: 1, p_org: o.id }],
+    ["parts_to_index", { p_org: o.id }], ["save_embedding", { p_org: o.id, p_id: o.id, p_vector: new Array(384).fill(0.1) }],
+    ["log_tool", { p_org: o.id, p_tool: "summary" }],
     ["set_organization_status", { p_org: o.id, p_status: "suspended", p_reason: "x" }], ["set_user_status", { p_user: staff, p_status: "suspended", p_reason: "x" }],
     ["set_service_paused", { p_service: o.service.id, p_paused: true }], ["save_platform_settings", { p_organization_signup: false, p_announcement: "x" }],
+    ["take_push", { p_key: "guess" }], ["finish_push", { p_key: "guess", p_id: 1, p_result: "sent" }],
     ["platform_overview", {}], ["platform_users", {}],
     ...["recall", "start", "complete", "no_show", "skip", "hold", "resume", "cancel", "transfer", "call", "standard", "priority", "urgent"].map((a): [string, Record<string, unknown>] => ["ticket_action", { p_ticket: ids.ticket, p_action: a, p_reason: "x" }]),
   ]

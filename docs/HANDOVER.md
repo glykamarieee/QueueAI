@@ -12,11 +12,11 @@ For the owner of QueueAI. It covers what exists, what was checked, and what stil
 | Area | Working | Not there yet |
 |---|---|---|
 | Customers | Find a place, join by phone, QR or kiosk, live ticket, appointments, priority requests, ratings, history | |
-| Staff | Counters, calling, transfers, walk-ins, scanning, appointments | Automatic choice of the best counter |
+| Staff | Counters, calling, transfers, walk-ins, scanning, appointments, suggested counter | |
 | Management | Branches, services, hours, team, roles, reports, exports, planning | |
 | Platform | Organizations, users, support, notice, audit log | |
-| Notifications | In the app and as a browser pop-up while the page is open | Push messages when the app is closed, email or SMS alerts |
-| Assistant | Search in documents with sources | Search by meaning. A real Ollama model still has to be tried |
+| Notifications | In the app and as an alert on the device, also when the app is closed | Email or SMS alerts |
+| Assistant | Search by words and meaning with sources, questions about live queues, written answers with Ollama | |
 | Sign-in | Email and password, confirmation, reset, invitations | Second sign-in step |
 
 ## What only you can do

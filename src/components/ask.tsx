@@ -19,7 +19,11 @@ export function Ask({ place, hint }: { place: { code: string } | { org: string }
         <Button type="submit" variant="secondary" disabled={pending}>{pending ? "Looking…" : "Ask"}</Button>
       </form>
       <div aria-live="polite" className="mt-4">
-        {result && !pending && (!result.ok ? <Notice tone="bad">{result.error}</Notice> : result.sources.length === 0
+        {result && !pending && (!result.ok ? <Notice tone="bad">{result.error}</Notice>
+          : result.facts ? <div><p className="text-lg font-bold">{result.facts.title}</p>
+            {result.facts.rows.length > 0 && <dl className="mt-2 divide-y divide-line">{result.facts.rows.map(([k, v]) => <div key={k} className="flex flex-wrap justify-between gap-x-4 py-2"><dt className="text-soft">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>}
+            {result.facts.note && <p className="mt-2">{result.facts.note}</p>}<p className="mt-2 text-sm text-soft">Read from your live queue data just now.</p></div>
+          : result.sources.length === 0
           ? <Notice tone="neutral">Nothing about this was found in the documents. Please ask a staff member.</Notice>
           : <div className="space-y-3">
             <p className="font-semibold">{result.question}</p>
@@ -32,4 +36,4 @@ export function Ask({ place, hint }: { place: { code: string } | { org: string }
   )
 }
 
-export const AskButton = ({ org }: { org: string }) => <ModalButton variant="secondary" label="Ask the assistant" title="Ask the assistant">{() => <Ask place={{ org }} hint="Answers come from your organization's documents, including team-only ones." />}</ModalButton>
+export const AskButton = ({ org }: { org: string }) => <ModalButton variant="secondary" label="Ask the assistant" title="Ask the assistant">{() => <Ask place={{ org }} hint="Ask about your queues, such as who is waiting or your busiest hours, or about anything in your documents." />}</ModalButton>

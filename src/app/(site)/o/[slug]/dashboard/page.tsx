@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { AskButton } from "@/components/ask"
 import { Operations } from "@/components/operations"
 import { ButtonLink, Heading, Notice, Panel } from "@/components/ui"
 import { requireSection } from "@/lib/auth"
@@ -21,7 +22,7 @@ export default async function Dashboard({ params, searchParams }: PageProps<"/o/
   const alone = team && !invites?.count && (members?.count ?? 0) <= 1
   const stats: [string, string | number][] = [...(t ? [["Waiting or being served", t.active], ["Joined today", t.joined], ["Served today", t.completed], ["Average wait today", t.wait_avg == null ? "None yet" : duration(t.wait_avg)]] as [string, string | number][] : []), ["Counters open", `${open} of ${setup.counters.filter((c) => c.is_active).length}`]]
   const step = "font-semibold text-navy underline underline-offset-2"
-  return <><Heading title={TITLE[m.role]} actions={canOpen(m, "counter") && <ButtonLink href={`${base}/counter`}>Open a counter</ButtonLink>}>{m.branch ? m.branch.name : `${setup.branches.length} ${setup.branches.length === 1 ? "branch" : "branches"}`}</Heading>
+  return <><Heading title={TITLE[m.role]} actions={<><AskButton org={org} />{canOpen(m, "counter") && <ButtonLink href={`${base}/counter`}>Open a counter</ButtonLink>}</>}>{m.branch ? m.branch.name : `${setup.branches.length} ${setup.branches.length === 1 ? "branch" : "branches"}`}</Heading>
     {(q.welcome || alone) && team && <Panel className="mb-6 border-navy"><h2 className="text-xl">{q.welcome ? "Your workspace is ready. Next steps" : "Finish setting up"}</h2><ol className="mt-3 list-decimal space-y-2 pl-5">
       <li><Link className={step} href={`${base}/settings`}>Check opening hours, services and counters</Link></li><li><Link className={step} href={`${base}/team`}>Invite your team</Link> so they can run counters</li><li><Link className={step} href={`${base}/organization`}>Set your priority groups</Link> and whether they need proof</li><li><Link className={step} href={`${base}/settings#share`}>Print the QR code</Link> so customers can join</li></ol></Panel>}
     {!!pending?.count && <Notice tone="signal" className="mb-6">{pending.count} priority {pending.count === 1 ? "request is" : "requests are"} waiting for review. <Link href={`${base}/priority`} className="font-semibold underline">Review</Link></Notice>}

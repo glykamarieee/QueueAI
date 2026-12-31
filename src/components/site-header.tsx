@@ -1,10 +1,10 @@
 import Link from "next/link"
 import { Suspense } from "react"
-import { signOut } from "@/app/actions/account"
 import { getMemberships, getUser, isPlatformAdmin } from "@/lib/auth"
 import { ROLE_INFO, workspacePath } from "@/lib/roles"
 import { Brand } from "./brand"
 import { Menu } from "./menu"
+import { SignOut } from "./sign-out"
 import { Notifications } from "./notifications"
 import { ButtonLink, Skeleton } from "./ui"
 
@@ -25,7 +25,7 @@ async function Account() {
         {platform && <Link href="/platform" className={item}>Platform</Link>}
         {!memberships.length && <Link href="/onboarding" className={item}>Set up an organization</Link>}
         <Link href="/account" className={item}>Account</Link>
-        <form action={signOut} className="mt-1 border-t border-line pt-1"><button className={`${item} w-full`}>Sign out</button></form>
+        <SignOut className={`${item} w-full`} />
       </Menu>
     </>
   )

@@ -28,6 +28,9 @@ Create `.env.local` with these names. Never commit this file.
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project address |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public key. Database rules limit what it can do |
 | `NEXT_PUBLIC_SITE_URL` | Optional. Public address used in emails, for example `https://queue.example.com` |
+| `NEXT_PUBLIC_VAPID_KEY`, `VAPID_PRIVATE_KEY`, `PUSH_KEY` | Optional. Needed for alerts when the app is closed, see "Alerts" |
+| `EMBED_KEY` | Optional. Needed for search by meaning, see "Assistant" |
+| `OLLAMA_URL`, `OLLAMA_MODEL` | Optional. An open model for written answers, see "Assistant" |
 
 To work without a Supabase project, run `npm run stack` and use the two values it prints. It needs PostgREST v14.18 in `.local-stack/postgrest/`; the command shows the download address if it is missing. Emails from this local stack are listed at `http://localhost:54321/test/outbox`.
 
@@ -71,7 +74,22 @@ Each organization chooses its priority groups and whether they need a document. 
 
 Owners and admins add documents (PDF, Word or text, up to 4 MB each, 50 per organization) under Assistant. Customers can ask questions on the branch page and see public documents only. Staff can ask from the counter and also see team-only documents. The assistant shows the matching parts of the documents and says so when it finds nothing. Questions are not stored.
 
+The team can also ask about the queues themselves, such as "Who is waiting?", "Which service needs help?" or "What were our busiest hours last month?". The assistant can only read, each role gets only what it may see, and every lookup is written to the assistant log.
+
+**Search by meaning** finds "opening times" in a text that only says "schedule". It uses a small open model inside Supabase, which is free. To turn it on, run `supabase functions deploy embed`, choose a long random `EMBED_KEY`, and set it both with `supabase secrets set` and on the website. Then open the Assistant page once, so existing documents are prepared. Without it, the assistant matches words.
+
 To get written answers, run an open model with [Ollama](https://ollama.com) and set `OLLAMA_URL` (for example `http://localhost:11434`) and `OLLAMA_MODEL`. Answers that do not cite a given document are thrown away. Without these settings, or when the model is down, the assistant shows search results. The hosted site cannot reach a model on your own computer.
+
+## Alerts
+
+People can get an alert when they are called, even with the page closed. A ticket holder needs no account: they press "Turn on sound and alert" on the ticket. Signed-in customers can also turn it on under Account and send themselves a test. On iPhones, QueueAI must first be added to the home screen. Every message also stays in the app, where the bell shows whether the alert reached the device.
+
+To set it up: run `npx web-push generate-vapid-keys`, set `NEXT_PUBLIC_VAPID_KEY` and `VAPID_PRIVATE_KEY`, and choose a long random `PUSH_KEY`. Store only its fingerprint in the database:
+
+```sql
+insert into private.push_key (hash) values (encode(sha256('YOUR PUSH_KEY'::bytea), 'hex'))
+  on conflict (one) do update set hash = excluded.hash;
+```
 
 ## QR codes and appointments
 
@@ -83,7 +101,7 @@ Owners, admins, managers and analysts see expected customers per hour, how many 
 
 ## Set up Supabase
 
-1. Back up the database, then run the files in `supabase/migrations` in order. Files 0005 to 0015 replace the old open access rules, so deploy the new site at the same time: the old one stops working with them.
+1. Back up the database, then run the files in `supabase/migrations` in order. Files 0005 to 0018 replace the old open access rules, so deploy the new site at the same time: the old one stops working with them.
 2. If an organization existed before these files, give it an owner:
    ```sql
    insert into organization_memberships (organization_id, user_id, role)
@@ -124,7 +142,8 @@ The browser tests refuse to start when the build points at a hosted database.
 
 ## Known limits
 
-- Appointment reminders appear inside the app when the customer opens it. They are not emailed.
+- Appointment reminders appear when the customer opens the app. They are not emailed or sent earlier as an alert.
+- An alert that could not be sent within 10 minutes is dropped, because a late "your turn" would mislead. It stays in the app.
 - The app does not send invitation emails. It creates the link to copy or put in an email.
 - Until the email templates are changed (step 6), a confirmation or reset link works only in the browser that asked for it.
 - Vercel's free plan is for non-commercial use only.

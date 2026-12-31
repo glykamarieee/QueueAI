@@ -8,6 +8,7 @@ import type { BranchPublic } from "@/lib/types"
 import { Ask } from "./ask"
 import type { Busy } from "@/lib/quiet"
 import { ActionButton, useLive } from "./client"
+import { ServiceFinder } from "./service-finder"
 import { VisitPlanner } from "./visit-planner"
 import { Badge, ButtonLink, Empty, Notice, Panel } from "./ui"
 
@@ -29,6 +30,7 @@ export function BranchView({ initial, busy, signedIn, answers }: { initial: Bran
       {failed && <Notice tone="bad" className="mb-6" role="status">Live updates stopped. These numbers may be out of date. Reconnecting.</Notice>}
       <div className="grid items-start gap-6 lg:grid-cols-[1.7fr_1fr]">
         <section aria-labelledby="services"><h2 id="services" className="mb-3 text-xl">Services</h2>
+          {b.services.length > 2 && <ServiceFinder services={b.services} open={b.open} />}
           {b.services.length === 0 ? <Empty title="No services yet">This branch has not added any services.</Empty> : (
             <ul className="divide-y divide-line rounded-panel border border-line bg-surface">{b.services.map((s) => (
               <li key={s.code} className="grid gap-4 p-5 sm:grid-cols-[1fr_auto] sm:items-center">

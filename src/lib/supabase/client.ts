@@ -12,10 +12,13 @@ async function refused(db: ReturnType<typeof createClient>, error: { message: st
   if (denied && !(await db.auth.getSession()).data.session) return explain({ message: "SESSION_ENDED" })
   return explain(error)
 }
+/** After these, someone may be waiting for an alert, so ask the site to send it. It never holds up the person working. */
+const ALERTS = /^(call_next|ticket_action|change_appointment|review_priority|test_push)$/
 /** Calls a database function from the browser. The function itself checks permissions. */
 export async function call<T>(name: string, params: object = {}): Promise<T> {
   const db = createClient(), { data, error } = await db.rpc(name, params)
   if (error) throw new Error(await refused(db, error))
+  if (ALERTS.test(name) && process.env.NEXT_PUBLIC_VAPID_KEY) void fetch("/api/push", { method: "POST", keepalive: true }).catch(() => {})
   return data as T
 }
 export async function attempt(name: string, params: object, message?: string): Promise<Result> {

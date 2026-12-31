@@ -38,7 +38,8 @@ Everything an organization owns carries `organization_id`, and all tables use ro
 | `appointments` | Bookings, with one row per place in a slot |
 | `priority_categories`, `customer_priority_requests`, `customer_documents` | Priority groups, requests and proof files |
 | `knowledge_documents`, `knowledge_chunks`, `assistant_log` | Assistant documents, their searchable parts, and usage without the questions |
-| `notifications`, `favorites`, `feedback` | Customer messages, saved places, ratings |
+| `notifications`, `favorites`, `feedback` | Customer messages with delivery result, saved places, ratings |
+| `push_devices`, `push_messages` | Devices that get alerts and alerts to send. Nobody can read these directly |
 | `support_requests` | Questions from organizations to the platform |
 | `audit_logs` | Changes to settings, team, access and the platform |
 | `platform_admins`, `platform_settings` | Super Admins, sign-up switch, notice |
@@ -123,7 +124,8 @@ A refused call returns status 400 and a fixed code in `message`, for example `QU
 | `busy_hours` | `p_code` | Average arrivals per weekday and hour |
 | `appointment_slots` | `p_code`, `p_day` | Free times and places left |
 | `priority_options` | `p_org` or `p_code` | Priority groups |
-| `has_public_knowledge`, `search_knowledge` | `p_code`, `p_query`, `p_client` | Matching parts of public documents |
+| `has_public_knowledge`, `search_knowledge` | `p_code`, `p_query`, `p_client`, `p_vector` | Matching parts of public documents |
+| `save_push`, `drop_push` | `p_endpoint`, `p_p256dh`, `p_auth`, `p_ticket` | Turn alerts on for one ticket, or off for a device |
 | `log_assistant` | `p_method`, `p_model`, `p_sources`, `p_code` | Counts an answer |
 | `invitation_preview` | `p_token` | Organization and role of an invitation |
 
@@ -131,7 +133,7 @@ A refused call returns status 400 and a fixed code in `message`, for example `QU
 
 ### Signed-in customers
 
-`my_tickets`, `my_appointments`, `my_favorites`, `my_priority`, `book_appointment`, `change_appointment` (no new time means cancel), `check_in_appointment`, `set_favorite`, `request_priority`, `attach_document`, `withdraw_priority`, `remind_me`, `accept_invitation`, `delete_my_account`. The tables `profiles` (own row) and `notifications` (own rows) can be read directly.
+`my_tickets`, `my_appointments`, `my_favorites`, `my_priority`, `book_appointment`, `change_appointment` (no new time means cancel), `check_in_appointment`, `set_favorite`, `request_priority`, `attach_document`, `withdraw_priority`, `remind_me`, `save_push`, `test_push`, `accept_invitation`, `delete_my_account`. The tables `profiles` (own row) and `notifications` (own rows) can be read directly.
 
 ### Team
 

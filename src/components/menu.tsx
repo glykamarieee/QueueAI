@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 
 /** Opens under its button. Closes on Escape, on a click elsewhere and after choosing. */
-export function Menu({ label, children, name }: { label: ReactNode; name?: string; children: ReactNode }) {
+export function Menu({ label, children, name, onOpen }: { label: ReactNode; name?: string; children: ReactNode; onOpen?: () => void }) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => () => setOpen(false), [])
@@ -16,7 +16,7 @@ export function Menu({ label, children, name }: { label: ReactNode; name?: strin
   }, [open])
   return (
     <div ref={root} className="relative">
-      <button aria-expanded={open} aria-label={name} onClick={() => setOpen(!open)} className="flex min-h-11 items-center gap-1.5 rounded-control px-3 font-semibold hover:bg-sunken">
+      <button aria-expanded={open} aria-label={name} onClick={() => { if (!open) onOpen?.(); setOpen(!open) }} className="flex min-h-11 items-center gap-1.5 rounded-control px-3 font-semibold hover:bg-sunken">
         {label}{!name && <ChevronDown aria-hidden className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />}
       </button>
       {open && <div onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setOpen(false) }}

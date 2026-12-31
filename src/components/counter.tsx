@@ -2,6 +2,7 @@
 import { ScanLine } from "lucide-react"
 import { useCallback, useState } from "react"
 import { duration, PRIORITY, STATUS } from "@/lib/format"
+import { couldHelp, neededCounters } from "@/lib/route"
 import { attempt, call, createClient } from "@/lib/supabase/client"
 import type { Branch, Counter, PriorityCategory, Service, Ticket } from "@/lib/types"
 import { ActionButton, ActionForm, ModalButton, useLive, useToast } from "./client"
@@ -52,6 +53,7 @@ function Desk({ branch, branches, categories, userId, manager, org, timeZone }: 
   const current = mine && tickets.find((t) => t.counter_id === mine.id && ["called", "serving"].includes(t.status))
   const ready = mine ? waiting.filter((t) => handles(mine, t)).length : 0
   const group = (t: Ticket) => categories.find((c) => c.id === t.priority_category_id)?.name
+  const needed = neededCounters(counters, services, waiting), help = mine && !current && !ready ? couldHelp(mine, counters, services, waiting) : null
   const allowed = (c: Counter) => manager || !c.counter_staff.length || c.counter_staff.some((s) => s.user_id === userId)
 
   return (
@@ -59,7 +61,7 @@ function Desk({ branch, branches, categories, userId, manager, org, timeZone }: 
       <div className="space-y-6">
         {failed && <Notice tone="bad" role="status">Live updates stopped. Reconnecting.</Notice>}
         {!mine ? <Panel><h2 className="text-xl">Choose your counter</h2><p className="mb-4 mt-1 text-soft">Customers are called to this counter.</p>
-          {counters.length === 0 ? <Empty title="No counters yet">A manager can add one under Branches and services.</Empty> : <ul className="grid gap-3 sm:grid-cols-2">{counters.map((c) => <li key={c.id}><ActionButton variant="secondary" className="min-h-16 w-full" disabled={!!c.operator_id || !allowed(c)} action={() => attempt("open_counter", { p_counter: c.id }, `${c.name} is open`)} onDone={refresh}>{c.name}{c.operator_id ? " (in use)" : !allowed(c) ? " (assigned to others)" : ""}</ActionButton></li>)}</ul>}</Panel>
+          {counters.length === 0 ? <Empty title="No counters yet">A manager can add one under Branches and services.</Empty> : <ul className="grid gap-3 sm:grid-cols-2">{counters.map((c) => <li key={c.id}><ActionButton variant="secondary" className="min-h-16 w-full" disabled={!!c.operator_id || !allowed(c)} action={() => attempt("open_counter", { p_counter: c.id }, `${c.name} is open`)} onDone={refresh}>{c.name}{c.operator_id ? " (in use)" : !allowed(c) ? " (assigned to others)" : ""}</ActionButton>{needed[0]?.id === c.id && allowed(c) && <p className="mt-1.5 text-sm"><Badge tone="signal">Most needed</Badge> {needed[0].needs.map((n) => `${n.waiting} waiting for ${n.service}`).join(", ")}</p>}</li>)}</ul>}</Panel>
           : <Panel className={cn(current?.status === "called" && "border-signal")}>
             <div className="flex items-center justify-between gap-3"><h2 className="text-xl">{mine.name}</h2><ActionButton variant="quiet" size="sm" disabled={!!current} action={() => attempt("close_counter", { p_counter: mine.id }, `${mine.name} is closed`)} onDone={refresh}>Close counter</ActionButton></div>
             {current ? <div className="mt-3"><Badge tone={current.status === "called" ? "signal" : "info"}>{STATUS[current.status]}</Badge>
@@ -72,7 +74,7 @@ function Desk({ branch, branches, categories, userId, manager, org, timeZone }: 
                 : <ActionButton size="lg" action={act(current.id, "complete", `${current.label} completed`)} onDone={refresh}>Complete service</ActionButton>}
                 <ActionButton variant="secondary" action={act(current.id, "hold", `${current.label} is on hold`)} onDone={refresh}>Hold</ActionButton>
                 {services.length > 1 && <ModalButton variant="secondary" label="Transfer" title={`Transfer ${current.label}`}>{(close) => <ActionForm submit="Transfer" action={(f) => act(current.id, "transfer", "Transferred", { p_target: f.get("service") })()} onDone={() => { close(); refresh() }}><p className="text-soft">The customer keeps their waiting time.</p><Field label="To service"><Select name="service">{services.filter((s) => s.id !== current.service_id && s.allow_transfer_in).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</Select></Field></ActionForm>}</ModalButton>}</div></div>
-              : <div className="mt-4"><p className="mb-4 text-soft">{ready ? `${ready} waiting for this counter.` : "Nobody is waiting for this counter."}</p><ActionButton variant="signal" size="lg" className="w-full sm:w-auto" disabled={!ready} action={() => attempt("call_next", { p_counter: mine.id })} onDone={refresh}>Call next customer</ActionButton></div>}
+              : <div className="mt-4"><p className="mb-4 text-soft">{ready ? `${ready} waiting for this counter.` : "Nobody is waiting for this counter."}</p>{help && <Notice tone="signal" className="mb-4">{help.waiting} waiting for {help.service}{help.open ? "" : ", and no open counter serves it"}. {manager ? "Add that service to this counter under Branches and services to help." : "Ask a manager to add that service to this counter."}</Notice>}<ActionButton variant="signal" size="lg" className="w-full sm:w-auto" disabled={!ready} action={() => attempt("call_next", { p_counter: mine.id })} onDone={refresh}>Call next customer</ActionButton></div>}
           </Panel>}
         <Panel><h2 className="mb-2 text-xl">Services</h2><ul className="divide-y divide-line">{services.map((s) => <li key={s.id} className="flex items-center justify-between gap-3 py-2.5"><span><span className="font-semibold">{s.name}</span> <span className="text-soft">{waiting.filter((t) => t.service_id === s.id).length} waiting</span></span>
           <ActionButton size="sm" variant={s.is_paused ? "primary" : "secondary"} action={() => attempt("set_service_paused", { p_service: s.id, p_paused: !s.is_paused }, s.is_paused ? `${s.name} resumed` : `${s.name} paused`)} onDone={refresh}>{s.is_paused ? "Resume" : "Pause"}<span className="sr-only"> {s.name}</span></ActionButton></li>)}</ul></Panel>

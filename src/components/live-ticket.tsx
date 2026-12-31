@@ -3,6 +3,7 @@ import { BellRing } from "lucide-react"
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { time, waitBasis, waitRange } from "@/lib/format"
+import { needsHomeScreen, pushSupported, turnOnPush } from "@/lib/push"
 import { attempt, call } from "@/lib/supabase/client"
 import type { TicketPublic } from "@/lib/types"
 import { ActionButton, ActionForm, CopyButton, useLive } from "./client"
@@ -47,7 +48,14 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
   const now = t.status === "called"
   const calls = `${t.status}-${t.call_count}`, seen = useRef(calls)
   const permission = useSyncExternalStore(noChange, () => ("Notification" in window ? Notification.permission : "unsupported"), () => "unsupported")
-  const [asked, setAsked] = useState(false)
+  const canPush = useSyncExternalStore(noChange, pushSupported, () => false), iphone = useSyncExternalStore(noChange, needsHomeScreen, () => false)
+  const [asked, setAsked] = useState<"" | "working" | "page" | "push">("")
+  async function alerts() {
+    allowSound(); setAsked("working")
+    const allowed = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission
+    chime()
+    setAsked(allowed === "granted" && canPush && (await turnOnPush(token)).ok ? "push" : "page")
+  }
 
   useEffect(() => { document.title = now ? `Your turn: ${t.label}` : t.status === "waiting" ? `${t.ahead} ahead: ${t.label}` : `${t.label} | QueueAI` }, [now, t.label, t.status, t.ahead])
   useEffect(() => {
@@ -55,7 +63,7 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
     seen.current = calls
     if (!now) return
     chime(); navigator.vibrate?.([200, 100, 200])
-    if ("Notification" in window && Notification.permission === "granted") void navigator.serviceWorker?.ready.then((r) => r.showNotification(`Your turn: ${t.label}`, { body: title, tag: token, icon: "/icon-192.png", data: { path: `/t/${token}` } })).catch(() => {})
+    if ("Notification" in window && Notification.permission === "granted") void navigator.serviceWorker?.ready.then((r) => r.showNotification(`Your turn: ${t.label}`, { body: title, tag: `/t/${token}`, icon: "/icon-192.png", data: { path: `/t/${token}` } })).catch(() => {})
   }, [calls, now, t.label, title, token])
 
   return (
@@ -72,9 +80,11 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
         {t.announcement && <Notice tone="signal" className="mt-5 max-w-md">{t.announcement}</Notice>}
       </div>
       <div className="space-y-5">
-        {["waiting", "paused"].includes(t.status) && permission !== "unsupported" && permission !== "denied" && !asked && (
-          <Panel><h2 className="text-lg">Get an alert when you are called</h2><p className="mt-1 text-soft">Works while this page stays open, even behind other apps on most phones.</p>
-            <Button variant="secondary" className="mt-3" onClick={async () => { allowSound(); if (Notification.permission === "default") await Notification.requestPermission(); setAsked(true); chime() }}><BellRing className="size-4" aria-hidden />Turn on sound and alert</Button></Panel>)}
+        {["waiting", "paused"].includes(t.status) && permission !== "unsupported" && permission !== "denied" && (asked === "" || asked === "working") && (
+          <Panel><h2 className="text-lg">Get an alert when you are called</h2><p className="mt-1 text-soft">{canPush ? "You can close this page. The alert still comes to this device." : "Works while this page stays open, even behind other apps on most phones."}</p>
+            {iphone && <p className="mt-1 text-sm text-soft">On iPhone, first add QueueAI to your home screen from the Share menu. Then alerts also work with the page closed.</p>}
+            <Button variant="secondary" className="mt-3" disabled={asked === "working"} onClick={alerts}><BellRing className="size-4" aria-hidden />Turn on sound and alert</Button></Panel>)}
+        {["waiting", "paused"].includes(t.status) && (asked === "push" || asked === "page") && <Notice tone={asked === "push" ? "good" : "neutral"} role="status">{asked === "push" ? "Alerts are on. You can close this page." : "Keep this page open to get your alert."}</Notice>}
         {t.status === "completed" && !t.rated && <Rate token={token} done={refresh} />}
         {t.status === "completed" && t.rated && <Notice tone="good">Thanks for your feedback.</Notice>}
         {["completed", "cancelled", "no_show"].includes(t.status) ? <ButtonLink href={`/b/${t.branch_code}`} variant="secondary">Back to {t.branch}</ButtonLink> : (

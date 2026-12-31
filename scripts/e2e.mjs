@@ -3,10 +3,11 @@
 //   node scripts/e2e.mjs serve    only starts the servers (used by Playwright)
 import { spawn } from "node:child_process"
 import { readdirSync, readFileSync } from "node:fs"
-import { ANON_KEY, startApi, startDatabase } from "./stack.mjs"
+import { ANON_KEY, EMBED_KEY, PUSH, startApi, startDatabase } from "./stack.mjs"
 
 const API = 54341, WEB = 3100
-const env = { ...process.env, NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${API}`, NEXT_PUBLIC_SUPABASE_ANON_KEY: ANON_KEY, NEXT_PUBLIC_SITE_URL: `http://localhost:${WEB}`, SUPABASE_SERVICE_ROLE_KEY: "" }
+const env = { ...process.env, NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${API}`, NEXT_PUBLIC_SUPABASE_ANON_KEY: ANON_KEY, NEXT_PUBLIC_SITE_URL: `http://localhost:${WEB}`, SUPABASE_SERVICE_ROLE_KEY: "",
+  NEXT_PUBLIC_VAPID_KEY: PUSH.publicKey, VAPID_PRIVATE_KEY: PUSH.privateKey, PUSH_KEY: PUSH.key, EMBED_KEY, PUSH_TEST_ORIGIN: `http://localhost:${API}` }
 const run = (args) => spawn(process.execPath, args, { stdio: "inherit", env })
 const done = (child) => new Promise((ok) => child.on("exit", (code) => ok(code ?? 1)))
 const next = "node_modules/next/dist/bin/next"
