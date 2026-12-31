@@ -1,0 +1,52 @@
+import { expect, it } from "vitest"
+import { admin, as, member, org, rpc, ticket, user } from "./helpers"
+
+async function setup(capacity = 1) {
+  const o = await org([{ name: "Consult", prefix: "C", minutes: 15, appointments: true }])
+  await admin("insert into business_hours select $1, d, '00:00', '23:59' from generate_series(0, 6) d", [o.branch.id])
+  await admin("update services set slot_capacity = $2, lead_minutes = 0, cancel_minutes = 60 where id = $1", [o.service.id, capacity])
+  const day = new Date(Date.now() + 2 * 86400_000).toISOString().slice(0, 10)
+  const slots = await as<{ starts_at: Date; remaining: number }>(null, "select * from appointment_slots($1, $2)", [o.service.join_code, day])
+  const book = (u: string | null, at: Date | string) => rpc<string>(u, "book_appointment", { p_code: o.service.join_code, p_starts_at: at })
+  return { o, slots, book }
+}
+
+it("12 people booking one slot with 3 places: exactly 3 succeed", async () => {
+  const { slots, book } = await setup(3)
+  expect(slots[5].remaining).toBe(3)
+  const people = await Promise.all(Array.from({ length: 12 }, () => user()))
+  const all = await Promise.allSettled(people.map((p) => book(p, slots[5].starts_at)))
+  expect(all.filter((r) => r.status === "fulfilled")).toHaveLength(3)
+})
+it("rejects made-up times, double booking and strangers", async () => {
+  const { slots, book } = await setup(2)
+  const [a, b] = [await user(), await user()]
+  await expect(book(a, new Date(slots[0].starts_at.getTime() + 60_000))).rejects.toThrow("SLOT_UNAVAILABLE")
+  const id = await book(a, slots[0].starts_at)
+  await expect(book(a, slots[0].starts_at)).rejects.toThrow("ALREADY_BOOKED")
+  await expect(rpc(b, "change_appointment", { p_id: id })).rejects.toThrow("NOT_FOUND")
+  expect(await as(b, "select id from appointments")).toHaveLength(0)
+  await expect(book(null, slots[0].starts_at)).rejects.toThrow(/permission denied/)
+})
+it("rescheduling frees the old place, and late changes are refused", async () => {
+  const { slots, book } = await setup()
+  const [a, b] = [await user(), await user()]
+  const id = await book(a, slots[0].starts_at)
+  await rpc(a, "change_appointment", { p_id: id, p_starts_at: slots[1].starts_at })
+  await book(b, slots[0].starts_at)
+  await admin("update appointments set starts_at = now() + interval '10 minutes' where id = $1", [id])
+  await expect(rpc(a, "change_appointment", { p_id: id })).rejects.toThrow("TOO_LATE")
+})
+it("check-in creates one queue ticket, only near the start time", async () => {
+  const { o, slots, book } = await setup()
+  const a = await user("Ana")
+  const id = await book(a, slots[0].starts_at)
+  await expect(rpc(a, "check_in_appointment", { p_id: id })).rejects.toThrow("CHECK_IN_WINDOW")
+  await admin("update appointments set starts_at = now() + interval '10 minutes' where id = $1", [id])
+  const token = await rpc<string>(a, "check_in_appointment", { p_id: id })
+  expect(await ticket(token)).toMatchObject({ status: "waiting", priority: "appointment", source: "appointment" })
+  await expect(rpc(a, "check_in_appointment", { p_id: id })).rejects.toThrow("WRONG_STATE")
+  const staff = await member(o.id, "staff")
+  const [{ day }] = await admin<{ day: string }>("select (starts_at at time zone 'UTC')::date::text as day from appointments where id = $1", [id])
+  expect(await as(staff, "select customer from branch_appointments($1, $2)", [o.branch.id, day])).toEqual([{ customer: "Ana" }])
+})

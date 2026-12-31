@@ -42,3 +42,8 @@ next-env.d.ts
 
 supabase/.temp/
 .vercel
+
+# local test stack (downloaded binaries and data)
+/.local-stack/
+/test-results/
+/playwright-report/

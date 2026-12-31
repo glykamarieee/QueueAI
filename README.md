@@ -12,10 +12,6 @@ Universal, AI-powered queue management and customer-flow platform.
 2. Run migrations in `supabase/migrations` via Supabase SQL editor or CLI.
 3. `npm install && npm run dev`
 
-## Test credentials
-- Email: test@queueai.com
-- Password: Test1234!
-
 ## Feature status
 | Feature | Status |
 |---|---|

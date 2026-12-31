@@ -1,0 +1,502 @@
+-- Tenancy, roles, configuration tables and row level security.
+-- Additive: existing rows are kept and backfilled. The open policies from
+-- 0001 and 0004 are removed because they let anyone edit any ticket.
+
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to anon, authenticated;
+
+-- ---------------------------------------------------------------- close holes
+drop policy if exists "orgs readable" on organizations;
+drop policy if exists "branches readable" on branches;
+drop policy if exists "services readable" on services;
+drop policy if exists "tickets readable" on tickets;
+drop policy if exists "tickets insert" on tickets;
+drop policy if exists "tickets update" on tickets;
+
+-- ---------------------------------------------------------------- columns
+alter table organizations
+  add column if not exists industry text not null default 'other',
+  add column if not exists description text,
+  add column if not exists timezone text not null default 'UTC',
+  add column if not exists is_public boolean not null default true,
+  add column if not exists status text not null default 'active' check (status in ('active', 'suspended')),
+  add column if not exists retention_days int not null default 90 check (retention_days between 1 and 3650);
+
+alter table branches
+  add column if not exists address text,
+  add column if not exists timezone text,
+  add column if not exists announcement text,
+  add column if not exists is_active boolean not null default true,
+  add column if not exists accepting boolean not null default true,
+  add column if not exists join_code text not null default substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+create unique index if not exists branches_join_code_key on branches (join_code);
+create unique index if not exists branches_id_org_key on branches (id, organization_id);
+
+alter table services
+  add column if not exists prefix text not null default 'A' check (prefix ~ '^[A-Z0-9]{1,4}$'),
+  add column if not exists default_minutes numeric(6,2) not null default 5 check (default_minutes > 0 and default_minutes <= 480),
+  add column if not exists capacity int check (capacity > 0),
+  add column if not exists is_active boolean not null default true,
+  add column if not exists is_paused boolean not null default false,
+  add column if not exists priority_enabled boolean not null default true,
+  add column if not exists priority_ratio int not null default 2 check (priority_ratio between 1 and 10),
+  add column if not exists priority_streak int not null default 0,
+  add column if not exists allow_transfer_in boolean not null default true,
+  add column if not exists appointments_enabled boolean not null default false,
+  add column if not exists slot_minutes int not null default 30 check (slot_minutes between 5 and 480),
+  add column if not exists slot_capacity int not null default 1 check (slot_capacity between 1 and 100),
+  add column if not exists lead_minutes int not null default 60 check (lead_minutes between 0 and 43200),
+  add column if not exists window_days int not null default 14 check (window_days between 1 and 180),
+  add column if not exists cancel_minutes int not null default 60 check (cancel_minutes between 0 and 43200),
+  add column if not exists join_code text not null default substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+create unique index if not exists services_join_code_key on services (join_code);
+
+-- Give older services an organization and branch where one can be derived.
+update services s set organization_id = b.organization_id from branches b
+  where s.branch_id = b.id and s.organization_id is null;
+update services s set branch_id = (
+    select b.id from branches b where b.organization_id = s.organization_id order by b.created_at, b.id limit 1)
+  where s.branch_id is null and s.organization_id is not null;
+
+alter table services drop constraint if exists services_branch_same_org;
+alter table services add constraint services_branch_same_org
+  foreign key (branch_id, organization_id) references branches (id, organization_id) not valid;
+
+alter table profiles
+  add column if not exists notify_in_app boolean not null default true,
+  add column if not exists notify_browser boolean not null default false;
+
+-- ---------------------------------------------------------------- new tables
+create table memberships (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references organizations(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null check (role in ('owner', 'admin', 'manager', 'staff', 'analyst')),
+  branch_id uuid,
+  created_at timestamptz not null default now(),
+  unique (organization_id, user_id),
+  foreign key (branch_id, organization_id) references branches (id, organization_id),
+  check (branch_id is null or role not in ('owner', 'admin'))
+);
+create index on memberships (user_id);
+
+create table invitations (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references organizations(id) on delete cascade,
+  email text not null,
+  role text not null check (role in ('owner', 'admin', 'manager', 'staff', 'analyst')),
+  branch_id uuid,
+  token_hash text not null unique,
+  invited_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default now() + interval '7 days',
+  accepted_at timestamptz,
+  revoked_at timestamptz,
+  foreign key (branch_id, organization_id) references branches (id, organization_id),
+  check (branch_id is null or role not in ('owner', 'admin'))
+);
+create index on invitations (organization_id);
+
+create table platform_admins (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create table counters (
+  id uuid primary key default gen_random_uuid(),
+  organization_id uuid not null references organizations(id) on delete cascade,
+  branch_id uuid not null,
+  name text not null check (length(name) between 1 and 60),
+  is_active boolean not null default true,
+  operator_id uuid references auth.users(id) on delete set null,
+  opened_at timestamptz,
+  created_at timestamptz not null default now(),
+  foreign key (branch_id, organization_id) references branches (id, organization_id) on delete cascade,
+  unique (branch_id, name),
+  unique (id, branch_id)
+);
+create unique index counters_one_per_operator on counters (operator_id) where operator_id is not null;
+
+create table counter_services (
+  counter_id uuid not null references counters(id) on delete cascade,
+  service_id uuid not null references services(id) on delete cascade,
+  primary key (counter_id, service_id)
+);
+create index on counter_services (service_id);
+
+create table business_hours (
+  branch_id uuid not null references branches(id) on delete cascade,
+  weekday int not null check (weekday between 0 and 6), -- 0 is Sunday
+  opens time not null,
+  closes time not null,
+  primary key (branch_id, weekday),
+  check (closes > opens)
+);
+
+create table holidays (
+  id uuid primary key default gen_random_uuid(),
+  branch_id uuid not null references branches(id) on delete cascade,
+  day date not null,
+  name text not null check (length(name) between 1 and 80),
+  unique (branch_id, day)
+);
+
+create table audit_events (
+  id bigint generated always as identity primary key,
+  organization_id uuid references organizations(id) on delete cascade,
+  actor_id uuid,
+  action text not null,
+  entity text not null,
+  entity_id text,
+  details jsonb not null default '{}',
+  created_at timestamptz not null default now()
+);
+create index on audit_events (organization_id, created_at desc);
+
+create table private.rate_limits (
+  key text primary key,
+  window_start timestamptz not null,
+  hits int not null
+);
+
+-- ---------------------------------------------------------------- helpers
+-- p_branch null means "the whole organization": branch-limited members fail it.
+create function private.has_role(p_org uuid, p_roles text[], p_branch uuid default null)
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select exists (
+    select 1 from memberships m
+    where m.organization_id = p_org and m.user_id = auth.uid() and m.role = any (p_roles)
+      and (m.branch_id is null or m.branch_id = p_branch))
+$$;
+
+create function private.is_member(p_org uuid)
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select exists (select 1 from memberships where organization_id = p_org and user_id = auth.uid())
+$$;
+
+create function private.is_platform_admin()
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select exists (select 1 from platform_admins where user_id = auth.uid())
+$$;
+
+create function private.can_edit_branch(p_branch uuid)
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select exists (select 1 from branches b where b.id = p_branch
+    and private.has_role(b.organization_id, array['owner', 'admin', 'manager'], b.id))
+$$;
+
+create function private.sees_branch(p_branch uuid)
+returns boolean language sql stable security definer set search_path = public, pg_temp as $$
+  select exists (select 1 from branches b where b.id = p_branch and private.is_member(b.organization_id))
+$$;
+
+create function private.fail(p_code text) returns void language plpgsql as $$
+begin
+  raise exception '%', p_code using errcode = 'P0001';
+end $$;
+
+create function private.hit(p_key text, p_max int, p_seconds int)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare n int;
+begin
+  insert into private.rate_limits as r (key, window_start, hits) values (p_key, clock_timestamp(), 1)
+  on conflict (key) do update set
+    hits = case when r.window_start < clock_timestamp() - make_interval(secs => p_seconds) then 1 else r.hits + 1 end,
+    window_start = case when r.window_start < clock_timestamp() - make_interval(secs => p_seconds)
+      then clock_timestamp() else r.window_start end
+  returning hits into n;
+  if n > p_max then perform private.fail('RATE_LIMITED'); end if;
+  if random() < 0.01 then
+    delete from private.rate_limits where window_start < now() - interval '1 day';
+  end if;
+end $$;
+
+create function private.audit(p_org uuid, p_action text, p_entity text, p_id text, p_details jsonb default '{}')
+returns void language sql security definer set search_path = public, pg_temp as $$
+  insert into audit_events (organization_id, actor_id, action, entity, entity_id, details)
+  values (p_org, auth.uid(), p_action, p_entity, p_id, coalesce(p_details, '{}'))
+$$;
+
+-- Records which fields changed on configuration tables. Queue bookkeeping
+-- columns are ignored so calling a ticket does not flood the log.
+create function private.audit_row() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  o jsonb := case when tg_op = 'INSERT' then '{}' else to_jsonb(old) end;
+  n jsonb := case when tg_op = 'DELETE' then '{}' else to_jsonb(new) end;
+  r jsonb := case when tg_op = 'DELETE' then to_jsonb(old) else to_jsonb(new) end;
+  diff jsonb;
+  org uuid;
+begin
+  if tg_op = 'UPDATE' then
+    select jsonb_object_agg(key, value) into diff from jsonb_each(n)
+      where value is distinct from o -> key
+        and key not in ('priority_streak', 'operator_id', 'opened_at', 'join_code');
+    if diff is null then return null; end if;
+  else
+    diff := jsonb_strip_nulls(jsonb_build_object('name', r -> 'name', 'role', r -> 'role', 'day', r -> 'day'));
+  end if;
+  org := case when tg_table_name = 'organizations' then (r ->> 'id')::uuid else (r ->> 'organization_id')::uuid end;
+  if org is null then select organization_id into org from branches where id = (r ->> 'branch_id')::uuid; end if;
+  -- The parent may be going away in the same cascade.
+  if exists (select 1 from organizations where id = org) then
+    perform private.audit(org, lower(tg_op), tg_table_name, r ->> 'id', diff);
+  end if;
+  return null;
+end $$;
+
+create trigger audit after insert or update on organizations for each row execute function private.audit_row();
+create trigger audit after insert or update or delete on branches for each row execute function private.audit_row();
+create trigger audit after insert or update or delete on services for each row execute function private.audit_row();
+create trigger audit after insert or update or delete on counters for each row execute function private.audit_row();
+create trigger audit after insert or update or delete on memberships for each row execute function private.audit_row();
+create trigger audit after insert or update or delete on holidays for each row execute function private.audit_row();
+
+create or replace function handle_new_user()
+returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  insert into profiles (id, email, full_name)
+  values (new.id, new.email, nullif(left(trim(new.raw_user_meta_data ->> 'full_name'), 100), ''))
+  on conflict (id) do nothing;
+  return new;
+end $$;
+
+-- ---------------------------------------------------------------- access
+-- Signed-out visitors get no table access at all. Public pages use the
+-- functions in 0006, which return only what a customer may see.
+revoke all on organizations, branches, services, tickets, profiles, memberships, invitations,
+  platform_admins, counters, counter_services, business_hours, holidays, audit_events from anon, authenticated;
+
+alter table memberships enable row level security;
+alter table invitations enable row level security;
+alter table platform_admins enable row level security;
+alter table counters enable row level security;
+alter table counter_services enable row level security;
+alter table business_hours enable row level security;
+alter table holidays enable row level security;
+alter table audit_events enable row level security;
+
+grant select on organizations, branches, services, profiles, memberships, counters, counter_services,
+  business_hours, holidays, audit_events to authenticated;
+grant select (id, organization_id, email, role, branch_id, created_at, expires_at, accepted_at, revoked_at)
+  on invitations to authenticated;
+
+grant update (name, industry, description, timezone, is_public, retention_days) on organizations to authenticated;
+grant insert (organization_id, name, address, timezone, announcement, is_active, accepting) on branches to authenticated;
+grant update (name, address, timezone, announcement, is_active, accepting) on branches to authenticated;
+grant insert (organization_id, branch_id, name, description, prefix, default_minutes, capacity, is_active,
+  priority_enabled, priority_ratio, allow_transfer_in, appointments_enabled, slot_minutes, slot_capacity,
+  lead_minutes, window_days, cancel_minutes) on services to authenticated;
+grant update (name, description, prefix, default_minutes, capacity, is_active, priority_enabled, priority_ratio,
+  allow_transfer_in, appointments_enabled, slot_minutes, slot_capacity, lead_minutes, window_days, cancel_minutes)
+  on services to authenticated;
+grant insert (organization_id, branch_id, name, is_active) on counters to authenticated;
+grant update (name, is_active) on counters to authenticated;
+grant insert, delete on counter_services to authenticated;
+grant insert, update, delete on business_hours, holidays to authenticated;
+-- The old profiles.role column stays for history but nobody can write it.
+grant update (full_name, notify_in_app, notify_browser) on profiles to authenticated;
+
+create policy "members read" on organizations for select to authenticated using (private.is_member(id));
+create policy "admins update" on organizations for update to authenticated
+  using (private.has_role(id, array['owner', 'admin'])) with check (private.has_role(id, array['owner', 'admin']));
+
+create policy "members read" on branches for select to authenticated using (private.is_member(organization_id));
+create policy "admins insert" on branches for insert to authenticated
+  with check (private.has_role(organization_id, array['owner', 'admin']));
+create policy "managers update" on branches for update to authenticated
+  using (private.has_role(organization_id, array['owner', 'admin', 'manager'], id))
+  with check (private.has_role(organization_id, array['owner', 'admin', 'manager'], id));
+
+create policy "members read" on services for select to authenticated using (private.is_member(organization_id));
+create policy "managers insert" on services for insert to authenticated
+  with check (branch_id is not null and private.has_role(organization_id, array['owner', 'admin', 'manager'], branch_id));
+create policy "managers update" on services for update to authenticated
+  using (private.has_role(organization_id, array['owner', 'admin', 'manager'], branch_id))
+  with check (private.has_role(organization_id, array['owner', 'admin', 'manager'], branch_id));
+
+create policy "members read" on counters for select to authenticated using (private.is_member(organization_id));
+create policy "managers insert" on counters for insert to authenticated
+  with check (private.has_role(organization_id, array['owner', 'admin', 'manager'], branch_id));
+create policy "managers update" on counters for update to authenticated
+  using (private.has_role(organization_id, array['owner', 'admin', 'manager'], branch_id))
+  with check (private.has_role(organization_id, array['owner', 'admin', 'manager'], branch_id));
+
+create policy "members read" on counter_services for select to authenticated
+  using (exists (select 1 from counters c where c.id = counter_id));
+create policy "managers insert" on counter_services for insert to authenticated
+  with check (exists (select 1 from counters c join services s on s.branch_id = c.branch_id
+    where c.id = counter_id and s.id = service_id and private.can_edit_branch(c.branch_id)));
+create policy "managers delete" on counter_services for delete to authenticated
+  using (exists (select 1 from counters c where c.id = counter_id and private.can_edit_branch(c.branch_id)));
+
+create policy "members read" on business_hours for select to authenticated using (private.sees_branch(branch_id));
+create policy "managers write" on business_hours for all to authenticated
+  using (private.can_edit_branch(branch_id)) with check (private.can_edit_branch(branch_id));
+create policy "members read" on holidays for select to authenticated using (private.sees_branch(branch_id));
+create policy "managers write" on holidays for all to authenticated
+  using (private.can_edit_branch(branch_id)) with check (private.can_edit_branch(branch_id));
+
+create policy "own or admin read" on memberships for select to authenticated
+  using (user_id = auth.uid() or private.has_role(organization_id, array['owner', 'admin']));
+create policy "admins read" on invitations for select to authenticated
+  using (private.has_role(organization_id, array['owner', 'admin']));
+create policy "admins read" on audit_events for select to authenticated
+  using (private.has_role(organization_id, array['owner', 'admin']));
+
+-- ---------------------------------------------------------------- organization setup
+create function create_organization(p_name text, p_industry text, p_timezone text, p_branch text, p_services jsonb)
+returns text language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  uid uuid := auth.uid();
+  org uuid; br uuid; v_slug text; s jsonb;
+begin
+  if uid is null then perform private.fail('NOT_SIGNED_IN'); end if;
+  if length(trim(coalesce(p_name, ''))) not between 2 and 80 or length(trim(coalesce(p_branch, ''))) not between 1 and 80
+    or jsonb_typeof(p_services) is distinct from 'array' or jsonb_array_length(p_services) not between 1 and 20
+    or not exists (select 1 from pg_timezone_names where name = p_timezone) then
+    perform private.fail('INVALID_INPUT');
+  end if;
+  perform private.hit('create_org:' || uid, 5, 86400);
+  v_slug := trim(both '-' from regexp_replace(lower(p_name), '[^a-z0-9]+', '-', 'g'));
+  v_slug := left(coalesce(nullif(v_slug, ''), 'org'), 40) || '-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 5);
+  insert into organizations (name, slug, industry, timezone) values (trim(p_name), v_slug, left(p_industry, 40), p_timezone)
+    returning id into org;
+  insert into memberships (organization_id, user_id, role) values (org, uid, 'owner');
+  insert into branches (organization_id, name) values (org, trim(p_branch)) returning id into br;
+  insert into business_hours select br, d, '08:00', '17:00' from generate_series(1, 5) d;
+  insert into counters (organization_id, branch_id, name) values (org, br, 'Counter 1'), (org, br, 'Counter 2');
+  for s in select * from jsonb_array_elements(p_services) loop
+    insert into services (organization_id, branch_id, name, prefix, default_minutes, appointments_enabled)
+    values (org, br, left(trim(s ->> 'name'), 80), upper(s ->> 'prefix'), (s ->> 'minutes')::numeric,
+      coalesce((s ->> 'appointments')::boolean, false));
+  end loop;
+  return v_slug;
+end $$;
+
+-- A new code makes every printed copy of the old one stop working.
+create function rotate_join_code(p_kind text, p_id uuid)
+returns text language plpgsql security definer set search_path = public, pg_temp as $$
+declare org uuid; br uuid; code text := substr(replace(gen_random_uuid()::text, '-', ''), 1, 12);
+begin
+  if p_kind = 'branch' then select organization_id, id into org, br from branches where id = p_id;
+  elsif p_kind = 'service' then select organization_id, branch_id into org, br from services where id = p_id;
+  end if;
+  if not private.has_role(org, array['owner', 'admin', 'manager'], br) then perform private.fail('NOT_ALLOWED'); end if;
+  if p_kind = 'branch' then update branches set join_code = code where id = p_id;
+  else update services set join_code = code where id = p_id; end if;
+  perform private.audit(org, 'replace_qr', p_kind, p_id::text);
+  return code;
+end $$;
+
+-- ---------------------------------------------------------------- team
+create function private.require_team_admin(p_org uuid, p_target_role text)
+returns void language plpgsql stable security definer set search_path = public, pg_temp as $$
+begin
+  -- Only an owner may touch owner access.
+  if not private.has_role(p_org, case when p_target_role = 'owner' then array['owner'] else array['owner', 'admin'] end) then
+    perform private.fail('NOT_ALLOWED');
+  end if;
+end $$;
+
+create function org_members(p_org uuid)
+returns table (user_id uuid, email text, full_name text, role text, branch_id uuid, created_at timestamptz)
+language plpgsql stable security definer set search_path = public, pg_temp as $$
+begin
+  if not private.has_role(p_org, array['owner', 'admin']) then perform private.fail('NOT_ALLOWED'); end if;
+  return query select m.user_id, p.email, p.full_name, m.role, m.branch_id, m.created_at
+    from memberships m left join profiles p on p.id = m.user_id
+    where m.organization_id = p_org order by m.created_at;
+end $$;
+
+create function create_invitation(p_org uuid, p_email text, p_role text, p_branch uuid default null)
+returns text language plpgsql security definer set search_path = public, pg_temp as $$
+declare token text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''); inv uuid;
+begin
+  perform private.require_team_admin(p_org, p_role);
+  if p_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' or p_role not in ('owner', 'admin', 'manager', 'staff', 'analyst') then
+    perform private.fail('INVALID_INPUT');
+  end if;
+  perform private.hit('invite:' || p_org, 50, 86400);
+  update invitations set revoked_at = now() where organization_id = p_org and email = lower(p_email)
+    and accepted_at is null and revoked_at is null;
+  insert into invitations (organization_id, email, role, branch_id, token_hash, invited_by)
+    values (p_org, lower(p_email), p_role, case when p_role in ('owner', 'admin') then null else p_branch end,
+      encode(sha256(token::bytea), 'hex'), auth.uid()) returning id into inv;
+  perform private.audit(p_org, 'invite', 'invitations', inv::text, jsonb_build_object('role', p_role));
+  return token;
+end $$;
+
+create function revoke_invitation(p_id uuid)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare i invitations;
+begin
+  select * into i from invitations where id = p_id;
+  perform private.require_team_admin(i.organization_id, i.role);
+  update invitations set revoked_at = now() where id = p_id and accepted_at is null and revoked_at is null;
+  perform private.audit(i.organization_id, 'revoke_invite', 'invitations', p_id::text);
+end $$;
+
+create function invitation_preview(p_token text)
+returns jsonb language sql stable security definer set search_path = public, pg_temp as $$
+  select jsonb_build_object('organization', o.name, 'role', i.role, 'email', i.email,
+    'valid', i.accepted_at is null and i.revoked_at is null and i.expires_at > now())
+  from invitations i join organizations o on o.id = i.organization_id
+  where i.token_hash = encode(sha256(p_token::bytea), 'hex')
+$$;
+
+create function accept_invitation(p_token text)
+returns text language plpgsql security definer set search_path = public, pg_temp as $$
+declare i invitations; v_slug text; v_email text;
+begin
+  if auth.uid() is null then perform private.fail('NOT_SIGNED_IN'); end if;
+  select * into i from invitations where token_hash = encode(sha256(p_token::bytea), 'hex') for update;
+  if i.id is null or i.accepted_at is not null or i.revoked_at is not null or i.expires_at < now() then
+    perform private.fail('INVITE_INVALID');
+  end if;
+  select lower(email) into v_email from auth.users where id = auth.uid() and email_confirmed_at is not null;
+  if v_email is distinct from i.email then perform private.fail('INVITE_OTHER_EMAIL'); end if;
+  -- An existing member keeps their role: an invitation cannot demote anyone.
+  insert into memberships (organization_id, user_id, role, branch_id)
+    values (i.organization_id, auth.uid(), i.role, i.branch_id)
+    on conflict (organization_id, user_id) do nothing;
+  update invitations set accepted_at = now() where id = i.id;
+  select slug into v_slug from organizations where id = i.organization_id;
+  return v_slug;
+end $$;
+
+create function private.guard_last_owner(p_org uuid, p_user uuid)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  perform 1 from organizations where id = p_org for update; -- serialize owner changes
+  if exists (select 1 from memberships where organization_id = p_org and user_id = p_user and role = 'owner')
+    and not exists (select 1 from memberships where organization_id = p_org and user_id <> p_user and role = 'owner') then
+    perform private.fail('LAST_OWNER');
+  end if;
+end $$;
+
+create function set_member_role(p_org uuid, p_user uuid, p_role text, p_branch uuid default null)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare current_role_ text;
+begin
+  select role into current_role_ from memberships where organization_id = p_org and user_id = p_user;
+  if current_role_ is null then perform private.fail('NOT_FOUND'); end if;
+  perform private.require_team_admin(p_org, current_role_);
+  perform private.require_team_admin(p_org, p_role);
+  if p_role <> 'owner' then perform private.guard_last_owner(p_org, p_user); end if;
+  update memberships set role = p_role, branch_id = case when p_role in ('owner', 'admin') then null else p_branch end
+    where organization_id = p_org and user_id = p_user;
+end $$;
+
+create function remove_member(p_org uuid, p_user uuid)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare current_role_ text;
+begin
+  select role into current_role_ from memberships where organization_id = p_org and user_id = p_user;
+  if current_role_ is null then perform private.fail('NOT_FOUND'); end if;
+  if p_user <> auth.uid() then perform private.require_team_admin(p_org, current_role_); end if; -- anyone may leave
+  perform private.guard_last_owner(p_org, p_user);
+  update counters set operator_id = null, opened_at = null where organization_id = p_org and operator_id = p_user;
+  delete from memberships where organization_id = p_org and user_id = p_user;
+end $$;
