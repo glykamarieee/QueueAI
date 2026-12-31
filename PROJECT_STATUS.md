@@ -1,11 +1,11 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 30%** (70 of 236 tasks done: 70 DONE, 84 IN PROGRESS, 72 NOT STARTED, 4 PENDING, 6 TESTING)
+**Overall progress: 32%** (76 of 236 tasks done: 76 DONE, 83 IN PROGRESS, 71 NOT STARTED, 6 TESTING)
 <!-- progress:end -->
 
-**Current phase:** Sign-in, registration and role access: built and tested
-**Current task:** Put it live. Waiting for access to the live Supabase project (27.2)
+**Current phase:** Live. Sign-in, registration and role access are published
+**Current task:** Supabase email link settings (owner), then the first real account
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras.
 
@@ -86,7 +86,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 7. Authentication, tenancy and roles
 | Item | Status | Notes |
 |---|---|---|
-| 7.1 Close live security holes: anyone can edit tickets, users can edit their own role | PENDING | Fixed in the new migrations. The live database is still open until they are applied |
+| 7.1 Close live security holes: anyone can edit tickets, users can edit their own role | DONE | Live on 2026-12-31. Visitors get "not allowed" when reading tickets or profiles |
 | 7.2 Sign up, sign in, sign out, email confirmation | DONE | Database and browser tests pass. Real email delivery needs an SMTP sender on Supabase |
 | 7.3 Password reset and change | DONE | Database and browser tests pass. Real email delivery needs an SMTP sender on Supabase |
 | 7.4 Roles: owner, admin, branch manager, staff, analyst, customer, platform superadmin | DONE | Database and browser tests pass |
@@ -321,16 +321,16 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 26. Repository workflow
 | Item | Status | Notes |
 |---|---|---|
-| 26.1 Feature branch with clear commits | IN PROGRESS | On feat/queueai-platform |
-| 26.2 Push to GitHub | PENDING | Needs the owner's go-ahead |
+| 26.1 Feature branch with clear commits | DONE | feat/queueai-platform, merged into main |
+| 26.2 Push to GitHub | DONE | Branch and main pushed |
 
 ## 27. Deployment
 | Item | Status | Notes |
 |---|---|---|
 | 27.1 Migrations ready for Supabase | DONE | Files 0001 to 0009, steps in the README |
-| 27.2 Apply migrations to the live Supabase project | PENDING | Needs the owner: the connected account does not include this project |
-| 27.3 Vercel environment and production build | NOT STARTED |  |
-| 27.4 Deploy and verify the live site | PENDING | After migrations and push |
+| 27.2 Apply migrations to the live Supabase project | DONE | Files 0005 to 0009 applied to the live database, existing data kept |
+| 27.3 Vercel environment and production build | DONE | Production build on Vercel, running in Singapore next to the database |
+| 27.4 Deploy and verify the live site | DONE | https://queueai-app.vercel.app, 13 pages checked on desktop and phone sizes |
 
 ## 28. Documentation
 | Item | Status | Notes |
