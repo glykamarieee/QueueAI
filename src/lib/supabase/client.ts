@@ -2,7 +2,9 @@ import { createBrowserClient } from "@supabase/ssr"
 import { explain } from "@/lib/errors"
 import type { Result } from "@/lib/types"
 
-export const createClient = () => createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
+/** On a weak connection a request can hang without ever failing. Without a limit, live pages would stop without saying so. */
+const limited: typeof fetch = (input, init) => fetch(input, { ...init, signal: init?.signal ?? AbortSignal.timeout(12_000) })
+export const createClient = () => createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { global: { fetch: limited } })
 
 /** A refusal can also mean the sign-in ended while the page stayed open, so check before blaming the role. */
 async function refused(db: ReturnType<typeof createClient>, error: { message: string; code?: string }) {

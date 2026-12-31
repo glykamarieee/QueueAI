@@ -2,6 +2,10 @@ import { expect, test, type Page } from "@playwright/test"
 import { join, rpc, ticket } from "../db/helpers"
 import { admin, credentials, login, loginAs, member, org, user } from "./helpers"
 
+// With a service worker, requests can slip past page.route unseen, and a simulated outage then does nothing.
+// The worker itself is tested in journey.spec.ts.
+test.use({ serviceWorkers: "block" })
+
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true })
 const missing = (page: Page) => page.getByRole("heading", { name: "We could not find that" })
 
@@ -37,6 +41,21 @@ test("a ticket page says when it is out of date and recovers by itself", async (
   await page.unroute("**/rpc/ticket_public")
   await expect(page.getByText("You are next")).toBeVisible({ timeout: 40_000 })
   await expect(page.getByText("Live updates stopped.")).toHaveCount(0)
+})
+
+test("requests that never get an answer are given up, on a live page and on a button", async ({ page }) => {
+  test.setTimeout(90_000)
+  const o = await org(), { token } = await join(o.service.join_code)
+  await page.goto(`/t/${token}`)
+  await expect(page.getByText("You are next")).toBeVisible()
+  await page.route("**/rpc/ticket_public", () => {}) // no answer at all
+  await expect(page.getByText("Live updates stopped. Your place is safe. Reconnecting.")).toBeVisible({ timeout: 25_000 })
+  await page.unroute("**/rpc/ticket_public")
+  await expect(page.getByText("Live updates stopped.")).toHaveCount(0, { timeout: 40_000 })
+  await page.route("**/rpc/cancel_ticket", () => {})
+  await button(page, "Cancel ticket").click()
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel ticket" }).click()
+  await expect(page.getByText("No connection to the server.").first()).toBeVisible({ timeout: 20_000 })
 })
 
 test("a companion follows a shared ticket link, with a sound and page title when it is called", async ({ page }) => {

@@ -91,8 +91,8 @@ test("installable, offline page, and protective headers", async ({ page, context
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
   await context.setOffline(true)
-  await page.goto("/explore")
-  await expect(page.getByRole("heading", { name: "You are offline" })).toBeVisible()
+  // The browser cuts off the page and its service worker one after the other, so the first try can still get through.
+  await expect(async () => { await page.goto("/explore"); await expect(page.getByRole("heading", { name: "You are offline" })).toBeVisible({ timeout: 2000 }) }).toPass({ timeout: 15_000 })
   expect(await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).map((r) => new URL(r.url).pathname)))).flat().sort())).toEqual(["/icon-192.png", "/offline.html"])
   await context.setOffline(false)
   await page.getByRole("link", { name: "Try again" }).click()
