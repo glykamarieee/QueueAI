@@ -1,8 +1,8 @@
 # Handover
 
-For the owner of QueueAI. It covers what exists, what was checked, and what still needs you.
+For the owner of Ducq. It covers what exists, what was checked, and what still needs you.
 
-- **Live site:** https://queueai-app.vercel.app
+- **Live site:** https://ducq.vercel.app. The old address, https://queueai-app.vercel.app, keeps working, so printed QR codes and older links still open
 - **Code:** GitHub, branch `main`. Work happens on `feat/queueai-platform`.
 - **Database:** Supabase, project region Singapore
 - **Progress and open tasks:** [PROJECT_STATUS.md](../PROJECT_STATUS.md)
@@ -26,6 +26,9 @@ For the owner of QueueAI. It covers what exists, what was checked, and what stil
 3. **Open the site at least once a week**, or Supabase pauses the free project.
 4. **Export the database now and then.** The free plan makes no backups.
 5. **Before any business use**, move from Vercel Hobby to a plan that allows it.
+
+6. **Add `https://ducq.vercel.app/**`** in Supabase under Authentication, URL Configuration, Redirect URLs. Until then, email links pass through the old address first, which works.
+7. **Check the name Ducq for trademarks** before any business use.
 
 ## Everyday tasks
 

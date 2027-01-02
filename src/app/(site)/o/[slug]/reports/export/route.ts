@@ -13,5 +13,5 @@ export async function GET(request: Request, { params }: RouteContext<"/o/[slug]/
   const body = excel
     ? xlsx([{ name: "Total", rows: [head, total] }, { name: "Services", rows: [head, ...group(d.by_service)] }, { name: "Branches", rows: [head, ...group(d.by_branch)] }, { name: "Days", rows: [head, ...days] }])
     : "\ufeff" + csv([["Group", ...head], ["Total", ...total], ...group(d.by_service).map((r) => ["Service", ...r]), ...group(d.by_branch).map((r) => ["Branch", ...r]), ...days.map((r) => ["Day", ...r])])
-  return new Response(body, { headers: { "content-type": excel ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "text/csv; charset=utf-8", "content-disposition": `attachment; filename="queueai-${from}-${to}.${excel ? "xlsx" : "csv"}"`, "cache-control": "no-store" } })
+  return new Response(body, { headers: { "content-type": excel ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" : "text/csv; charset=utf-8", "content-disposition": `attachment; filename="ducq-${from}-${to}.${excel ? "xlsx" : "csv"}"`, "cache-control": "no-store" } })
 }

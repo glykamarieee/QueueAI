@@ -25,6 +25,8 @@ type Person = z.infer<typeof person>
 const same = <T extends Person>(v: T, c: z.core.$RefinementCtx<T>) => { if (v.password !== v.confirm) c.addIssue({ code: "custom", path: ["confirm"], message: "The two passwords are not the same." }) }
 const bad = (e: z.ZodError): Result => ({ ok: false, error: e.issues[0].message, field: e.issues[0].path[0]?.toString() })
 
+/** Supabase only accepts email links to the first address until ducq.vercel.app is on its list, so links pass through it. See auth/callback. */
+const callback = async (next: string) => { const o = await origin(), moved = o === "https://ducq.vercel.app"; return `${moved ? "https://queueai-app.vercel.app" : o}/auth/callback?next=${encodeURIComponent(next)}${moved ? "&at=ducq" : ""}` }
 async function origin() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")
   const h = await headers()
@@ -60,7 +62,7 @@ export async function signIn(next: string | undefined, form: FormData): Promise<
 
 async function register(v: Person, next: string, extra: object): Promise<Result> {
   const { data, error } = await (await createClient()).auth.signUp({ email: v.email, password: v.password,
-    options: { data: { first_name: v.first_name, last_name: v.last_name, ...extra }, emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(next)}` } })
+    options: { data: { first_name: v.first_name, last_name: v.last_name, ...extra }, emailRedirectTo: await callback(next) } })
   if (error) return { ok: false, error: authError(error.code), field: /exists|email/.test(error.code ?? "") ? "email" : undefined }
   // For an address that is taken, Supabase replies with a user that has no identities.
   if (data.user && !data.user.identities?.length) return { ok: false, error: authError("user_already_exists"), field: "email" }
@@ -124,14 +126,14 @@ export async function switchAccount(next: string) {
 export async function requestReset(form: FormData): Promise<Result> {
   const v = email.safeParse(form.get("email"))
   if (!v.success) return { ...bad(v.error), field: "email" } as Result
-  const { error } = await (await createClient()).auth.resetPasswordForEmail(v.data, { redirectTo: `${await origin()}/auth/callback?next=/reset` })
+  const { error } = await (await createClient()).auth.resetPasswordForEmail(v.data, { redirectTo: await callback("/reset") })
   if (error?.code?.includes("rate_limit")) return { ok: false, error: authError(error.code) }
   return { ok: true, value: v.data } // the same reply whether or not the account exists
 }
 export async function resendConfirmation(next: string, address: string): Promise<Result> {
   const v = email.safeParse(address)
   if (!v.success) return bad(v.error)
-  const { error } = await (await createClient()).auth.resend({ type: "signup", email: v.data, options: { emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(safePath(next, "/start"))}` } })
+  const { error } = await (await createClient()).auth.resend({ type: "signup", email: v.data, options: { emailRedirectTo: await callback(safePath(next, "/start")) } })
   return error?.code?.includes("rate_limit") ? { ok: false, error: authError(error.code) } : { ok: true, message: "Link sent again" }
 }
 

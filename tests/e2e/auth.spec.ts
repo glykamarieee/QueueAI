@@ -71,7 +71,7 @@ test("choosing a role on the sign-in page never grants it", async ({ page }) => 
   await expect(page.getByText("does not have the Super Admin role")).toBeVisible()
   await page.goto("/platform")
   await expect(page.getByRole("heading", { name: /not/i })).toBeVisible()
-  await expect(page.getByText("QueueAI platform dashboard")).toHaveCount(0)
+  await expect(page.getByText("Ducq platform dashboard")).toHaveCount(0)
 })
 
 test("suspended accounts are refused, also with an open session", async ({ page }) => {

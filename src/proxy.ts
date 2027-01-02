@@ -27,4 +27,4 @@ export async function proxy(request: NextRequest) {
   return response
 }
 
-export const config = { matcher: ["/((?!_next/|.well-known/|favicon.ico|icon|manifest.webmanifest|sw.js|QueueAI.apk|offline.html|t/|display|kiosk).*)"] }
+export const config = { matcher: ["/((?!_next/|.well-known/|favicon.ico|icon|manifest.webmanifest|sw.js|Ducq.apk|QueueAI.apk|ducks/|offline.html|t/|display|kiosk).*)"] }

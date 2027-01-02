@@ -12,7 +12,7 @@ const Item = ({ r, from, children }: { r: SupportRequest; from?: string; childre
 
 export function AskSupport({ org, rows }: { org: string; rows: SupportRequest[] }) {
   const saved = useSaved()
-  return <Panel><h2 className="text-xl">QueueAI support</h2><p className="mb-4 mt-1 text-soft">Ask the people who run QueueAI. Replies appear here. Do not include customer details.</p>
+  return <Panel><h2 className="text-xl">Ducq support</h2><p className="mb-4 mt-1 text-soft">Ask the people who run Ducq. Replies appear here. Do not include customer details.</p>
     <ActionForm submit="Send request" variant="secondary" reset onDone={saved} action={(f) => save((db) => db.from("support_requests").insert({ organization_id: org, subject: String(f.get("subject")).trim(), message: String(f.get("message")).trim() }).select("id"), "Request sent")}>
       <Field label="Subject"><Input name="subject" required minLength={3} maxLength={120} /></Field><Field label="What do you need?"><Textarea name="message" required minLength={3} maxLength={2000} rows={3} /></Field></ActionForm>
     {rows.length > 0 && <ul aria-label="Your support requests" className="mt-5 divide-y divide-line border-t border-line">{rows.map((r) => <Item key={r.id} r={r} />)}</ul>}</Panel>

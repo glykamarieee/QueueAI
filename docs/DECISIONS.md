@@ -1,10 +1,10 @@
 # Decisions, limits and risks
 
-For whoever maintains or runs QueueAI. Prices and limits were checked on December 31, 2026 and can change.
+For whoever maintains or runs Ducq. Prices and limits were checked on December 31, 2026 and can change.
 
 ## Free plans
 
-QueueAI costs nothing to run on these plans, and no payment method is needed.
+Ducq costs nothing to run on these plans, and no payment method is needed.
 
 | Service | Free limit that matters | What happens at the limit | Source |
 |---|---|---|---|
@@ -47,9 +47,9 @@ The live database was 14 MB at the time of the check. Assuming 1 to 2 KB for a t
 
 ## What the research changed
 
-- **Products:** Qminder, Waitwhile and QLess all offer remote joining, live position and staff screens. QueueAI adds a published priority rule and its own accuracy figures. Only their public pages were compared.
+- **Products:** Qminder, Waitwhile and QLess all offer remote joining, live position and staff screens. Ducq adds a published priority rule and its own accuracy figures. Only their public pages were compared.
 - **People waiting:** waits feel longer when they are uncertain, unexplained or unfair ([overview of Maister's work](https://uen.pressbooks.pub/servicesmgt/chapter/chapter-12-the-psychology-of-waiting/)). So tickets show the number of people ahead, a range instead of one exact time, the reason for a pause, and the priority rule. This is mostly expert observation, not controlled studies.
-- **Staffing:** the usual formula (Erlang C) assumes nobody leaves, and can suggest too many counters ([Erlang C](https://www.techtarget.com/news/Erlang-C/851446/)). QueueAI simulates instead, because it can start with the people already waiting. It shares the same weakness.
+- **Staffing:** the usual formula (Erlang C) assumes nobody leaves, and can suggest too many counters ([Erlang C](https://www.techtarget.com/news/Erlang-C/851446/)). Ducq simulates instead, because it can start with the people already waiting. It shares the same weakness.
 - **Forecasts and estimates:** see [AI.md](AI.md).
 
 ## Security

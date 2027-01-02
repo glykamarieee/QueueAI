@@ -24,7 +24,7 @@ test("owner registers an organization, invites staff, and the staff member start
   const slug = page.url().split("/")[4]
   expect((await admin("select o.status from organizations o join organization_memberships m on m.organization_id = o.id join profiles p on p.id = m.user_id where o.slug = $1 and m.role = 'owner' and p.email = $2", [slug, owner]))).toHaveLength(1)
   await page.goto("/platform")
-  await expect(page.getByText("QueueAI platform dashboard")).toHaveCount(0)
+  await expect(page.getByText("Ducq platform dashboard")).toHaveCount(0)
 
   await page.goto(`/o/${slug}/team`)
   await page.getByRole("button", { name: "Invite Employee" }).click()

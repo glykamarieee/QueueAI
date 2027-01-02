@@ -47,7 +47,7 @@ test("a customer turns alerts on, tests them, and signing out stops them", async
   await loginAs(page, id); await page.waitForURL(/customer/)
   await page.goto("/account")
   await page.getByRole("button", { name: "Turn on alerts" }).click()
-  await expect(page.getByText("You get an alert here even when QueueAI is closed.")).toBeVisible()
+  await expect(page.getByText("You get an alert here even when Ducq is closed.")).toBeVisible()
   await page.getByRole("button", { name: "Send a test alert" }).click()
   await expect(page.getByText("Test sent. It should appear in a moment.")).toBeVisible()
   expect(await d.received()).toEqual([expect.objectContaining({ title: "Test alert" })])

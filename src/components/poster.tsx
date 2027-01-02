@@ -14,8 +14,8 @@ export function Poster({ organization, items, current, back }: { organization: s
   const show = (id: string) => router.replace(`?for=${id}`), field = useEarlyChoice<HTMLSelectElement>(current.id, show)
   async function download() {
     const a = document.createElement("a")
-    a.href = await QRCode.toDataURL(location.origin + current.path, { width: 1200, margin: 2, errorCorrectionLevel: "M", color: { dark: "#0e1b33" } })
-    a.download = `queueai-${current.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "code"}.png`
+    a.href = await QRCode.toDataURL(location.origin + current.path, { width: 1200, margin: 2, errorCorrectionLevel: "M", color: { dark: "#062b3a" } })
+    a.download = `ducq-${current.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "code"}.png`
     a.click()
   }
   return <>

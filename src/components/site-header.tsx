@@ -41,8 +41,8 @@ async function Account() {
 export const SiteHeader = () => (
   <header className="no-print sticky top-0 z-40 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6">
     <div className="mx-auto flex max-w-6xl items-center gap-1 rounded-full border border-line/60 bg-surface/95 py-1.5 pl-4 pr-2 shadow-lift">
-      <Brand compact />
-      <nav aria-label="Main" className="ml-auto flex sm:ml-3 sm:mr-auto"><Link href="/explore" className={`${item} max-sm:size-11 max-sm:justify-center max-sm:px-0`}><MapPin aria-hidden className="size-5 sm:hidden" /><span className="max-sm:sr-only">Find a place</span></Link><Link href="/#get" className={`${item} web-only max-lg:hidden`}>Get the app</Link></nav>
+      <Brand />
+      <nav aria-label="Main" className="ml-auto flex sm:ml-3 sm:mr-auto"><Link href="/explore" className={`${item} max-sm:size-11 max-sm:justify-center max-sm:px-0`}><MapPin aria-hidden className="size-5 sm:hidden" /><span className="max-sm:sr-only">Find a place</span></Link><Link href="/#how" className={`${item} web-only max-lg:hidden`}>How it works</Link><Link href="/#get" className={`${item} web-only max-lg:hidden`}>Get the app</Link></nav>
       <div className="flex items-center gap-0.5"><Suspense fallback={<Skeleton className="h-10 w-24 rounded-full" />}><Account /></Suspense></div>
     </div>
   </header>

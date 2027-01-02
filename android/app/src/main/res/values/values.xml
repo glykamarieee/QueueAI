@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">QueueAI</string>
-    <string name="open_url" translatable="false">https://queueai-app.vercel.app/app</string>
-    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://queueai-app.vercel.app\"}}]</string>
-    <color name="bar">#8FBCFF</color>
-    <color name="bar_dark">#0A1224</color>
-    <color name="page">#F4F7FC</color>
-    <color name="splash">#F4F7FC</color>
+    <string name="app_name">Ducq</string>
+    <string name="open_url" translatable="false">https://ducq.vercel.app/app</string>
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://ducq.vercel.app\"}}, {\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://queueai-app.vercel.app\"}}]</string>
+    <string-array name="also_ours" translatable="false"><item>https://queueai-app.vercel.app</item></string-array>
+    <color name="bar">#BFE3EE</color>
+    <color name="bar_dark">#0C3A4C</color>
+    <color name="page">#F1FAFB</color>
+    <color name="splash">#F1FAFB</color>
     <style name="App" parent="@android:style/Theme.Translucent.NoTitleBar" />
 </resources>

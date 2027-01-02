@@ -3,6 +3,7 @@ import { Check as Tick, Circle, Eye, EyeOff, Search, X } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useId, useState } from "react"
 import { changePassword, registerOrganization, requestReset, resendConfirmation, signIn, signUp } from "@/app/actions/account"
+import { Duck } from "@/components/brand"
 import { PASSWORD_RULES } from "@/lib/password"
 import { LOGIN_ROLES } from "@/lib/roles"
 import { call } from "@/lib/supabase/client"
@@ -58,7 +59,7 @@ export function LoginForm({ next, problem }: { next?: string; problem?: string }
 }
 
 function Sent({ to, next }: { to: string; next: string }) {
-  return <div role="status" className="animate-enter"><h2 className="text-xl">Check your email</h2><p className="mt-2">We sent a link to <strong className="break-all">{to}</strong>. Open it in this browser to confirm your address and continue.</p>
+  return <div role="status" className="animate-enter"><Duck pose="waiting" soon className="-mt-3 mb-2 w-36" /><h2 className="text-xl">Check your email</h2><p className="mt-2">We sent a link to <strong className="break-all">{to}</strong>. Open it in this browser to confirm your address and continue.</p>
     <p className="mt-2 text-soft">Nothing after a few minutes? Look in spam, or send it again.</p>
     <ActionButton variant="secondary" className="mt-5" action={() => resendConfirmation(next, to)}>Send again</ActionButton></div>
 }
@@ -82,7 +83,7 @@ function OrganizationPicker() {
       {q.length >= 2 && found.q === q && <ul aria-label="Matching organizations" className="mt-1 animate-enter overflow-hidden rounded-control border border-line bg-surface">
         {found.rows.map((o) => <li key={o.id}><button type="button" onClick={() => setPicked(o)} className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-sunken/60"><span className="font-semibold">{o.name}</span><span className="text-sm text-soft">{INDUSTRIES[o.industry as keyof typeof INDUSTRIES] ?? "Other"}</span></button></li>)}
         {!found.rows.length && <li className="px-3 py-2.5 text-soft">No match. You can leave this empty.</li>}</ul>}
-      <p className="mt-1.5 text-sm text-soft">You can use QueueAI with any organization. This is only a shortcut.</p></div>
+      <p className="mt-1.5 text-sm text-soft">You can use Ducq with any organization. This is only a shortcut.</p></div>
   )
 }
 

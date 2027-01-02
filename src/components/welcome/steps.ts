@@ -27,7 +27,7 @@ export const STEPS: Record<GuideKind, [string, string][]> = {
     ["Take the numbers with you", "Export any report to Excel or CSV, or print it."],
   ],
   platform: [
-    ["Every organization in one place", "See who has joined QueueAI and how busy they are."],
+    ["Every organization in one place", "See who has joined Ducq and how busy they are."],
     ["Keep things running", "Suspend or restore an organization or an account when you have to."],
     ["Answer when they ask", "Questions from organizations wait for you under Support."],
     ["Nothing is hidden", "Every platform action is written to the audit log."],

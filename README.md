@@ -1,4 +1,4 @@
-# QueueAI
+# Ducq
 
 Queue management for any place with a line: clinics, schools, government offices, banks, shops, restaurants and more. Customers join from a phone, a kiosk or with staff help, and follow their place live.
 
@@ -82,7 +82,7 @@ To get written answers, run an open model with [Ollama](https://ollama.com) and 
 
 ## Alerts
 
-People can get an alert when they are called, even with the page closed. A ticket holder needs no account: they press "Turn on sound and alert" on the ticket. Signed-in customers can also turn it on under Account and send themselves a test. On iPhones, QueueAI must first be added to the home screen. Every message also stays in the app, where the bell shows whether the alert reached the device.
+People can get an alert when they are called, even with the page closed. A ticket holder needs no account: they press "Turn on sound and alert" on the ticket. Signed-in customers can also turn it on under Account and send themselves a test. On iPhones, Ducq must first be added to the home screen. Every message also stays in the app, where the bell shows whether the alert reached the device.
 
 To set it up: run `npx web-push generate-vapid-keys`, set `NEXT_PUBLIC_VAPID_KEY` and `VAPID_PRIVATE_KEY`, and choose a long random `PUSH_KEY`. Store only its fingerprint in the database:
 
@@ -103,11 +103,11 @@ Owners, admins, managers and analysts see expected customers per hour, how many 
 
 - **Welcome.** After the first sign-in, people see four short steps that fit their role. They can skip them. It is remembered on the account, so it never returns on another device, and links to a queue, ticket or invitation always open first. It can be watched again from the Account page.
 - **Guide.** "Show me around", or Replay guide in the menu, points at the real buttons. Nothing can be changed while it is open, and it uses a practice ticket.
-- **Helper.** The help button in the corner answers from fixed texts about QueueAI, from a place's public documents on that place's pages, and from live numbers inside a workspace. See `docs/AI.md`.
+- **Helper.** The help button in the corner answers from fixed texts about Ducq, from a place's public documents on that place's pages, and from live numbers inside a workspace. See `docs/AI.md`.
 
 ## Look and pictures
 
-Colors, shapes and motion are defined once in `src/app/globals.css`, with dark values beside the light ones. People choose System, Light or Dark in the menu. The phones on the home page are drawn in code (`src/components/phone.tsx`), so they stay sharp and follow the theme. The welcome screens still use a 3D scene from `src/three`, with still pictures where 3D or motion is off. After changing a scene or the logo, run `npm run dev -- -p 3200` and then `node scripts/stills.mjs` and `node scripts/brand.mjs`.
+Colors, shapes and motion are defined once in `src/app/globals.css`, with dark values beside the light ones. People choose System, Light or Dark in the menu. The phones on the home page are drawn in code (`src/components/phone.tsx`), so they stay sharp and follow the theme. Puddle, the duck, is a set of pictures in `public/ducks`, so phones never load 3D code. To redraw them, change `scripts/ducks/duck.html` and run `scripts/ducks/render.mjs`. `three` is needed only for that and is not a dependency: install it first with `npm install --no-save three`. After changing the logo, run `npm run dev -- -p 3200` and then `node scripts/brand.mjs`.
 
 ## Set up Supabase
 
@@ -140,7 +140,7 @@ keyAlias=queueai
 keyPassword=...
 ```
 
-Then run `gradle assembleRelease` inside `android`. The result is `android/app/build/outputs/apk/release/app-release.apk`. Raise `versionCode` for every new version, copy the file to `public/QueueAI.apk`, and update `src/lib/app.ts`. Never put the key or its passwords in the project, and keep a copy somewhere safe: phones only accept an update signed with the same key. If you change the key or the web address, change `assetlinks.json`, `res/values/values.xml` and the address in `AndroidManifest.xml` too.
+Then run `gradle assembleRelease` inside `android`. The result is `android/app/build/outputs/apk/release/app-release.apk`. Raise `versionCode` for every new version, copy the file to `public/Ducq.apk`, and update `src/lib/app.ts`. Never put the key or its passwords in the project, and keep a copy somewhere safe: phones only accept an update signed with the same key. If you change the key or the web address, change `assetlinks.json`, `res/values/values.xml` and the address in `AndroidManifest.xml` too.
 
 ## Tests
 

@@ -1,4 +1,4 @@
-/** Answers about QueueAI itself. They are fixed texts, so the helper can never make one up. */
+/** Answers about Ducq itself. They are fixed texts, so the helper can never make one up. */
 const HELP: { words: string[]; title: string; text: string; href?: string; link?: string }[] = [
   { words: ["join", "take", "ticket", "queue", "start", "number", "get"], title: "How to take a ticket", text: "Scan the QR code at the place, or choose it under Find a place. Pick a service, press Join queue, then Get my ticket. You do not need an account.", href: "/explore", link: "Find a place" },
   { words: ["scan", "qr", "code", "camera"], title: "Scanning a QR code", text: "Open your phone's camera, point it at the code on the poster or screen, and open the link. It takes you straight to that place.", href: "/explore", link: "Find a place without a code" },
@@ -10,12 +10,12 @@ const HELP: { words: string[]; title: string; text: string; href?: string; link?
   { words: ["priority", "pwd", "senior", "pregnant", "disability", "lane"], title: "Priority lane", text: "Choose your priority group when you join, or send a request once from your account. Each place decides which groups it has and whether it needs proof.", href: "/customer/priority", link: "Priority requests" },
   { words: ["account", "sign", "register", "signup", "login", "create"], title: "Accounts", text: "You can queue without an account. With one you keep your past visits, book times and save places. It is free.", href: "/signup", link: "Create account" },
   { words: ["password", "forgot", "reset"], title: "A forgotten password", text: "We can email you a link to set a new one. It works once.", href: "/forgot", link: "Reset password" },
-  { words: ["organization", "business", "clinic", "school", "shop", "office", "restaurant", "set", "company", "own"], title: "Using QueueAI at your place", text: "Register your organization, add your services and counters, and share the QR code. You can invite your team by email.", href: "/signup/organization", link: "Register an organization" },
+  { words: ["organization", "business", "clinic", "school", "shop", "office", "restaurant", "set", "company", "own"], title: "Using Ducq at your place", text: "Register your organization, add your services and counters, and share the QR code. You can invite your team by email.", href: "/signup/organization", link: "Register an organization" },
   { words: ["staff", "employee", "invite", "invitation", "team", "role"], title: "Staff accounts", text: "Staff join by invitation only. An owner or admin sends it from the Team page and chooses the role." },
-  { words: ["price", "cost", "free", "pay", "money", "fee"], title: "What it costs", text: "QueueAI is free for customers. For the fees of a place you visit, ask that place." },
+  { words: ["price", "cost", "free", "pay", "money", "fee"], title: "What it costs", text: "Ducq is free for customers. For the fees of a place you visit, ask that place." },
   { words: ["dark", "light", "theme", "mode", "colour", "color", "night"], title: "Light and dark mode", text: "Press the sun or moon at the top, or open the Menu and choose System, Light or Dark." },
   { words: ["guide", "tour", "help", "learn", "introduction"], title: "The guide", text: "Sign in, open the Menu and press Replay guide. It walks you through the real screens." },
-  { words: ["app", "install", "android", "iphone", "download", "phone"], title: "On your home screen", text: "Open QueueAI in your phone's browser and choose Add to Home screen or Install. It then opens like an app." },
+  { words: ["app", "install", "android", "iphone", "download", "phone"], title: "On your home screen", text: "Open Ducq in your phone's browser and choose Add to Home screen or Install. It then opens like an app." },
   { words: ["privacy", "data", "delete", "personal", "safe"], title: "Your data", text: "A place sees only what you enter for it. You can delete your account and personal details at any time.", href: "/account", link: "Open account" },
 ]
 export type Help = Omit<(typeof HELP)[number], "words">

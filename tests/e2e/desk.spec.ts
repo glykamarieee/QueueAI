@@ -74,7 +74,7 @@ test("staff find a ticket by number, name or its QR code", async ({ page }) => {
   const show = async (text: string) => { const code = await QRCode.toDataURL(text, { width: 360 }); await page.evaluate((c) => localStorage.setItem("code", c), code) }
   await show("https://example.com/menu")
   await page.getByRole("button", { name: "Scan" }).click()
-  await expect(page.getByText("That is not a QueueAI ticket.")).toBeVisible()
+  await expect(page.getByText("That is not a Ducq ticket.")).toBeVisible()
   await tidy(page)
   await show(`http://localhost:3100/t/${two}`)
   await expect(page.getByText("G-002, General: Waiting")).toBeVisible()
@@ -95,7 +95,7 @@ test("QR posters print, download and point to the right place; replaced codes st
   await page.getByRole("combobox", { name: "Code for" }).selectOption({ label: "Service: General" })
   await expect(page.getByText(`/j/${o.service.join_code}`)).toBeVisible()
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download QR code" }).click()])
-  expect(file.suggestedFilename()).toBe("queueai-service-general.png")
+  expect(file.suggestedFilename()).toBe("ducq-service-general.png")
   await page.emulateMedia({ media: "print" })
   await expect(page.getByRole("combobox", { name: "Code for" })).toBeHidden(); await expect(page.getByRole("img", { name: /QR code/ })).toBeVisible()
   await page.emulateMedia({ media: "screen" })

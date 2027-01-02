@@ -122,8 +122,8 @@ test("a missing item is passed over without an error", async ({ page }) => {
 test("with reduced motion the welcome shows still pictures and works the same", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await loginAs(page, await user("Finn", true)); await expect(page).toHaveURL(/\/welcome/)
-  await expect(page.locator('img[src="/stills/print.webp"]')).toBeVisible()
-  await press(page, "Next"); await expect(page.locator('img[src="/stills/line.webp"]')).toBeVisible()
+  await expect(page.locator('img[src="/ducks/ticket.webp"]')).toBeVisible()
+  await press(page, "Next"); await expect(page.locator('img[src="/ducks/waiting.webp"]')).toBeVisible()
   await press(page, "Skip"); await expect(page).toHaveURL(/\/customer$/)
 })
 

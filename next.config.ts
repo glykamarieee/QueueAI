@@ -23,6 +23,7 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "4.5mb" } }, // proof documents, up to 4 MB each
   cacheComponents: true,
   partialPrefetching: true,
+  redirects: async () => [{ source: "/QueueAI.apk", destination: "/Ducq.apk", permanent: true }], // the first release had another name
   headers: async () => [
     { source: "/(.*)", headers: [
       { key: "Content-Security-Policy", value: csp },
@@ -31,7 +32,7 @@ const nextConfig: NextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" },
     ] },
-    { source: "/QueueAI.apk", headers: [{ key: "Content-Type", value: "application/vnd.android.package-archive" }] },
+    { source: "/Ducq.apk", headers: [{ key: "Content-Type", value: "application/vnd.android.package-archive" }] },
     { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
   ],
   turbopack: {

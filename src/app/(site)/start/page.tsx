@@ -33,7 +33,7 @@ export default async function Start({ searchParams }: PageProps<"/start">) {
       <ul className={LIST}>
         {(refused ? memberships : matching).map((m) => <li key={m.organization.id}><Link href={workspacePath(m.organization.slug, m)} className={row}><Building2 className={icon} aria-hidden />
           <span className="min-w-0 flex-1"><span className="block truncate text-lg font-bold">{m.organization.name}</span><span className="block text-soft">{ROLE_INFO[m.role].label}{m.branch && `, ${m.branch.name}`}</span></span>{m.organization.status === "suspended" && <Badge tone="bad">Suspended</Badge>}<ChevronRight className="size-5 text-soft" aria-hidden /></Link></li>)}
-        {platform && <li><Link href="/platform" className={row}><ShieldCheck className={icon} aria-hidden /><span className="flex-1"><span className="block text-lg font-bold">QueueAI platform</span><span className="block text-soft">Super Admin</span></span><ChevronRight className="size-5 text-soft" aria-hidden /></Link></li>}
+        {platform && <li><Link href="/platform" className={row}><ShieldCheck className={icon} aria-hidden /><span className="flex-1"><span className="block text-lg font-bold">Ducq platform</span><span className="block text-soft">Super Admin</span></span><ChevronRight className="size-5 text-soft" aria-hidden /></Link></li>}
         <li><Link href="/customer" className={row}><Ticket className={icon} aria-hidden /><span className="flex-1"><span className="block text-lg font-bold">My tickets</span><span className="block text-soft">Customer</span></span><ChevronRight className="size-5 text-soft" aria-hidden /></Link></li>
       </ul></div>
   )

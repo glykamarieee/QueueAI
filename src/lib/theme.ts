@@ -1,7 +1,7 @@
 export type Theme = "system" | "light" | "dark"
 /** Runs in the page head before anything is drawn, so the wrong theme never flashes. */
 export const THEME_SCRIPT = `(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light"})()`
-export const BAR = { light: "#8fbcff", dark: "#0a1224" }
+export const BAR = { light: "#bfe3ee", dark: "#0c3a4c" }
 
 const listeners = new Set<() => void>()
 export const readTheme = (): Theme => { try { const t = localStorage.getItem("theme"); return t === "light" || t === "dark" ? t : "system" } catch { return "system" } }

@@ -47,3 +47,5 @@ supabase/.temp/
 /.local-stack/
 /test-results/
 /playwright-report/
+
+scripts/ducks/*.png

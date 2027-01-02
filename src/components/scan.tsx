@@ -9,7 +9,7 @@ export const ticketToken = (text: string) => /\/t\/([0-9a-f]{32})(?:[/?#]|$)/.ex
 export const placePath = (text: string) => /\/(?:b|j)\/[0-9a-f]{12}(?=[/?#]|$)|\/t\/[0-9a-f]{32}(?=[/?#]|$)/.exec(text)?.[0] ?? null
 
 /** Reads a QR code with the camera. Pictures stay on this device. */
-export function Scanner({ found, read: accept = ticketToken, instead = "Type the ticket number instead.", ask = "Hold the customer's ticket code in front of the camera.", wrong: refuse = "That is not a QueueAI ticket. Try the code on the customer's ticket." }: { found: (value: string) => void; read?: (text: string) => string | null; instead?: string; ask?: string; wrong?: string }) {
+export function Scanner({ found, read: accept = ticketToken, instead = "Type the ticket number instead.", ask = "Hold the customer's ticket code in front of the camera.", wrong: refuse = "That is not a Ducq ticket. Try the code on the customer's ticket." }: { found: (value: string) => void; read?: (text: string) => string | null; instead?: string; ask?: string; wrong?: string }) {
   const video = useRef<HTMLVideoElement>(null), done = useRef({ found, accept, instead })
   const [problem, setProblem] = useState(""), [wrong, setWrong] = useState(false)
   useEffect(() => { done.current = { found, accept, instead } })

@@ -1,5 +1,6 @@
 "use client"
 import { BellRing } from "lucide-react"
+import { Duck } from "@/components/brand"
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { time, waitBasis, waitRange } from "@/lib/format"
@@ -60,7 +61,7 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
   }
 
   const [cheer, setCheer] = useState(false)
-  useEffect(() => { document.title = now ? `Your turn: ${t.label}` : t.status === "waiting" ? `${t.ahead} ahead: ${t.label}` : `${t.label} | QueueAI` }, [now, t.label, t.status, t.ahead])
+  useEffect(() => { document.title = now ? `Your turn: ${t.label}` : t.status === "waiting" ? `${t.ahead} ahead: ${t.label}` : `${t.label} | Ducq` }, [now, t.label, t.status, t.ahead])
   useEffect(() => {
     if (seen.current === calls) return
     seen.current = calls
@@ -74,7 +75,7 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
       <div className="min-w-0">
         <h1 className="sr-only">Your ticket {t.label}</h1>
         <TicketCard label={t.label} place={`${t.organization}, ${t.branch}`} service={t.service} now={now} done={t.status === "completed"} className={now ? "animate-call" : "animate-print"}>
-          <div aria-live="assertive" aria-atomic><p className="text-2xl font-bold">{title}</p><p className="mt-1">{body}</p></div>
+          <div className="flex items-center justify-between gap-3"><div aria-live="assertive" aria-atomic className="min-w-0"><p className="text-2xl font-bold">{title}</p><p className="mt-1">{body}</p></div>{t.status === "completed" && <Duck pose="done" soon className="-my-4 w-28 shrink-0 animate-call" />}</div>
           {["waiting", "called"].includes(t.status) && !t.service_paused && <QueueLine ahead={now ? 0 : t.ahead ?? 0} now={now} />}
           {t.status === "waiting" && t.priority_requested && <p className="mt-3 rounded-control bg-signal-tint px-3 py-2 text-signal-ink">Priority requested. You are in the regular lane until staff confirm it.</p>}
           {t.status === "waiting" && t.estimate && <p className="mt-3 text-sm text-soft">{waitBasis(t.estimate)}</p>}
@@ -86,7 +87,7 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
       <div className="space-y-5">
         {["waiting", "paused"].includes(t.status) && permission !== "unsupported" && permission !== "denied" && (asked === "" || asked === "working") && (
           <Panel><h2 className="text-lg">Get an alert when you are called</h2><p className="mt-1 text-soft">{canPush ? "You can close this page. The alert still comes to this device." : "Works while this page stays open, even behind other apps on most phones."}</p>
-            {iphone && <p className="mt-1 text-sm text-soft">On iPhone, first add QueueAI to your home screen from the Share menu. Then alerts also work with the page closed.</p>}
+            {iphone && <p className="mt-1 text-sm text-soft">On iPhone, first add Ducq to your home screen from the Share menu. Then alerts also work with the page closed.</p>}
             <Button variant="secondary" className="mt-3" disabled={asked === "working"} onClick={alerts}><BellRing className="size-4" aria-hidden />Turn on sound and alert</Button></Panel>)}
         {["waiting", "paused"].includes(t.status) && (asked === "push" || asked === "page") && <Notice tone={asked === "push" ? "good" : "neutral"} role="status">{asked === "push" ? "Alerts are on. You can close this page." : "Keep this page open to get your alert."}</Notice>}
         {t.status === "completed" && !t.rated && <Rate token={token} done={() => { setCheer(true); refresh() }} />}

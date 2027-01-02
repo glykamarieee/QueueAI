@@ -9,7 +9,7 @@ export const GUIDES: Record<GuideKind, { steps: Step[]; end: { text: string; lab
       { page: "/customer", find: ["find"], tap: true, title: "Find a place", text: "This opens the list of places you can queue at. Press it to go there." },
       { page: "/explore", find: ["search"], title: "Search by name", text: "Type a name or address, or choose a type of place. Each result shows how many people are waiting." },
       { practice: "customer", title: "Try a practice ticket", text: "This is how a ticket behaves. It is only practice, so no place is told." },
-      { find: ["scan"], title: "Scan to join", text: "At a place with a QueueAI code, press this and point your camera at it." },
+      { find: ["scan"], title: "Scan to join", text: "At a place with a Ducq code, press this and point your camera at it." },
       { find: ["bell"], title: "Your alerts", text: "Calls and reminders are kept here. Under Account you can also get them while the app is closed." },
       { find: ["menu"], title: "Everything else", text: "Your account, dark mode and this guide are in here." },
     ],
@@ -48,7 +48,7 @@ export const GUIDES: Record<GuideKind, { steps: Step[]; end: { text: string; lab
   },
   platform: {
     steps: [
-      { page: "/platform", find: ["stats"], title: "The whole platform", text: "How many organizations and people use QueueAI, and how busy the last day was." },
+      { page: "/platform", find: ["stats"], title: "The whole platform", text: "How many organizations and people use Ducq, and how busy the last day was." },
       { page: "/platform", find: ["tab-organizations"], title: "Organizations", text: "Look at each organization, and suspend or restore it when you have to." },
       { page: "/platform", find: ["tab-users"], title: "Users", text: "Find an account by name or email." },
       { page: "/platform", find: ["tab-support"], tap: true, title: "Support", text: "Questions from organizations arrive here. Press it to see them." },

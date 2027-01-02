@@ -12,7 +12,7 @@ export async function POST() {
   if (!publicKey || !privateKey || !key) return Response.json({ sent: 0 })
   // Only the local test stack may use a stand-in for the push services.
   const test = process.env.NEXT_PUBLIC_SUPABASE_URL?.startsWith("http://localhost") ? process.env.PUSH_TEST_ORIGIN : undefined
-  const vapidDetails = { subject: "https://queueai-app.vercel.app", publicKey, privateKey }
+  const vapidDetails = { subject: "https://ducq.vercel.app", publicKey, privateKey }
   let sent = 0
   for (let round = 0; round < 5; round++) {
     const { data, error } = await db.rpc("take_push", { p_key: key })

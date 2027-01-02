@@ -50,7 +50,7 @@ test("super admin manages the platform, and suspensions work and are logged", as
   await admin("update organizations set name = $1 where id = $2", [`Org ${o.slug}`, o.id])
   await admin("insert into platform_admins values ($1)", [boss])
   await loginAs(page, boss, "Super Admin")
-  await expect(page.getByRole("heading", { name: "QueueAI platform dashboard" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Ducq platform dashboard" })).toBeVisible()
   await page.getByRole("button", { name: `Suspend Org ${o.slug}` }).click()
   await page.getByLabel("Reason").fill("Reported misuse")
   await page.getByRole("dialog").getByRole("button", { name: "Suspend", exact: true }).click()

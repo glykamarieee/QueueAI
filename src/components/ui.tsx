@@ -2,6 +2,7 @@ import clsx from "clsx"
 import Link from "next/link"
 import type { ComponentProps, ReactNode } from "react"
 import { twMerge } from "tailwind-merge"
+import { Duck } from "./brand"
 
 export const cn = (...v: Parameters<typeof clsx>) => twMerge(clsx(v))
 
@@ -58,10 +59,10 @@ export const Badge = ({ tone = "neutral", className, ...p }: ComponentProps<"spa
 export const Notice = ({ tone = "info", className, ...p }: ComponentProps<"div"> & { tone?: Tone }) =>
   <div className={cn("rounded-[18px] px-5 py-3.5", TONES[tone], className)} {...p} />
 
-/** A blank ticket stands in for "nothing here yet". */
+/** A duckling waits where there is nothing yet. */
 export const Empty = ({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) => (
   <div className="rounded-panel border border-dashed border-edge/60 px-6 py-10 text-center">
-    <svg viewBox="0 0 96 64" className="mx-auto mb-4 h-14 animate-hover" aria-hidden><path d="M8 14a8 8 0 0 1 8-8h64a8 8 0 0 1 8 8v10a8 8 0 0 0 0 16v10a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8V40a8 8 0 0 0 0-16z" className="fill-brand-tint" /><path d="M62 12v40" strokeDasharray="4 5" strokeWidth="2.5" strokeLinecap="round" className="stroke-brand-ink/50" /><path d="M22 27h26M22 38h16" strokeWidth="5" strokeLinecap="round" className="stroke-brand-ink/35" /></svg>
+    <Duck pose="chick1" className="mx-auto mb-2 w-24 animate-hover" />
     <p className="text-lg font-bold">{title}</p>
     {children && <p className="mx-auto mt-1 max-w-md text-soft">{children}</p>}
     {action && <div className="mt-5 flex justify-center">{action}</div>}

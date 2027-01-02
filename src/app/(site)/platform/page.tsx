@@ -6,7 +6,7 @@ import { Button, ButtonLink, Field, Heading, Input, Panel, Stats, Table } from "
 import { requirePlatformAdmin } from "@/lib/auth"
 import { must, timed } from "@/lib/data"
 import { createClient } from "@/lib/supabase/server"
-export const metadata: Metadata = { title: "QueueAI platform" }
+export const metadata: Metadata = { title: "Ducq platform" }
 const TABS = { organizations: "Organizations", users: "Users", support: "Support", health: "System health", audit: "Audit log", settings: "Configuration" }
 export default async function Platform({ searchParams }: PageProps<"/platform">) {
   const q = await searchParams
@@ -18,7 +18,7 @@ export default async function Platform({ searchParams }: PageProps<"/platform">)
   const requests = tab === "support" ? must<SupportRequest[]>(await db.from("support_requests").select("id, organization_id, subject, message, status, reply, created_at").order("created_at", { ascending: false }).limit(100)) : []
   const settings = tab === "settings" ? must<{ organization_signup: boolean; announcement: string | null }>(await db.from("platform_settings").select("organization_signup, announcement").single()) : null
   const stats: [string, number][] = [["Organizations", o.organizations.length], ["Suspended", o.organizations.filter((x) => x.status === "suspended").length], ["Users", o.users], ["Tickets, 24 hours", o.tickets_day]]
-  return <><Heading title="QueueAI platform dashboard">Customer names and tickets of organizations are not visible here.</Heading>
+  return <><Heading title="Ducq platform dashboard">Customer names and tickets of organizations are not visible here.</Heading>
     <Stats rows={stats} />
     <nav aria-label="Platform" className="mb-6 flex flex-wrap gap-2">{Object.entries(TABS).map(([k, l]) => <ButtonLink key={k} data-guide={`tab-${k}`} size="sm" href={`/platform?tab=${k}`} variant={k === tab ? "primary" : "secondary"} aria-current={k === tab ? "page" : undefined}>{l}</ButtonLink>)}</nav>
     {tab === "organizations" && <Organizations rows={o.organizations} />}

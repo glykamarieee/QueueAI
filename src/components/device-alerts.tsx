@@ -14,10 +14,10 @@ async function look(): Promise<State> {
   return Notification.permission === "granted" && (await currentPush()) ? "on" : "off"
 }
 const TEXT: Record<State, string> = {
-  checking: "Checking this device.", on: "You get an alert here even when QueueAI is closed.", off: "Get an alert here even when QueueAI is closed.",
+  checking: "Checking this device.", on: "You get an alert here even when Ducq is closed.", off: "Get an alert here even when Ducq is closed.",
   blocked: "Alerts are blocked for this site. Allow them in your browser's site settings, then reload this page.",
-  unsupported: "This browser cannot show alerts when QueueAI is closed. You still see everything under the bell.",
-  iphone: "On iPhone, first add QueueAI to your home screen from the Share menu, then open it from there.",
+  unsupported: "This browser cannot show alerts when Ducq is closed. You still see everything under the bell.",
+  iphone: "On iPhone, first add Ducq to your home screen from the Share menu, then open it from there.",
 }
 /** Sends a test and waits for the result the alert service reported. */
 async function test(): Promise<Result> {

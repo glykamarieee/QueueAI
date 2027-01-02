@@ -4,34 +4,39 @@
 @theme {
   --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
 
-  --color-paper: #f4f7fc;
+  --color-paper: #f1fafb;
   --color-surface: #ffffff;
-  --color-sunken: #eaf0f8;
-  --color-ink: #0e1b33;
-  --color-soft: #51607a;
-  --color-line: #dde5f0;
-  --color-edge: #7d8ba3;
-  --color-brand: #2460f5;
-  --color-brand-deep: #1a4ccb;
-  --color-brand-ink: #1d50d6;
-  --color-brand-tint: #e3ecff;
-  --color-signal: #ffb020;
-  --color-on-signal: #2b1b00;
-  --color-signal-tint: #fff0cf;
-  --color-signal-ink: #6f4300;
-  --color-good: #0b6b4a;
-  --color-good-tint: #d9f5e8;
+  --color-sunken: #e4f2f5;
+  --color-ink: #062b3a;
+  --color-soft: #456470;
+  --color-line: #d3e6eb;
+  --color-edge: #6b8893;
+  --color-brand: #0a70d2;
+  --color-brand-deep: #0859ac;
+  --color-brand-ink: #0860b8;
+  --color-brand-tint: #dcefff;
+  --color-signal: #ffa62b;
+  --color-on-signal: #2b1600;
+  --color-signal-tint: #ffefd6;
+  --color-signal-ink: #7a3f00;
+  --color-good: #0a684c;
+  --color-good-tint: #d3f3e3;
   --color-bad: #b3262e;
   --color-bad-fill: #b3262e;
   --color-bad-tint: #ffe5e3;
-  --color-pop: #0e1b33;
-  --color-sky-high: #8fbcff;
-  --color-sky-low: #f4f7fc;
+  --color-pop: #062b3a;
+  --color-night: #04202d;
+  --color-duckling: #ffdb5c;
+  --color-on-duckling: #2b2100;
+  --color-pond: #cbe8f0;
+  --color-shallow: #e3f4f8;
+  --color-sky-high: #bfe3ee;
+  --color-sky-low: #f1fafb;
 
   --radius-control: 14px;
   --radius-panel: 24px;
-  --shadow-lift: 0 1px 2px rgb(18 42 92 / 0.05), 0 12px 32px -16px rgb(18 42 92 / 0.2);
-  --shadow-float: 0 2px 6px rgb(18 42 92 / 0.08), 0 28px 64px -20px rgb(18 42 92 / 0.4);
+  --shadow-lift: 0 1px 2px rgb(4 50 68 / 0.05), 0 12px 32px -16px rgb(4 50 68 / 0.2);
+  --shadow-float: 0 2px 6px rgb(4 50 68 / 0.08), 0 28px 64px -20px rgb(4 50 68 / 0.4);
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: linear(0, 0.36 12%, 0.86 27%, 1.06 39%, 1.05 52%, 0.99 71%, 1);
   --animate-enter: enter 220ms var(--ease-settle);
@@ -53,27 +58,30 @@
 @media not print {
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --color-paper: #0a1224;
-    --color-surface: #121d35;
-    --color-sunken: #1b2946;
-    --color-ink: #eef3fc;
-    --color-soft: #a6b4cc;
-    --color-line: #26365a;
-    --color-edge: #7083a8;
-    --color-brand: #2f69f7;
-    --color-brand-deep: #2459dd;
-    --color-brand-ink: #8fb2ff;
-    --color-brand-tint: #1a3063;
-    --color-signal: #ffb93d;
-    --color-signal-tint: #3f2d0c;
-    --color-signal-ink: #ffd58a;
+    --color-paper: #04161f;
+    --color-surface: #0a2632;
+    --color-sunken: #12394a;
+    --color-ink: #ecf8fb;
+    --color-soft: #a0bdc8;
+    --color-line: #1d4656;
+    --color-edge: #6a92a2;
+    --color-brand: #1273d3;
+    --color-brand-deep: #0c5cae;
+    --color-brand-ink: #86c5ff;
+    --color-brand-tint: #0d3b63;
+    --color-signal: #ffb347;
+    --color-signal-tint: #422b0c;
+    --color-signal-ink: #ffd199;
     --color-good: #6fe0b1;
     --color-good-tint: #0f3a2d;
     --color-bad: #ff9d95;
     --color-bad-tint: #48191f;
-    --color-pop: #24365f;
-    --color-sky-high: #1c3a7e;
-    --color-sky-low: #0a1224;
+    --color-pop: #12394a;
+    --color-night: #031119;
+    --color-pond: #0b3344;
+    --color-shallow: #082633;
+    --color-sky-high: #0c3a4c;
+    --color-sky-low: #04161f;
     --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 14px 32px -18px rgb(0 0 0 / 0.7);
     --shadow-float: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 28px 64px -20px rgb(0 0 0 / 0.85);
   }
@@ -91,7 +99,7 @@
   .on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-signal); }
   ::selection { background: var(--color-brand); color: #fff; }
   dialog { margin: auto; color: inherit; }
-  dialog::backdrop { background: rgb(8 16 36 / 0.55); }
+  dialog::backdrop { background: rgb(3 17 25 / 0.55); }
   dialog[open] { animation: enter 220ms var(--ease-settle); }
   dialog[open]::backdrop { animation: veil 220ms ease-out; }
   @media (width < 40rem) {
@@ -107,22 +115,18 @@
 /* The theme change spreads out from the button that was pressed. */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
-/* A soft sky behind the website, sign-in and welcome pages. The cloud picture is made by scripts/clouds.mjs. */
-@utility sky {
-  background: linear-gradient(var(--color-sky-high), var(--color-sky-low));
-  &::before { content: ""; position: absolute; inset: 0; background: url("/clouds.webp") center top / max(100%, 1100px) auto no-repeat; mask: linear-gradient(#000 45%, #0000); pointer-events: none; }
-  :root[data-theme="dark"] &::before { opacity: 0.16; }
-}
+/* Pale water light behind the website, sign-in and welcome pages. */
+@utility sky { background: linear-gradient(var(--color-sky-high), var(--color-sky-low)); }
 
 @utility title { font-size: clamp(2rem, 5vw, 2.75rem); }
 @utility chevron {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%237d8ba3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%236b8893' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
   background-position: right 0.8rem center; background-size: 1.2rem; background-repeat: no-repeat;
 }
 /* A checkbox that looks like a switch. It stays a real checkbox for keyboards and screen readers. */
 @utility switch {
   appearance: none; flex: none; width: 2.9rem; height: 1.7rem; border-radius: 99px; background: var(--color-edge); position: relative; transition: background-color 200ms;
-  &::after { content: ""; position: absolute; inset: 3px auto 3px 3px; aspect-ratio: 1; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgb(8 16 36 / 0.35); transition: transform 260ms var(--ease-spring); }
+  &::after { content: ""; position: absolute; inset: 3px auto 3px 3px; aspect-ratio: 1; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgb(3 17 25 / 0.35); transition: transform 260ms var(--ease-spring); }
   &:checked { background: var(--color-brand); }
   &:checked::after { transform: translateX(1.2rem); }
   &:focus-visible { border-radius: 99px; }
@@ -143,30 +147,52 @@
   html, body { background: #fff; }
 }
 
-/* Home page. Scroll-linked where the browser supports it; otherwise everything simply shows. */
+/* Home page. The line of ducks is moved by src/components/home/line.tsx; everything else is scroll-linked where the browser supports it. */
 @keyframes slide-by { to { transform: translateX(-50%); } }
 @keyframes sort-in { from { transform: translateY(calc(var(--from) * 4.25rem)); } }
-@keyframes stand-up { from { transform: rotateY(-17deg) rotateX(7deg) rotateZ(3deg); } }
 @keyframes tear-off { from { transform: none; } }
+@keyframes grow-up { from { transform: scaleY(0.04); } }
+@keyframes float-in { from { transform: translateY(70px) scale(0.96); } }
 @keyframes buzz { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-3px) rotate(-0.6deg); } 40%, 80% { transform: translateX(3px) rotate(0.6deg); } }
 .sort li { transform: translateY(calc(var(--to) * 4.25rem)); }
 .buzz { animation: buzz 360ms linear 2; }
-.phone { background: linear-gradient(115deg, #6d7a92, #1c2538 14%, #0c1220 50%, #1c2538 86%, #77849c); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.28), inset 0 0 0 5px #05080f, 0 30px 60px -24px rgb(10 24 60 / 0.5), 0 10px 22px -10px rgb(10 24 60 / 0.3); }
-/* The phone leans, shows a thin edge, and straightens as the page moves. */
-.phone-deep { transform: rotateY(-17deg) rotateX(7deg) rotateZ(3deg); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.28), inset 0 0 0 5px #05080f, 1px 0 #7f8ca4, 2px 1px #76839b, 3px 1px #6a768e, 4px 2px #5c6880, 5px 2px #4c576d, 6px 3px #3c465b, 7px 3px #2e374a, 46px 50px 70px -20px rgb(6 16 44 / 0.55); }
-/* One wide ticket: notches where the stub begins. The stub starts at 1.45 parts of 2.45. */
-.big-ticket { --r: 20px; border-radius: 36px; mask: radial-gradient(circle var(--r) at 0 calc(100% - 20rem), #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle var(--r) at 100% calc(100% - 20rem), #0000 98%, #000) right / 51% 100% no-repeat; }
+.phone { background: linear-gradient(115deg, #5f7f8c, #14323f 14%, #071c26 50%, #14323f 86%, #6a8996); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.28), inset 0 0 0 5px #03090d, 0 30px 60px -24px rgb(4 50 68 / 0.5), 0 10px 22px -10px rgb(4 50 68 / 0.3); }
+.pond-sky { background: linear-gradient(var(--color-surface), var(--color-shallow)); }
+.pond { background: linear-gradient(var(--color-pond), var(--color-paper) 34rem); }
+/* --near is the distance from the phone to the first duck, --gap the distance between ducks. */
+.pond-stage { --kid: clamp(4.6rem, 12vw, 10.5rem); --me: clamp(7.25rem, 19vw, 17rem); --near: clamp(5.9rem, 19vw, 15rem); --gap: clamp(2.4rem, 11.5vw, 11rem); }
+.pond-phone { position: absolute; left: 50%; top: 0; z-index: 2; translate: -50% 0; }
+.pond-phone > .phone { zoom: 0.6; }
+@media (width >= 48rem) { .pond-phone > .phone { zoom: 0.84; } }
+/* On small screens there is no room beside the phone, so the ducks swim in front of it. */
+@media (width < 48rem) { .pond-stage { --near: clamp(4rem, 19vw, 8rem); --gap: var(--near); --off: clamp(2.6rem, 14vw, 5rem); } .pond-stage .swimmer { z-index: 3; } }
+.swimmer { --in: clamp(-1, var(--o), 1); position: absolute; left: 50%; bottom: 0.6rem; z-index: 1; width: var(--kid); margin-left: calc(var(--kid) / -2); will-change: transform;
+  transform: translate3d(calc(var(--off, 0px) - (var(--in) * var(--near) + (var(--o) - var(--in)) * var(--gap))), 0, 0) rotate(calc(sin(var(--o) * 360deg) * 4deg)); }
+.swimmer-me { width: var(--me); margin-left: calc(var(--me) / -2); }
+.animate-bob { animation: bob 3.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(6px) rotate(0.8deg); } }
+.wave { position: absolute; bottom: -1px; left: 0; z-index: 3; width: max(200%, 2400px); height: clamp(3rem, 8svh, 5rem); animation: slide-by 26s linear infinite; }
+.wave-back { fill: color-mix(in srgb, var(--color-pond) 62%, var(--color-brand)); opacity: 0.35; animation-duration: 40s; animation-direction: reverse; height: clamp(3.6rem, 10svh, 6rem); }
+.wave-front { fill: var(--color-pond); }
+/* One wide ticket, torn along its notches. The stub falls away as it comes into view. */
 .stub-left { border-radius: 36px; }
 @media (width >= 48rem) {
-  .big-ticket { --x: 59.18%; --r: 24px; mask: radial-gradient(circle var(--r) at var(--x) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle var(--r) at var(--x) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
   .stub-left { mask: radial-gradient(circle 24px at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 24px at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
   .stub-right { border-radius: 36px; transform-origin: 0 100%; transform: translateX(14px) rotate(2.2deg); mask: radial-gradient(circle 24px at 0 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 24px at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
 }
+.bars i { transform-origin: 0 100%; }
+/* Questions open smoothly where the browser can do it. */
+.faq { interpolate-size: allow-keywords; }
+.faq details::details-content { height: 0; overflow: clip; transition: height 320ms var(--ease-settle), content-visibility 320ms allow-discrete; }
+.faq details[open]::details-content { height: auto; }
 @media (prefers-reduced-motion: no-preference) {
+  html:has(.pond-sky) { scroll-behavior: smooth; }
   @supports (animation-timeline: view()) {
-    .phone-deep { transform: none; animation: stand-up linear both; animation-timeline: scroll(); animation-range: 0 70vh; }
     .sort { view-timeline: --sort; }
     .sort li { animation: sort-in linear both; animation-timeline: --sort; animation-range: entry 60% contain 60%; }
+    .bars { view-timeline: --bars; }
+    .bars i { animation: grow-up linear both; animation-timeline: --bars; animation-range: entry 30% contain 30%; }
+    .float-in { animation: float-in linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
     @media (width >= 48rem) { .stub-right { animation: tear-off linear both; animation-timeline: view(); animation-range: entry 40% entry 100%; } }
   }
 }
@@ -176,9 +202,9 @@
 /* The guide. Four dark sheets and four corners slide to frame an item, so only transforms move. */
 .guide { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 .guide-dark { position: absolute; inset: 0; overflow: hidden; opacity: 0.62; animation: guide-dim 250ms ease-out; }
-.guide-dark i { position: absolute; background: #081024; transition: transform 380ms var(--ease-settle); }
+.guide-dark i { position: absolute; background: #031119; transition: transform 380ms var(--ease-settle); }
 .guide-dark b, .guide-ring b { position: absolute; top: 0; left: 0; width: 18px; height: 18px; transform-origin: 0 0; transition: transform 380ms var(--ease-settle); }
-.guide-dark b { background: radial-gradient(circle at 100% 100%, #0000 17.5px, #081024 18px); }
+.guide-dark b { background: radial-gradient(circle at 100% 100%, #0000 17.5px, #031119 18px); }
 .guide-ring b { border: solid var(--color-signal); border-width: 4px 0 0 4px; border-top-left-radius: 18px; width: 26px; height: 26px; }
 .guide-ring { opacity: 0; transition: opacity 200ms; }
 .guide[data-lit] .guide-ring { opacity: 1; }

@@ -11,16 +11,16 @@ const host = localFont({ src: "../../node_modules/@fontsource-variable/host-grot
 const about = "Join a queue from your phone, see your place live, and arrive when it is your turn. For clinics, schools, offices, shops and any place with a line."
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://queueai-app.vercel.app"),
-  title: { default: "QueueAI: wait anywhere, not in line", template: "%s | QueueAI" },
+  metadataBase: new URL("https://ducq.vercel.app"),
+  title: { default: "Ducq: wait anywhere, not in line", template: "%s | Ducq" },
   description: about,
-  appleWebApp: { capable: true, title: "QueueAI" },
-  openGraph: { title: "QueueAI: wait anywhere, not in line", description: about, siteName: "QueueAI", type: "website", images: [{ url: "/share.jpg", width: 1200, height: 630, alt: "A QueueAI ticket in front of a short line of people" }] },
+  appleWebApp: { capable: true, title: "Ducq" },
+  openGraph: { title: "Ducq: wait anywhere, not in line", description: about, siteName: "Ducq", type: "website", images: [{ url: "/share.jpg", width: 1200, height: 630, alt: "Puddle the duck holding a ticket, with three ducklings in line" }] },
   twitter: { card: "summary_large_image" },
 }
 export const viewport: Viewport = { viewportFit: "cover", themeColor: [{ media: "(prefers-color-scheme: light)", color: BAR.light }, { media: "(prefers-color-scheme: dark)", color: BAR.dark }] }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="en" className={host.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
+  return <html lang="en" data-scroll-behavior="smooth" className={host.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
     <body className="font-sans"><ToastProvider>{children}</ToastProvider><ThemeWatcher /><InstallWorker /></body></html>
 }

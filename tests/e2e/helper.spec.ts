@@ -3,12 +3,12 @@ import { expect, test } from "@playwright/test"
 import { rpc } from "../db/helpers"
 import { admin, loginAs, org } from "./helpers"
 
-const open = "Ask QueueAI for help"
+const open = "Ask Puddle for help"
 test("the helper answers, admits what it does not know, and can be closed or hidden", async ({ page }, info) => {
   const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()) })
   await page.goto("/explore")
   await page.getByRole("button", { name: open }).click()
-  const chat = page.getByRole("dialog", { name: "QueueAI helper" }), box = chat.getByLabel("Your question")
+  const chat = page.getByRole("dialog", { name: "Puddle, the Ducq helper" }), box = chat.getByLabel("Your question")
   await expect(box).toBeFocused()
   await chat.getByRole("button", { name: "How do I get alerts?" }).click()
   await expect(chat.getByText("Getting alerts")).toBeVisible()
@@ -29,7 +29,7 @@ test("at a place it reads public documents only, and in a workspace it knows the
   for (const [title, text, visible] of [["Requirements", "Bring one valid passport or national identity card.", true], ["Staff notes", "The safe passport copier code is kept in the blue drawer.", false]] as const) await rpc(o.owner, "save_document", { p_org: o.id, p_title: title, p_source: "text", p_public: visible, p_chunks: [text] })
   await page.goto(`/j/${o.service.join_code}`)
   await page.getByRole("button", { name: open }).click()
-  const chat = page.getByRole("dialog", { name: "QueueAI helper" }), box = chat.getByLabel("Your question")
+  const chat = page.getByRole("dialog", { name: "Puddle, the Ducq helper" }), box = chat.getByLabel("Your question")
   await box.fill("Which passport do I bring?"); await box.press("Enter")
   await expect(chat.getByText("Bring one valid passport")).toBeVisible(); await expect(chat.getByText("blue drawer")).toHaveCount(0)
   await box.fill("how do I get alerts"); await box.press("Enter"); await expect(chat.getByText("Getting alerts")).toBeVisible()

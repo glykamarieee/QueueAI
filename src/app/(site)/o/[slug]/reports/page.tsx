@@ -10,7 +10,7 @@ import { suggestions, topics } from "@/lib/health"
 import { loadReport } from "@/lib/report"
 import { createClient } from "@/lib/supabase/server"
 export const metadata: Metadata = { title: "Reports" }
-const MEANINGS = [["Joined", "tickets taken in the period, by walk-in, phone, kiosk or appointment"], ["Average wait", "time from taking a ticket to the first call. People who left before being called are not counted"], ["Average service", "time from starting to completing a visit"], ["No-shows", "called customers who did not come, out of all who were served or missed"], ["Days", "counted in each branch's own time zone. Tickets from the old version of QueueAI are left out"]]
+const MEANINGS = [["Joined", "tickets taken in the period, by walk-in, phone, kiosk or appointment"], ["Average wait", "time from taking a ticket to the first call. People who left before being called are not counted"], ["Average service", "time from starting to completing a visit"], ["No-shows", "called customers who did not come, out of all who were served or missed"], ["Days", "counted in each branch's own time zone. Tickets from the old version of Ducq are left out"]]
 const SORTS = { joined: "Most joined", wait: "Longest wait", service: "Longest service", no_show: "Most no-shows", name: "Name" }
 export default async function Reports({ params, searchParams }: PageProps<"/o/[slug]/reports">) {
   const [{ slug }, q] = await Promise.all([params, searchParams])

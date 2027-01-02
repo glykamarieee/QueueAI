@@ -44,7 +44,7 @@ for (const mode of ["scrolling", "reduced motion", "no scroll animations"] as co
   await page.goto("/")
   for (const h of await page.getByRole("heading").all()) { await h.scrollIntoViewIfNeeded(); await expect(h).toBeVisible() }
   // The phone beside the steps follows the step being read. Small screens have one phone for each step.
-  const turn = page.getByRole("heading", { name: "Amber means go." }); await turn.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }))
+  const turn = page.getByRole("heading", { name: "Orange means go." }); await turn.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }))
   await expect(page.getByRole("img", { name: "it is your turn, go to Counter 2" }).filter({ visible: true })).toBeVisible()
   await page.getByRole("button", { name: "Call next customer" }).click()
   await expect(page.getByRole("img", { name: "The phone of B-042 says: go to Counter 2" })).toBeVisible()

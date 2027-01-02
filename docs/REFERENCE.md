@@ -1,6 +1,6 @@
 # Technical reference
 
-For developers who work on QueueAI or connect another app to it, such as a future Flutter app. The files in `supabase/migrations` are the source of truth.
+For developers who work on Ducq or connect another app to it, such as a future Flutter app. The files in `supabase/migrations` are the source of truth.
 
 ## Architecture
 

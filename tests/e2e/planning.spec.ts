@@ -84,7 +84,7 @@ test("reports sort, show peaks and export; customers see quieter times", async (
   await expect(top).toContainText("Zebra")
   await tidy(page)
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Export Excel" }).click()])
-  expect(file.suggestedFilename()).toMatch(/^queueai-.+\.xlsx$/)
+  expect(file.suggestedFilename()).toMatch(/^ducq-.+\.xlsx$/)
   await file.saveAs(`.local-stack/export-${info.project.name}.xlsx`)
   await page.emulateMedia({ media: "print" })
   await expect(page.getByRole("link", { name: "Export Excel" })).toBeHidden()

@@ -1,13 +1,14 @@
 "use client"
 import { Pause, Play } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import { Duck, type Pose } from "../brand"
 import { CallScreen, JoinScreen, Phone, ServedScreen, WaitScreen } from "../phone"
 import { Badge, Button, cn } from "../ui"
 
-const STEPS = [
-  { title: "Scan. That is the whole sign-up.", text: "Point your camera at the code by the door and take a number. No account, and nothing to install first.", label: "A phone showing the page where you take a ticket", screen: <JoinScreen /> },
-  { title: "Then go and have your coffee.", text: "Your phone shows how many people are ahead and how long it should take. It keeps itself up to date.", label: "A phone showing ticket B-042 with 4 people ahead", screen: <WaitScreen /> },
-  { title: "Amber means go.", text: "You get an alert with the counter number, even when the app is closed.", label: "A phone showing: it is your turn, go to Counter 2", screen: <CallScreen /> },
+const STEPS: { title: string; text: string; label: string; duck: Pose; screen: ReactNode }[] = [
+  { title: "Scan. That is the whole sign-up.", text: "Point your camera at the code by the door and take a number. No account, and nothing to install first.", label: "A phone showing the page where you take a ticket", duck: "ticket", screen: <JoinScreen /> },
+  { title: "Then go and have your coffee.", text: "Your phone shows how many people are ahead and how long it should take. It keeps itself up to date.", label: "A phone showing ticket B-042 with 4 people ahead", duck: "waiting", screen: <WaitScreen /> },
+  { title: "Orange means go.", text: "You get an alert with the counter number, even when the app is closed.", label: "A phone showing: it is your turn, go to Counter 2", duck: "turn", screen: <CallScreen /> },
 ]
 /** One phone stays in place while the words pass by, and its screen changes with them. On phones each step has its own. */
 export function Steps() {
@@ -20,12 +21,12 @@ export function Steps() {
   return <div ref={root} className="mx-auto grid max-w-6xl px-5 sm:px-6 md:grid-cols-2 md:gap-16">
     <div>{STEPS.map((s, i) => <section key={s.title} data-step={i} className="flex flex-col justify-center py-14 md:min-h-[92vh] md:py-0">
       <div className="max-w-[29rem]"><h2 className="text-[clamp(2.25rem,4.6vw,3.75rem)] leading-[1.02] tracking-[-0.045em]">{s.title}</h2><p className="mt-5 text-lg text-soft">{s.text}</p></div>
-      <div className="mt-10 flex justify-center md:hidden"><Phone label={s.label} className="shadow-float">{s.screen}</Phone></div>
+      <div className="mt-10 flex justify-center md:hidden"><div className="relative"><Phone label={s.label}>{s.screen}</Phone><Duck pose={s.duck} className="absolute -bottom-16 -right-12 w-36" /></div></div>
     </section>)}</div>
     <div className="max-md:hidden"><div className="sticky top-0 flex h-screen items-center justify-center [perspective:1600px]">
-      <Phone label={STEPS[at].label} className="transition-transform duration-700 ease-settle [@media(height<46rem)]:scale-[0.82]" >
+      <div className="relative [@media(height<46rem)]:scale-[0.82]"><Phone label={STEPS[at].label}>
         {STEPS.map((s, i) => <div key={i} className={cn("absolute inset-0 transition-[opacity,transform] duration-500 ease-settle", i === at ? "" : i < at ? "-translate-y-6 opacity-0" : "translate-y-6 opacity-0")}>{s.screen}</div>)}
-      </Phone></div></div>
+      </Phone>{STEPS.map((s, i) => <Duck key={i} pose={s.duck} className={cn("absolute -bottom-12 -right-44 w-64 xl:-right-52 xl:w-72 origin-bottom transition-[opacity,transform] duration-500 ease-spring", i !== at && "translate-y-10 scale-90 opacity-0")} />)}</div></div></div>
   </div>
 }
 
