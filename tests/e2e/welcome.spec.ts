@@ -55,7 +55,7 @@ test("a link to a queue, a ticket or a priority page is never interrupted", asyn
   expect((await seen(id)).welcome).toBeNull()
 })
 
-const ROLES = [["staff", "Staff", "Open your counter", /counter$/], ["manager", "Branch Manager", "Set up what you offer", /dashboard$/], ["admin", "Organization Admin", "Set up what you offer", /dashboard$/], ["analyst", "Staff", "Every visit becomes a number", /reports$/]] as const
+const ROLES = [["staff", "Staff", "Open your counter", /counter$/], ["manager", "Admin", "Set up what you offer", /dashboard$/], ["admin", "Admin", "Set up what you offer", /dashboard$/], ["analyst", "Staff", "Every visit becomes a number", /reports$/]] as const
 for (const [role, label, first, home] of ROLES) test(`${role}: own welcome and own guide, and the guide changes nothing`, async ({ page }, info) => {
   const o = await org(), id = await member(o.id, role); await fresh(id)
   const before = await data(o.id)

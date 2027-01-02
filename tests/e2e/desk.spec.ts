@@ -86,7 +86,7 @@ test("staff find a ticket by number, name or its QR code", async ({ page }) => {
 
 test("QR posters print, download and point to the right place; replaced codes stop working", async ({ page }) => {
   const o = await org()
-  await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
+  await loginAs(page, o.owner, "Admin"); await expect(page).toHaveURL(/dashboard/)
   await page.goto(`/o/${o.slug}/settings`)
   await page.getByRole("link", { name: "Print poster" }).click()
   await expect(page.getByRole("heading", { name: "Scan to join the queue" })).toBeVisible()

@@ -9,7 +9,7 @@ const tidy = async (page: import("@playwright/test").Page) => {
 test("planning: honest without history, then a forecast from all 12 weeks", async ({ page }) => {
   test.setTimeout(90_000)
   const o = await org()
-  await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
+  await loginAs(page, o.owner, "Admin"); await expect(page).toHaveURL(/dashboard/)
   await page.goto(`/o/${o.slug}/planning`)
   await expect(page.getByText("A forecast needs at least 21 days and 100 visits")).toBeVisible()
   await expect(page.getByText("At least 20 are needed to judge")).toBeVisible()
@@ -51,7 +51,7 @@ test("dashboard warns about a queue in trouble, reports explain the numbers, ana
   const [done] = await admin<{ id: string }>(`insert into tickets (organization_id, branch_id, service_id, origin_service_id, number, label, service_day, source, status, created_at, first_called_at, started_at, finished_at, served_by)
     values ($1, $2, $3, $3, 9, 'G-009', (now() at time zone 'UTC')::date, 'web', 'completed', now() - interval '9 min', now() - interval '5 min', now() - interval '5 min', now(), $4) returning id`, [o.id, o.branch.id, o.service.id, o.owner])
   await admin("insert into feedback (ticket_id, organization_id, branch_id, service_id, rating, comment) values ($1, $2, $3, $4, 2, 'Waited too long')", [done.id, o.id, o.branch.id, o.service.id])
-  await loginAs(page, o.owner, "Organization Admin")
+  await loginAs(page, o.owner, "Admin")
   await expect(page.getByText("People are waiting and no counter is open. Open one.")).toBeVisible()
   await expect(page.getByText(/^Act now \d+$/)).toBeVisible()
   await tidy(page)
@@ -72,7 +72,7 @@ test("reports sort, show peaks and export; customers see quieter times", async (
     select $1, $2, case when h = 8 then $4::uuid else $3::uuid end, $3, row_number() over (partition by d order by h, n), 'G', (now() at time zone 'UTC')::date - d, 'web', 'completed', t, t + case when h = 8 then interval '30 min' else interval '5 min' end, t + interval '31 min', t + interval '35 min'
     from generate_series(1, 55) d, generate_series(8, 11) h, lateral generate_series(1, case when h in (9, 10) then 6 else 1 end) n,
       lateral (select (((now() at time zone 'UTC')::date - d) + make_interval(hours => h, mins => n)) at time zone 'UTC' t) x`, [o.id, o.branch.id, o.service.id, second.id])
-  await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
+  await loginAs(page, o.owner, "Admin"); await expect(page).toHaveURL(/dashboard/)
   await page.goto(`/o/${o.slug}/reports?from=${new Date(Date.now() - 20 * 864e5).toISOString().slice(0, 10)}`)
   for (const h of ["Busiest hours", "Busiest weekdays"]) await expect(page.getByRole("heading", { name: h })).toBeVisible()
   await expect(page.getByText(/Updated .+Reload the page/)).toBeVisible()
@@ -98,7 +98,7 @@ test("reports sort, show peaks and export; customers see quieter times", async (
   await tidy(page)
   // Another organization's people cannot download it.
   const other = await org()
-  await loginAs(page, other.owner, "Organization Admin")
+  await loginAs(page, other.owner, "Admin")
   await expect(page).toHaveURL(/dashboard/)
   const refused = await page.request.get(`/o/${o.slug}/reports/export?format=xlsx`)
   expect(refused.headers()["content-disposition"]).toBeUndefined()

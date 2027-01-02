@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { time, turnTime, waitBasis, waitRange } from "@/lib/format"
 import { needsHomeScreen, pushSupported, turnOnPush } from "@/lib/push"
+import { keepTicket } from "@/lib/open-ticket"
 import { attempt, call } from "@/lib/supabase/client"
 import type { TicketPublic } from "@/lib/types"
 import { AppOffer } from "./app-offer"
@@ -51,6 +52,8 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
   const t = data ?? initial
   const { title, body } = next(t)
   const now = t.status === "called", turn = t.status === "waiting" && !t.service_paused && t.ahead && t.estimate ? turnTime(t.estimate, t.as_of, t.timezone) : null
+  const open = !["completed", "cancelled", "no_show"].includes(t.status), place = `${t.service}, ${t.organization}`
+  useEffect(() => keepTicket({ token, label: t.label, place }, open), [token, t.label, place, open])
   const calls = `${t.status}-${t.call_count}-${t.head_back}`, seen = useRef(calls)
   const permission = useSyncExternalStore(noChange, () => ("Notification" in window ? Notification.permission : "unsupported"), () => "unsupported")
   const canPush = useSyncExternalStore(noChange, pushSupported, () => false), iphone = useSyncExternalStore(noChange, needsHomeScreen, () => false)

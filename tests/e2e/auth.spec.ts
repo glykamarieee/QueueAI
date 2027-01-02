@@ -67,8 +67,8 @@ test("password reset works once, and the old password stops working", async ({ p
 })
 
 test("choosing a role on the sign-in page never grants it", async ({ page }) => {
-  await loginAs(page, await user(), "Super Admin")
-  await expect(page.getByText("does not have the Super Admin role")).toBeVisible()
+  await loginAs(page, await user(), "Admin")
+  await expect(page.getByText("does not have the Admin role")).toBeVisible()
   await page.goto("/platform")
   await expect(page.getByRole("heading", { name: /not/i })).toBeVisible()
   await expect(page.getByText("Ducq platform dashboard")).toHaveCount(0)
@@ -87,13 +87,13 @@ test("suspended accounts are refused, also with an open session", async ({ page 
 
 test("an ended session asks to sign in again and returns to the same page", async ({ page, context }) => {
   const o = await org(), id = await member(o.id, "manager"), email = await credentials(id)
-  await login(page, email, "Branch Manager")
+  await login(page, email, "Admin")
   await expect(page).toHaveURL(/dashboard/)
   const cookies = await context.cookies()
   await context.clearCookies()
   await context.addCookies(cookies.filter((c) => c.name.includes("auth-token")).map((c) => ({ ...c, value: "expired" })))
   await page.goto(`/o/${o.slug}/priority`)
   await expect(page.getByText("Your session has ended")).toBeVisible()
-  await login(page, email, "Branch Manager", page.url())
+  await login(page, email, "Admin", page.url())
   await expect(page).toHaveURL(new RegExp(`/o/${o.slug}/priority`))
 })

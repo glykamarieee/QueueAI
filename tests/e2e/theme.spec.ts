@@ -28,7 +28,7 @@ test("the theme follows the device, can be chosen, and is remembered", async ({ 
 test("QR codes still scan in dark mode", async ({ page }) => {
   const o = await org()
   await page.emulateMedia({ colorScheme: "dark" })
-  await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
+  await loginAs(page, o.owner, "Admin"); await expect(page).toHaveURL(/dashboard/)
   await page.goto(`/poster/${o.slug}`); await expect(theme(page)).toHaveAttribute("data-theme", "dark")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   const codes = page.locator("main [role=img]:has(svg)"); await expect(codes.first()).toBeVisible()

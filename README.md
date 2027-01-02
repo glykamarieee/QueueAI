@@ -128,7 +128,7 @@ Colors, shapes and motion are defined once in `src/app/globals.css`, with dark v
 ## Android app
 The folder `android` holds a small app that opens the website full screen with the phone's own browser, so the app is always as new as the website. It needs Android 8 or newer and a browser such as Chrome.
 
-- It opens `/app`, which sends signed-in people to their own dashboard and everyone else to the home page.
+- It opens `/app`, which sends signed-in people to their own dashboard. Everyone else sees the welcome (`/intro`) the first time and the app's start screen (`/hello`) after that. The installed app never shows the website's home page.
 - `public/.well-known/assetlinks.json` proves that the website and the app belong together. Without a match, the app still works but shows an address bar.
 - Alerts use the website's own alerts and appear under the app's name.
 

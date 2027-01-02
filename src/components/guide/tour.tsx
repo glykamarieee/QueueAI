@@ -18,7 +18,7 @@ function locate(names: string[]) {
 const same = (a: Box | null, b: Box | null) => a === b || (!!a && !!b && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.w - b.w) + Math.abs(a.h - b.h) < 1)
 
 /** Walks through the real screens. While it is open only its own card works, plus the one control a step asks the person to press. */
-export default function Tour({ kind, base, pages, userId, close }: { kind: GuideKind; base: string; /** Parts of the workspace this person may use. Empty outside a workspace. */ pages: string[]; userId: string; close: () => void }) {
+export default function Tour({ kind, base, pages, userId, close }: { kind: GuideKind | "guest"; base: string; /** Parts of the workspace this person may use. Empty outside a workspace. */ pages: string[]; userId: string | null; close: () => void }) {
   const { steps: all, end } = GUIDES[kind], router = useRouter(), path = usePathname()
   // Steps this person or screen does not have are left out first, so "Step 2 of 5" is right from the start.
   const [steps] = useState<Step[]>(() => all.filter((s) => !(s.find?.includes("scan") && innerWidth >= 768) && !(base && s.page && !pages.includes(s.page.slice(1))) && !(s.find?.includes("invite") && !pages.includes("invite"))))
@@ -27,7 +27,7 @@ export default function Tour({ kind, base, pages, userId, close }: { kind: Guide
   const over = at >= steps.length, step = over ? null : steps[at], page = step?.page && base + step.page
 
   const go = useCallback((by: number) => { way.current = by; setReady(false); setAt((i) => Math.max(0, i + by)) }, [])
-  const save = useCallback((how: "done" | "skipped") => { void createClient().from("profiles").update({ guide: how }).eq("id", userId).then(() => {}, () => {}) }, [userId])
+  const save = useCallback((how: "done" | "skipped") => { if (userId) void createClient().from("profiles").update({ guide: how }).eq("id", userId).then(() => {}, () => {}) }, [userId])
   const leave = useCallback(() => {
     close()
     // Back to where the person was, or to the page's heading. A page that is still appearing gets a moment; earlier pages stay in the document, hidden.
@@ -119,7 +119,7 @@ export default function Tour({ kind, base, pages, userId, close }: { kind: Guide
     {over && <Confetti />}
     <div ref={card} role="dialog" aria-labelledby="guide-title" aria-describedby="guide-text" className="guide-card rounded-panel bg-surface p-5 text-ink shadow-float" style={shift(place.x, place.y)}>
       {over ? <><p className="text-sm font-semibold text-soft">Guide finished</p>
-        <h2 id="guide-title" ref={title} tabIndex={-1} className="mt-1 animate-call text-3xl outline-none">You are ready</h2><p id="guide-text" className="mt-2 text-soft">{end.text} You can replay this guide from the menu at any time.</p>
+        <h2 id="guide-title" ref={title} tabIndex={-1} className="mt-1 animate-call text-3xl outline-none">You are ready</h2><p id="guide-text" className="mt-2 text-soft">{end.text} {userId ? "You can replay this guide from the menu at any time." : "Press Show me around to see this again."}</p>
         <div className="mt-5 flex flex-wrap gap-2"><Button onClick={() => { leave(); router.push(base + end.page) }}>{end.label}</Button><Button variant="secondary" onClick={leave}>Close</Button></div></>
         : <><div className="flex items-center justify-between gap-3"><p className="text-sm font-semibold text-soft">Step {at + 1} of {steps.length}</p><Button size="sm" variant="quiet" className="-mr-3 min-h-11" onClick={skip}>Skip guide</Button></div>
           <div key={at} className="animate-enter"><h2 id="guide-title" ref={title} tabIndex={-1} className="text-2xl outline-none">{step!.title}</h2><p id="guide-text" className="mt-1.5 text-soft">{step!.text}</p>{step!.practice && <Practice kind={step!.practice} />}</div>

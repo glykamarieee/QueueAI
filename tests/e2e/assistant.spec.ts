@@ -10,7 +10,7 @@ test("owner adds documents, customers get public answers only, staff can ask too
   await expect(guest.getByRole("heading", { name: "Services" })).toBeVisible()
   await expect(guest.getByRole("heading", { name: "Ask a question" })).toHaveCount(0)
 
-  await loginAs(page, o.owner, "Organization Admin")
+  await loginAs(page, o.owner, "Admin")
   await expect(page).toHaveURL(/dashboard/)
   await page.goto(`/o/${o.slug}/knowledge`)
   const add = async (title: string, open: boolean) => { await page.getByRole("button", { name: "Add document" }).first().click(); const d = page.getByRole("dialog"); await d.getByLabel("Title").fill(title); if (open) await d.getByLabel("Customers can see this").check(); return d }

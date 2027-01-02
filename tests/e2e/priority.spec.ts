@@ -40,8 +40,8 @@ test("priority stays pending until reviewed, and proof files stay private", asyn
     if (!found || !id) await c.close()
     return { found, p, c }
   }
-  for (const [id, role] of [[null], [await user()], [other.owner, "Organization Admin"], [await member(o.id, "staff"), "Staff"], [await member(o.id, "analyst"), "Staff"]] as [string | null, string?][]) expect((await open(id, role)).found, String(role)).toBe(false)
-  const reviewer = await open(o.owner, "Organization Admin")
+  for (const [id, role] of [[null], [await user()], [other.owner, "Admin"], [await member(o.id, "staff"), "Staff"], [await member(o.id, "analyst"), "Staff"]] as [string | null, string?][]) expect((await open(id, role)).found, String(role)).toBe(false)
+  const reviewer = await open(o.owner, "Admin")
   expect(reviewer.found).toBe(true)
   await reviewer.p.goto(`/o/${o.slug}/priority`)
   await reviewer.p.getByRole("button", { name: "Approve" }).click()
@@ -62,7 +62,7 @@ test("priority stays pending until reviewed, and proof files stay private", asyn
 test("a rejected customer gets the reason and can still use the regular lane", async ({ page }) => {
   const o = await org(), customer = await user("Rey")
   const [r] = await admin<{ id: string }>("insert into customer_priority_requests (organization_id, customer_id, category_id) values ($1, $2, $3) returning id", [o.id, customer, o.categories[1]])
-  await login(page, await credentials(await member(o.id, "manager", o.branch.id)), "Branch Manager")
+  await login(page, await credentials(await member(o.id, "manager", o.branch.id)), "Admin")
   await expect(page.getByText("1 priority request is waiting")).toBeVisible()
   await page.goto(`/o/${o.slug}/priority`)
   await page.getByRole("button", { name: "Reject" }).click()

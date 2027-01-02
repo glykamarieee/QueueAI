@@ -52,7 +52,7 @@ test("a question and a report reach the platform administrator, who can finish a
 
   const boss = await user("Boss"); await admin("insert into platform_admins values ($1)", [boss])
   const desk = await (await browser.newContext()).newPage()
-  await loginAs(desk, boss, "Super Admin"); await expect(desk).toHaveURL(/platform/)
+  await loginAs(desk, boss, "Admin"); await expect(desk).toHaveURL(/platform/)
   await desk.goto("/platform?tab=messages")
   const item = desk.getByRole("listitem").filter({ hasText: `Question ${mark}` })
   await expect(item.getByRole("link", { name: "Answer by email" })).toHaveAttribute("href", /^mailto:maria%40example\.test/)

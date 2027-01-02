@@ -117,7 +117,7 @@ test("everything works from the keyboard, with a visible focus", async ({ page }
   await page.keyboard.press("Tab")
   expect((await focus()).text).toBe("Skip to content")
   for (let i = 0; i < 9; i++) { const f = await focus(); if (f.tag !== "BODY") expect(f.seen, `${f.tag} ${f.text}`).toBe(true); await page.keyboard.press("Tab") }
-  await page.getByLabel("Account Role").selectOption({ label: "Organization Admin" })
+  await page.getByLabel("Account Role").selectOption({ label: "Admin" })
   await page.getByLabel("Email").fill(await credentials(o.owner))
   await page.getByLabel("Password", { exact: true }).fill("Test-pass-123"); await page.keyboard.press("Enter")
   await expect(page).toHaveURL(/dashboard/)
@@ -138,7 +138,7 @@ test("no dead links, unnamed buttons or browser errors for an owner", async ({ p
   const o = await org(), { token } = await join(o.service.join_code, { p_source: "web" }, o.owner), errors: string[] = []
   page.on("console", (m) => { if (m.type() === "error" && !m.text().includes("/realtime/v1/websocket")) errors.push(`${page.url()}: ${m.text()}`) })
   page.on("pageerror", (e) => errors.push(`${page.url()}: ${e.message}`))
-  await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
+  await loginAs(page, o.owner, "Admin"); await expect(page).toHaveURL(/dashboard/)
   const todo = ["/", "/customer", `/t/${token}`, `/b/${o.branch.join_code}`, `/o/${o.slug}/dashboard`], seen = new Set<string>()
   while (todo.length) {
     const path = todo.shift()!
@@ -166,7 +166,7 @@ test("no dead links, unnamed buttons or browser errors for an owner", async ({ p
 
 test("reports can only be downloaded by people allowed to see them", async ({ page }) => {
   const o = await org(), other = await org(), path = `/o/${o.slug}/reports/export`
-  const tries: [string, string | undefined, boolean][] = [[o.owner, "Organization Admin", true], [await member(o.id, "staff"), "Staff", false], [other.owner, "Organization Admin", false], [await user("Cora"), undefined, false]]
+  const tries: [string, string | undefined, boolean][] = [[o.owner, "Admin", true], [await member(o.id, "staff"), "Staff", false], [other.owner, "Admin", false], [await user("Cora"), undefined, false]]
   const isFile = async (p: string) => /csv|spreadsheet/.test((await page.request.get(p)).headers()["content-type"] ?? "")
   for (const format of ["", "?format=xlsx"]) expect(await isFile(path + format), "signed out").toBe(false)
   for (const [id, role, allowed] of tries) {

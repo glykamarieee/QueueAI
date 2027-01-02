@@ -71,7 +71,7 @@ test("staff skip, mark no-show, hold, transfer, pause and cancel, and the custom
 test("an owner sets up services, appointments, counters, hours and a second branch", async ({ page }) => {
   test.setTimeout(120_000)
   const o = await org()
-  await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
+  await loginAs(page, o.owner, "Admin"); await expect(page).toHaveURL(/dashboard/)
   await page.goto(`/o/${o.slug}/settings`)
   const dialog = page.getByRole("dialog")
 
@@ -143,7 +143,7 @@ test("an owner publishes the profile, clears old details and gets an answer from
   await admin("insert into platform_admins values ($1)", [boss])
   const old = await join(o.service.join_code, { p_name: "Old Name" }), recent = await join(o.service.join_code, { p_name: "New Name" })
   await admin("update tickets set created_at = now() - interval '40 days', status = 'completed' where access_token = $1", [old.token])
-  await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
+  await loginAs(page, o.owner, "Admin"); await expect(page).toHaveURL(/dashboard/)
   await page.goto(`/o/${o.slug}/organization`)
   await page.getByLabel("Organization Name").fill(name); await page.getByLabel("Description").fill("Walk in or book ahead.")
   await page.getByLabel("Keep customer names for").fill("30"); await page.getByLabel("when this many people are ahead").fill("4"); await page.getByLabel("List in Find a place").check()
@@ -159,7 +159,7 @@ test("an owner publishes the profile, clears old details and gets an answer from
   await expect(mine).toContainText("Waiting for a reply")
   await tidy(page)
   const p = await (await browser.newContext({ baseURL, viewport: page.viewportSize() })).newPage()
-  await loginAs(p, boss, "Super Admin"); await expect(p).toHaveURL(/platform/)
+  await loginAs(p, boss, "Admin"); await expect(p).toHaveURL(/platform/)
   await p.goto("/platform?tab=support")
   const item = p.getByRole("listitem").filter({ hasText: name })
   await expect(item).toContainText("Can we use two screens?")

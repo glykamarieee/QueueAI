@@ -31,7 +31,8 @@ describe("roles", () => {
     for (const r of ["owner", "admin", "manager", "staff", "analyst"] as const) expect(canOpen(who(r), homeFor(who(r))!)).toBe(true)
   })
   it("the role picked at sign-in must match a real role", () => {
-    expect([matchesChoice("staff", "manager"), matchesChoice("staff", "admin"), matchesChoice("owner", "admin"), matchesChoice("admin", "platform")]).toEqual([false, false, true, false])
+    expect([matchesChoice("staff", "admin"), matchesChoice("manager", "staff"), matchesChoice("owner", "customer")]).toEqual([false, false, false])
+    expect((["owner", "admin", "manager"] as const).every((r) => matchesChoice(r, "admin")) && matchesChoice("staff", "staff") && matchesChoice("analyst", "staff")).toBe(true)
   })
   it("passwords and proof files are checked by content", () => {
     for (const p of ["short1A", "alllowercase1", "NoNumberHere", "A".repeat(80) + "a1"]) expect(passwordProblem(p), p).toBeTruthy()

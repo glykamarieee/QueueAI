@@ -34,7 +34,7 @@ test("at a place it reads public documents only, and in a workspace it knows the
   await expect(chat.getByText("Bring one valid passport")).toBeVisible(); await expect(chat.getByText("blue drawer")).toHaveCount(0)
   await box.fill("how do I get alerts"); await box.press("Enter"); await expect(chat.getByText("Getting alerts")).toBeVisible()
   await admin("delete from business_hours where branch_id = $1", [o.branch.id])
-  await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
+  await loginAs(page, o.owner, "Admin"); await expect(page).toHaveURL(/dashboard/)
   await page.getByRole("button", { name: open }).click()
   await chat.getByRole("button", { name: "Who is waiting now?" }).click()
   await expect(chat.getByText("Read from your live queue data just now.")).toBeVisible()

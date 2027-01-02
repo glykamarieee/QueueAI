@@ -3,7 +3,17 @@ import type { GuideKind } from "@/lib/roles"
 /** `find` names elements marked with data-guide, best first. `page` is where the step happens, inside the workspace for team roles.
  *  `tap` steps move on when the person uses the real control; only links that change nothing may be used for that. */
 export type Step = { title: string; text: string; find?: string[]; page?: string; tap?: boolean; practice?: "customer" | "staff" }
-export const GUIDES: Record<GuideKind, { steps: Step[]; end: { text: string; label: string; page: string } }> = {
+export const GUIDES: Record<GuideKind | "guest", { steps: Step[]; end: { text: string; label: string; page: string } }> = {
+  // In the installed app, before signing in.
+  guest: {
+    steps: [
+      { page: "/hello", find: ["start-scan"], title: "Scan to join", text: "At a place with a Ducq code, press this and point your camera at it. You do not need an account." },
+      { page: "/hello", find: ["start-find"], title: "Or find a place", text: "Look for a place by name and see how many people are waiting before you go." },
+      { practice: "customer", title: "Try a practice ticket", text: "This is how a ticket behaves. It is only practice, so no place is told." },
+      { page: "/hello", find: ["start-sign"], title: "An account is optional", text: "It lets you book a time and look back at past visits. Staff and admins sign in here too." },
+    ],
+    end: { text: "You can take a real ticket whenever you need one.", label: "Find a place", page: "/explore" },
+  },
   customer: {
     steps: [
       { page: "/customer", find: ["find"], tap: true, title: "Find a place", text: "This opens the list of places you can queue at. Press it to go there." },

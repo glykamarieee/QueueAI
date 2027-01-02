@@ -12,6 +12,7 @@ For developers who work on Ducq or connect another app to it, such as a future F
 |---|---|
 | `src/app/(site)` | Pages with the normal header |
 | `src/app/(screen)` | Kiosk, display and poster, without a header |
+| `src/app/(welcome)` | Full-screen welcome after sign-in (`/welcome`), the app's first opening (`/intro`) and the app's start screen (`/hello`) |
 | `src/app/actions` | Server actions: account, assistant documents, proof uploads |
 | `src/components` | Screens and shared controls (`ui.tsx`, `client.tsx`) |
 | `src/lib` | Calculations and data access, no layout |

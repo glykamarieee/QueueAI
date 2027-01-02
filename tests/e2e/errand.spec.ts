@@ -38,7 +38,7 @@ test("a customer sees the predicted turn, runs an errand, is called back, and le
   await tidy(page)
 
   const desk = await (await browser.newContext()).newPage()
-  await loginAs(desk, o.owner, "Organization Admin"); await expect(desk).toHaveURL(/dashboard/)
+  await loginAs(desk, o.owner, "Admin"); await expect(desk).toHaveURL(/dashboard/)
   await desk.goto(`/o/${o.slug}/counter`)
   await expect(desk.getByText("Away, needs 10 min")).toBeVisible()
   for (let i = 0; i < 3; i++) {
@@ -66,7 +66,7 @@ test("a customer sees the predicted turn, runs an errand, is called back, and le
 })
 test("an organization can turn both features off", async ({ page, browser }) => {
   const o = await org()
-  await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
+  await loginAs(page, o.owner, "Admin"); await expect(page).toHaveURL(/dashboard/)
   await page.goto(`/o/${o.slug}/organization`)
   await page.getByLabel("Allow errands").uncheck()
   await page.getByLabel("Allow \"I need more time\"").uncheck()

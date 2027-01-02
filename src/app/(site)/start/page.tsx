@@ -19,8 +19,8 @@ export default async function Start({ searchParams }: PageProps<"/start">) {
   const first = await needsWelcome(), go = (to: string) => redirect(first ? `/welcome?next=${encodeURIComponent(to)}` : to)
   if (wish === "customer") go("/customer")
   const matching = wish ? memberships.filter((m) => matchesChoice(m.role, wish)) : memberships
-  if (platform && (wish === "platform" || (!wish && !memberships.length))) go("/platform")
-  if (matching.length === 1 && !(platform && !wish)) go(workspacePath(matching[0].organization.slug, matching[0]))
+  if (platform && ((wish === "admin" && !matching.length) || (!wish && !memberships.length))) go("/platform")
+  if (matching.length === 1 && !(platform && wish !== "staff")) go(workspacePath(matching[0].organization.slug, matching[0]))
   if (!wish && !memberships.length) go("/customer")
   if (first) redirect(`/welcome${wish ? `?next=${encodeURIComponent(`/start?as=${wish}`)}` : ""}`)
 

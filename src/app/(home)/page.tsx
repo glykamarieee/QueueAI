@@ -1,5 +1,6 @@
 import { BarChart3, Download, LayoutDashboard, MonitorPlay, Plus, ScreenShare, Ticket, UsersRound } from "lucide-react"
 import type { CSSProperties } from "react"
+import { LeaveInApp } from "@/components/app-start"
 import { Duck } from "@/components/brand"
 import { Line } from "@/components/home/line"
 import { Places, Steps, TwoSides } from "@/components/home/play"
@@ -29,7 +30,7 @@ const FAQ = [
 ] as const
 
 export default function Home() {
-  return <div className="overflow-x-clip">
+  return <div className="web-only overflow-x-clip"><LeaveInApp />
     <Line>
       <div className="relative z-10 px-5 pt-[clamp(5.5rem,13svh,8.5rem)] text-center">
         <h1 className="text-[clamp(2.5rem,min(10.6vw,12.5svh),6.5rem)] font-bold leading-[0.95] tracking-[-0.05em]"><span className="block">Leave the line.</span> <span className="block">Keep your place.</span></h1>

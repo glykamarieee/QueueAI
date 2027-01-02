@@ -16,13 +16,14 @@ function Street({ scenes, at }: { scenes: "customer" | "team"; at: number }) {
     </div></div>
 }
 /** Four short moments. Skip, Back and Next always answer at once; the street catches up by itself. */
-export function Welcome({ userId, name, kind, home, tour }: { userId: string; name: string | null; kind: GuideKind; home: string; tour: string }) {
+export function Welcome({ userId, name, kind, home, tour }: { /** Null before signing in, when the app opens for the first time. */ userId: string | null; name: string | null; kind: GuideKind; home: string; tour: string }) {
   const router = useRouter(), steps = STEPS[kind], last = steps.length - 1
   const [step, setStep] = useState(0)
   const title = useRef<HTMLHeadingElement>(null), from = useRef<{ x: number; y: number } | null>(null), moved = useRef(false)
 
   const move = (by: number) => setStep((s) => { const to = Math.min(last, Math.max(0, s + by)); if (to !== s) moved.current = true; return to })
   function leave(how: "done" | "skipped", to: string) {
+    if (!userId) { document.cookie = "intro=1; path=/; max-age=31536000; SameSite=Lax"; router.replace(to); return }
     // The cookie keeps the welcome away for this session even if saving fails. The server then tries again.
     document.cookie = `welcome=${userId}.${how}; path=/; SameSite=Lax`
     void createClient().from("profiles").update({ welcome: how }).eq("id", userId).then(() => {}, () => {})
@@ -60,7 +61,7 @@ export function Welcome({ userId, name, kind, home, tour }: { userId: string; na
         <div className="mx-auto flex max-w-md flex-wrap justify-center gap-2.5">
           {step > 0 && step < last && <Button variant="secondary" size="lg" className="max-sm:px-5 sm:min-w-32" onClick={() => move(-1)}>Back</Button>}
           {step < last ? <Button size="lg" className="flex-1" onClick={() => move(1)}>Next</Button>
-            : <><Button size="lg" variant="secondary" className="flex-1 whitespace-nowrap max-sm:px-4" onClick={() => leave("done", tour)}>Show me around</Button><Button size="lg" className="flex-1 whitespace-nowrap max-sm:px-4" onClick={() => leave("done", home)}>{kind === "customer" ? "Open my tickets" : kind === "staff" ? "Open my counter" : kind === "analyst" ? "Open reports" : "Open my dashboard"}</Button></>}
+            : <><Button size="lg" variant="secondary" className="flex-1 whitespace-nowrap max-sm:px-4" onClick={() => leave("done", tour)}>Show me around</Button><Button size="lg" className="flex-1 whitespace-nowrap max-sm:px-4" onClick={() => leave("done", home)}>{!userId ? "Get started" : kind === "customer" ? "Open my tickets" : kind === "staff" ? "Open my counter" : kind === "analyst" ? "Open reports" : "Open my dashboard"}</Button></>}
         </div>
         {step === last && <button type="button" onClick={() => move(-1)} className="mx-auto mt-1 flex min-h-11 items-center px-4 font-semibold text-brand-ink">Back</button>}
       </div>

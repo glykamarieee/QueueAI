@@ -39,7 +39,7 @@ test("counter options: confirm priority, back to regular, urgent, and call out o
 
 test("an owner adds, edits and turns off a priority group, and customers see the change", async ({ page }) => {
   const o = await org()
-  await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
+  await loginAs(page, o.owner, "Admin"); await expect(page).toHaveURL(/dashboard/)
   await page.goto(`/o/${o.slug}/organization`)
   await button(page, "Add group").click()
   await dialog(page).getByLabel("Name").fill("Blood donors"); await dialog(page).getByLabel("Instructions (optional)").fill("Show your donor card")
@@ -82,7 +82,7 @@ test("a new customer can ask for the confirmation email again, and the newest li
 
 test("someone signed in with the wrong account can switch from the invitation page", async ({ page }) => {
   const o = await org(), other = await user("Other"), invited = await user("Invited"), email = await credentials(invited)
-  await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
+  await loginAs(page, o.owner, "Admin"); await expect(page).toHaveURL(/dashboard/)
   await page.goto(`/o/${o.slug}/team`)
   await button(page, "Invite Employee").click(); await dialog(page).getByLabel(/email/i).fill(email); await button(page, "Create invitation").click()
   const link = await dialog(page).locator("input[readonly]").inputValue()
@@ -98,7 +98,7 @@ test("the Super Admin posts a notice for all workspaces and closes a support req
   const o = await org(), boss = await user("Boss"), text = `Maintenance ${o.slug.slice(-6)}`
   await admin("insert into platform_admins values ($1)", [boss])
   await admin("insert into support_requests (organization_id, created_by, subject, message) values ($1, $2, $3, 'Hello')", [o.id, o.owner, text])
-  await loginAs(page, boss, "Super Admin"); await expect(page).toHaveURL(/platform/)
+  await loginAs(page, boss, "Admin"); await expect(page).toHaveURL(/platform/)
   await page.goto("/platform?tab=support")
   await button(page, `Reply to ${text}`).click(); await dialog(page).getByLabel("Reply", { exact: true }).fill("Done"); await dialog(page).getByLabel("Close this request").check()
   await dialog(page).getByRole("button", { name: "Send reply" }).click()
@@ -108,7 +108,7 @@ test("the Super Admin posts a notice for all workspaces and closes a support req
     await page.getByLabel("Notice for all workspaces").fill(text); await button(page, "Save changes").click()
     await expect(page.getByText("Changes saved")).toBeVisible()
     await page.context().clearCookies()
-    await loginAs(page, o.owner, "Organization Admin")
+    await loginAs(page, o.owner, "Admin")
     await expect(page.getByText(text)).toBeVisible()
   } finally { await admin("update platform_settings set announcement = null") }
 })
@@ -116,7 +116,7 @@ test("the Super Admin posts a notice for all workspaces and closes a support req
 test("reports open the print window", async ({ page }) => {
   const o = await org()
   await page.addInitScript(() => { window.print = () => { document.title = "printed" } })
-  await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/)
+  await loginAs(page, o.owner, "Admin"); await expect(page).toHaveURL(/dashboard/)
   await page.goto(`/o/${o.slug}/reports`)
   await button(page, "Print or save as PDF").click()
   await expect(page).toHaveTitle("printed")
@@ -124,7 +124,7 @@ test("reports open the print window", async ({ page }) => {
 
 test("a page that failed on the server loads again with Try again", async ({ page }) => {
   const o = await org()
-  await loginAs(page, o.owner, "Organization Admin"); await page.waitForURL(/dashboard/)
+  await loginAs(page, o.owner, "Admin"); await page.waitForURL(/dashboard/)
   await admin("update organizations set timezone = 'Not/AZone' where id = $1", [o.id])
   await page.goto(`/o/${o.slug}/reports`)
   await expect(page.getByRole("heading", { name: "This page could not load" })).toBeVisible()

@@ -4,10 +4,10 @@ import { admin, loginAs, member, org, user } from "./helpers"
 const SECTIONS = ["dashboard", "counter", "reports", "planning", "settings", "knowledge", "priority", "team", "activity", "organization"]
 const CASES = [
   { role: "staff", choice: "Staff", home: "counter", title: "Staff dashboard", open: ["counter"] },
-  { role: "manager", choice: "Branch Manager", home: "dashboard", title: "Branch dashboard", open: ["dashboard", "counter", "reports", "planning", "settings", "priority", "team"] },
+  { role: "manager", choice: "Admin", home: "dashboard", title: "Branch dashboard", open: ["dashboard", "counter", "reports", "planning", "settings", "priority", "team"] },
   { role: "analyst", choice: "Staff", home: "reports", title: "Analytics dashboard", open: ["reports", "planning", "activity"] },
-  { role: "admin", choice: "Organization Admin", home: "dashboard", title: "Organization dashboard", open: SECTIONS },
-  { role: "owner", choice: "Organization Admin", home: "dashboard", title: "Organization owner dashboard", open: SECTIONS },
+  { role: "admin", choice: "Admin", home: "dashboard", title: "Organization dashboard", open: SECTIONS },
+  { role: "owner", choice: "Admin", home: "dashboard", title: "Organization owner dashboard", open: SECTIONS },
 ]
 for (const c of CASES) test(`${c.role}: right dashboard, and typed addresses do not get further`, async ({ page }) => {
   const [o, other] = [await org(), await org()]
@@ -35,7 +35,7 @@ test("customers and visitors cannot open any workspace", async ({ page }) => {
 test("branch manager sees only the assigned branch", async ({ page }) => {
   const o = await org()
   const [b] = await admin<{ id: string }>("insert into branches (organization_id, name) values ($1, 'Secret branch') returning id", [o.id])
-  await loginAs(page, await member(o.id, "manager", o.branch.id), "Branch Manager")
+  await loginAs(page, await member(o.id, "manager", o.branch.id), "Admin")
   await expect(page.getByRole("heading", { name: "Branch dashboard" })).toBeVisible()
   for (const path of [`settings?branch=${b.id}`, "team", "reports", "counter"]) { await page.goto(`/o/${o.slug}/${path}`); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await expect(page.getByText("Secret branch")).toHaveCount(0) }
   await page.goto(`/o/${o.slug}/settings`)
@@ -49,7 +49,7 @@ test("super admin manages the platform, and suspensions work and are logged", as
   const o = await org(), boss = await user("Boss"), target = await user(`Target ${o.slug}`)
   await admin("update organizations set name = $1 where id = $2", [`Org ${o.slug}`, o.id])
   await admin("insert into platform_admins values ($1)", [boss])
-  await loginAs(page, boss, "Super Admin")
+  await loginAs(page, boss, "Admin")
   await expect(page.getByRole("heading", { name: "Ducq platform dashboard" })).toBeVisible()
   await page.getByRole("button", { name: `Suspend Org ${o.slug}` }).click()
   await page.getByLabel("Reason").fill("Reported misuse")
@@ -71,7 +71,7 @@ test("super admin manages the platform, and suspensions work and are logged", as
 
 test("owner limits one admin and changes roles", async ({ page }) => {
   const o = await org(), a = await member(o.id, "admin")
-  await loginAs(page, o.owner, "Organization Admin")
+  await loginAs(page, o.owner, "Admin")
   await expect(page).toHaveURL(/dashboard/)
   await page.goto(`/o/${o.slug}/team`)
   await page.getByRole("button", { name: "Change role of admin" }).click()

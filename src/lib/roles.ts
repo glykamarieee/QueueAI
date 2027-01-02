@@ -51,10 +51,10 @@ export const homeFor = (a: Access): Section | null => {
 export type GuideKind = "customer" | "staff" | "lead" | "analyst" | "platform"
 export const guideKind = (a: Access): GuideKind => (a.role === "staff" || a.role === "analyst" ? a.role : "lead")
 
-/** Choices on the sign-in page. They guide where to go first and never grant access. */
-export const LOGIN_ROLES = { customer: "Customer", staff: "Staff", manager: "Branch Manager", admin: "Organization Admin", platform: "Super Admin" } as const
+/** Choices on the sign-in page. Admin covers branch managers, organization admins and owners, and the Super Admin. They guide where to go first and never grant access. */
+export const LOGIN_ROLES = { customer: "Customer", staff: "Staff", admin: "Admin" } as const
 export type LoginRole = keyof typeof LOGIN_ROLES
-export const matchesChoice = (role: Role, choice: string) => role === choice || (choice === "admin" && role === "owner") || (choice === "staff" && role === "analyst")
+export const matchesChoice = (role: Role, choice: string) => (choice === "admin" ? ["owner", "admin", "manager"] : choice === "staff" ? ["staff", "analyst"] : []).includes(role)
 
 /** Only same-site paths, so a login link cannot send people to another website. */
 export const safePath = (next: string | null | undefined, fallback = "/customer") =>
