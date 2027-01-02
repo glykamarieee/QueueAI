@@ -9,16 +9,16 @@ const word = (w) => `<svg viewBox="-40 -95 605 285" width="${w}" fill="none"><de
 const b = await chromium.launch({ channel: "msedge" }), p = await b.newPage()
 const shot = async (w, h, html, clear) => { await p.setViewportSize({ width: w, height: h }); await p.setContent(html); await p.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode())) }); return p.screenshot({ omitBackground: !!clear }) }
 const webp = (png, to) => spawnSync("ffmpeg", ["-v", "error", "-y", "-i", "-", "-c:v", "libwebp", "-quality", "88", to], { input: png, stdio: ["pipe", "inherit", "inherit"] })
-/** The face stays inside the middle 80%, so phones may cut the icon into any shape. */
-const face = (size, back, radius = 0) => `<body style="margin:0"><div style="position:relative;height:100vh;overflow:hidden;background:${back};border-radius:${radius}"><img src="${duck("face")}" style="position:absolute;left:50%;top:52%;width:${size}%;translate:-50% -50%"></div>`
-for (const s of [192, 512]) writeFileSync(`public/icon-${s}.png`, await shot(s, s, face(80, WATER)))
-writeFileSync("src/app/apple-icon.png", await shot(180, 180, face(84, WATER)))
-const small = await shot(64, 64, face(96, WATER, "28%"), true)
+/** The face stays inside the middle 80%, and the body runs off the bottom edge, so phones may cut the icon into any shape. */
+const face = (size, back, radius = 0, top = 100 - size) => `<body style="margin:0"><div style="position:relative;height:100vh;overflow:hidden;background:${back};border-radius:${radius}"><img src="${duck("face")}" style="position:absolute;left:50%;top:${top}%;width:${size}%;translate:-50% 0"></div>`
+for (const s of [192, 512]) writeFileSync(`public/icon-${s}.png`, await shot(s, s, face(88, WATER)))
+writeFileSync("src/app/apple-icon.png", await shot(180, 180, face(90, WATER)))
+const small = await shot(64, 64, face(98, WATER, "28%", 3), true)
 writeFileSync("src/app/icon.png", small)
 // An .ico file is a short header followed by the PNG itself.
 const head = Buffer.alloc(22); head.writeUInt16LE(1, 2); head.writeUInt16LE(1, 4); head[6] = 64; head[7] = 64; head.writeUInt16LE(1, 10); head.writeUInt16LE(32, 12); head.writeUInt32LE(small.length, 14); head.writeUInt32LE(22, 18)
 writeFileSync("src/app/favicon.ico", Buffer.concat([head, small]))
-webp(await shot(432, 432, face(58, "none"), true), `${res}/icon_front.webp`)
+webp(await shot(432, 432, face(72, "none", 0, 18), true), `${res}/icon_front.webp`)
 webp(await shot(480, 480, `<body style="margin:0;height:100vh;display:grid;place-items:center">${word(460)}`, true), `${res}/splash.webp`)
 const share = await shot(1200, 630, `<style>@font-face{font-family:H;src:url(${uri("node_modules/@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2", "font/woff2")});font-weight:300 800}body{margin:0;height:630px;overflow:hidden;font-family:H;color:#062b3a;background:linear-gradient(#fff,#cbe8f0)}img{position:absolute}</style>
 <div style="position:absolute;left:64px;top:40px">${word(230)}</div>

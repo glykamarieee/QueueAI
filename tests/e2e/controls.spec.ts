@@ -75,6 +75,7 @@ test("a new customer can ask for the confirmation email again, and the newest li
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible()
   const first = await mailLink(email)
   await button(page, "Send again").click()
+  await expect(page.getByText("Link sent again")).toBeVisible() // the browser now holds the other half of the new link
   await expect.poll(() => mailLink(email)).not.toBe(first)
   await page.goto(await mailLink(email)); await pastWelcome(page); await expect(page).toHaveURL(/customer$/)
 })

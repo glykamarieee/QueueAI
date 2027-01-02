@@ -76,7 +76,7 @@ export function standInMeaning(text) {
 export async function startDatabase({ port, dir, persistent = false }) {
   const databaseDir = path.join(root, ".local-stack", dir)
   const fresh = !existsSync(path.join(databaseDir, "PG_VERSION"))
-  if (!fresh && !persistent) rmSync(databaseDir, { recursive: true, force: true }) // data this script created
+  if (!fresh && !persistent) rmSync(databaseDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }) // data this script created
   const db = new EmbeddedPostgres({ databaseDir, user: "postgres", password: "local", port, persistent,
     initdbFlags: ["--encoding=UTF8", "--locale=C"], onLog() {}, onError() {} })
   if (fresh || !persistent) await db.initialise()
@@ -94,7 +94,11 @@ export async function startDatabase({ port, dir, persistent = false }) {
     await client.query("insert into private.push_key (hash) values ($1)", [createHash("sha256").update(PUSH.key).digest("hex")])
     await client.end()
   }
-  return { url, stop: () => db.stop() }
+  const stop = async () => {
+    // Windows can hold the folder for a moment after the database has ended, so deleting it is tried again.
+    try { await db.stop() } catch (error) { if (!["EBUSY", "ENOTEMPTY", "EPERM"].includes(error.code)) throw error; rmSync(databaseDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }) }
+  }
+  return { url, stop }
 }
 
 export async function startApi({ port, dbPort, databaseUrl }) {
