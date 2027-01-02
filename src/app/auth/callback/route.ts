@@ -1,4 +1,4 @@
-import type { EmailOtpType } from "@supabase/supabase-js"
+import { isAuthPKCECodeVerifierMissingError, type EmailOtpType } from "@supabase/supabase-js"
 import { redirect } from "next/navigation"
 import type { NextRequest } from "next/server"
 import { safePath } from "@/lib/roles"
@@ -16,5 +16,8 @@ export async function GET(request: NextRequest) {
   const { auth } = await createClient()
   const { error } = token_hash ? await auth.verifyOtp({ token_hash, type: (q.get("type") ?? "email") as EmailOtpType })
     : code ? await auth.exchangeCodeForSession(code) : { error: true }
-  redirect(error ? `/login?problem=link&next=${encodeURIComponent(next)}` : next)
+  if (!error) redirect(next)
+  // Supabase gives out a code only after it has confirmed the address. Another browser then only lacks its half for signing in.
+  const problem = next === "/reset" ? "reset" : isAuthPKCECodeVerifierMissingError(error) ? "confirmed" : "link"
+  redirect(`/login?problem=${problem}${problem === "reset" ? "" : `&next=${encodeURIComponent(next)}`}`)
 }

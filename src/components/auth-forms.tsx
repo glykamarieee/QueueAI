@@ -40,13 +40,20 @@ const Email = ({ label = "Email", fixed }: { label?: string; fixed?: string }) =
 const Names = () => <div className="grid gap-4 sm:grid-cols-2"><Field label="First Name"><Input name="first_name" autoComplete="given-name" placeholder="Enter your first name" required maxLength={60} /></Field><Field label="Last Name"><Input name="last_name" autoComplete="family-name" placeholder="Enter your last name" required maxLength={60} /></Field></div>
 
 const PROBLEMS: Record<string, { tone: "bad" | "signal" | "good"; text: string }> = {
-  link: { tone: "signal", text: "That link has expired, was already used, or was opened in a different browser. If you were confirming your email, try signing in. For a password reset, ask for a new link." },
+  link: { tone: "signal", text: "This link was already used or has expired. If you have confirmed your email, sign in below." },
+  confirmed: { tone: "good", text: "Your email is confirmed. Sign in to continue." },
+  reset: { tone: "signal", text: "This password link was already used, has expired, or was opened in another browser. Choose Forgot Password to get a new one, and open it in this browser." },
   expired: { tone: "signal", text: "Your session has ended. Sign in again to continue where you were." },
   suspended: { tone: "bad", text: "This account is suspended. Contact support to reactivate it." },
   out: { tone: "good", text: "You are signed out." },
 }
 export function LoginForm({ next, problem }: { next?: string; problem?: string }) {
   const p = problem ? PROBLEMS[problem] : undefined
+  // The message belongs to this visit only, so refreshing the page or saving its address does not bring it back.
+  useEffect(() => {
+    const url = new URL(location.href)
+    if (url.searchParams.has("problem")) { url.searchParams.delete("problem"); history.replaceState(null, "", url) }
+  }, [])
   return (
     <>{p && <Notice tone={p.tone} role="status" className="mb-5">{p.text}</Notice>}
       <ActionForm action={signIn.bind(null, next)} submit="Sign In" wide>

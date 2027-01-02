@@ -24,6 +24,37 @@ test("customer registers, confirms the email and signs in", async ({ page }) => 
   await expect(page).toHaveURL(/\/customer$/)
 })
 
+test("the confirmation link: from a mail page, in another browser, and a second time", async ({ page, browser }) => {
+  const join = async () => {
+    const email = address("link")
+    await page.goto("/signup"); await fillPerson(page, email)
+    await page.getByRole("button", { name: "Create Account" }).click()
+    await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible()
+    return mailLink(email)
+  }
+  // Clicked on another website, as in Gmail, with the app's background worker already running.
+  const link = await join()
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
+  await page.goto(`data:text/html,<a href="${link.replaceAll("&", "&amp;")}">Confirm</a>`)
+  await page.getByRole("link", { name: "Confirm" }).click()
+  await pastWelcome(page)
+  await expect(page).toHaveURL(/\/customer$/)
+  // The same link again: Supabase sends the person back with an error and no code.
+  await page.goto("/auth/callback?next=%2Fcustomer&error=access_denied&error_code=otp_expired")
+  await expect(page.getByText("This link was already used or has expired")).toBeVisible()
+  await expect(page).not.toHaveURL(/problem=/)
+  await page.context().clearCookies()
+  // Another browser can confirm the address but has to sign in.
+  const other = await (await browser.newContext()).newPage()
+  await other.goto(await join())
+  await expect(other.getByText("Your email is confirmed. Sign in to continue.")).toBeVisible()
+  await expect(other).not.toHaveURL(/problem=/)
+  await other.reload()
+  await expect(other.getByRole("button", { name: "Sign In" })).toBeVisible()
+  await expect(other.getByText("Your email is confirmed")).toHaveCount(0)
+  await other.context().close()
+})
+
 test("registration checks fields, passwords and duplicate emails", async ({ page }) => {
   const taken = await credentials(await user())
   await page.goto("/signup")
@@ -58,7 +89,7 @@ test("password reset works once, and the old password stops working", async ({ p
   await expect(page).toHaveURL(/\/customer$/)
   await page.context().clearCookies()
   await page.goto(link)
-  await expect(page.getByText("That link has expired")).toBeVisible()
+  await expect(page.getByText("This password link was already used")).toBeVisible()
   await login(page, email)
   await expect(page.getByText("The email or password is not correct.")).toBeVisible()
   await page.getByLabel("Password", { exact: true }).fill("Brand-new-456")

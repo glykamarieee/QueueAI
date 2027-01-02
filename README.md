@@ -174,5 +174,5 @@ The browser tests refuse to start when the build points at a hosted database.
 - Appointment reminders appear when the customer opens the app. They are not emailed or sent earlier as an alert.
 - An alert that could not be sent within 10 minutes is dropped, because a late "your turn" would mislead. It stays in the app.
 - The app does not send invitation emails. It creates the link to copy or put in an email.
-- Until the email templates are changed (step 6), a confirmation or reset link works only in the browser that asked for it.
+- Until the email templates are changed (step 6), a reset link works only in the browser that asked for it. A confirmation link opened in another browser confirms the address, and the person then signs in.
 - Vercel's free plan is for non-commercial use only.
