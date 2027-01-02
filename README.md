@@ -101,6 +101,7 @@ Owners, admins, managers and analysts see expected customers per hour, how many 
 
 ## First steps for new people
 
+- **Alerts.** `/alerts` lists every message about a turn or a booking. Phones open it from the bottom bar.
 - **Welcome.** After the first sign-in, people see four short steps that fit their role. They can skip them. It is remembered on the account, so it never returns on another device, and links to a queue, ticket or invitation always open first. It can be watched again from the Account page.
 - **Guide.** "Show me around", or Replay guide in the menu, points at the real buttons. Nothing can be changed while it is open, and it uses a practice ticket.
 - **Helper.** The help button in the corner answers from fixed texts about Ducq, from a place's public documents on that place's pages, and from live numbers inside a workspace. See `docs/AI.md`.

@@ -11,8 +11,8 @@ const Help = async () => <Helper bar={!!(await getUser())} orgs={Object.fromEntr
 /** Workspaces have their own guide, see their layout. */
 async function Guide() { const user = await getUser(); return user && <GuideHost userId={user.id} platform={await isPlatformAdmin()} kind="customer" /> }
 export default function SiteLayout({ children }: { children: ReactNode }) {
-  return <div className="relative isolate min-h-dvh">
+  return <div className="relative isolate min-h-dvh has-data-wide:[--page:84rem]">
     <div aria-hidden className="sky no-print absolute inset-x-0 top-0 -z-10 h-[26rem]" />
-    <SkipLink /><SiteHeader /><main id="main" className="mx-auto w-full max-w-6xl px-4 pb-32 pt-8 sm:px-6 sm:pt-10 md:pb-16">{children}</main>
+    <SkipLink /><SiteHeader /><main id="main" className="mx-auto w-full max-w-[var(--page,72rem)] px-4 pb-32 pt-8 sm:px-6 sm:pt-10 md:pb-16">{children}</main>
     <Suspense><Bar /></Suspense><Suspense><Help /></Suspense><Suspense><Guide /></Suspense></div>
 }

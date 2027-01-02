@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
-import { join } from "../db/helpers"
+import { join, rpc } from "../db/helpers"
 import { admin, loginAs, member, org, user } from "./helpers"
 
 const SIZES = [320, 375, 390, 430, 768, 1024, 1366, 1920]
@@ -44,7 +44,7 @@ test("customer pages", async ({ page }) => {
   await admin("update services set appointments_enabled = true where id = $1", [o.service.id]); await join(o.service.join_code, { p_source: "web" }, id)
   await admin("insert into customer_priority_requests (organization_id, customer_id, category_id) values ($1, $2, $3)", [o.id, id, o.categories[0]])
   await loginAs(page, id); await expect(page).toHaveURL(/customer$/)
-  for (const [p, n] of [["/customer/priority", "customer-priority"], ["/account", "account"], ["/onboarding", "onboarding"], ["/customer", "customer"], [`/book/${o.service.join_code}`, "book"], [`/j/${o.service.join_code}`, "join"]]) await check(page, p, n)
+  for (const [p, n] of [["/alerts", "alerts"], ["/customer/priority", "customer-priority"], ["/account", "account"], ["/onboarding", "onboarding"], ["/customer", "customer"], [`/book/${o.service.join_code}`, "book"], [`/j/${o.service.join_code}`, "join"]]) await check(page, p, n)
 })
 test("workspace pages", async ({ page }) => {
   test.setTimeout(180_000)
@@ -56,6 +56,21 @@ test("workspace pages", async ({ page }) => {
   await check(page, "/start", "start")
   for (const s of ["dashboard", "counter", "reports", "planning", "settings", "knowledge", "priority", "team", "activity", "organization"]) await check(page, `/o/${o.slug}/${s}`, `o-${s}`)
   await check(page, `/poster/${o.slug}`, "poster")
+})
+test("a counter with a called customer, and the waiting-room screen with several calls", async ({ page, context }) => {
+  test.setTimeout(120_000)
+  const o = await org(), two = await member(o.id, "staff", o.branch.id)
+  for (let i = 0; i < 4; i++) await join(o.service.join_code, { p_name: "Ana" })
+  await admin("update branches set announcement = 'Bring one valid ID' where id = $1", [o.branch.id])
+  await admin("insert into counters (organization_id, branch_id, name) values ($1, $2, 'Window 2')", [o.id, o.branch.id])
+  const counters = await admin<{ id: string; name: string }>("select id, name from counters where branch_id = $1 order by name", [o.branch.id])
+  await rpc(two, "open_counter", { p_counter: counters[1].id }); await rpc(two, "call_next", { p_counter: counters[1].id })
+  await loginAs(page, o.owner, "Organization Admin"); await expect(page).toHaveURL(/dashboard/); await page.goto(`/o/${o.slug}/counter`)
+  await page.getByRole("button", { name: new RegExp(`^${counters[0].name}`) }).click()
+  await page.getByRole("button", { name: "Call next customer" }).click()
+  await expect(page.getByRole("button", { name: "Start service" })).toBeVisible()
+  await check(page, `/o/${o.slug}/counter`, "counter-called")
+  await check(await context.newPage(), `/display/${o.branch.join_code}`, "display-calls")
 })
 test("platform pages", async ({ page }) => {
   test.setTimeout(90_000)
