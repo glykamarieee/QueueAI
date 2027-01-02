@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" },
     ] },
+    { source: "/QueueAI.apk", headers: [{ key: "Content-Type", value: "application/vnd.android.package-archive" }] },
     { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
   ],
   turbopack: {

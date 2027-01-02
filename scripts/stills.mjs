@@ -10,7 +10,6 @@ const T = Math.PI * 2, POSES = {
   call: { ry: T + 0.2, rz: -0.06, size: 1.35, call: 1, served: 3 }, done: { ry: T - 0.3, rz: 0.08, size: 1.35, served: 3, done: 1 } }
 const b = await chromium.launch({ channel: "msedge" }), p = await b.newPage({ viewport: { width: 900, height: 900 } })
 await p.goto("http://localhost:3200/lab"); await p.waitForFunction(() => window.stage, null, { timeout: 60000 })
-const save = (n, png, size) => spawnSync("ffmpeg", ["-v", "error", "-y", "-i", "-", ...(size ? ["-vf", `scale=${size}:-1`] : []), "-c:v", "libwebp", "-quality", "82", `public/stills/${n}.webp`], { input: Buffer.from(png.split(",")[1], "base64"), stdio: ["pipe", "inherit", "inherit"] })
-save("robot", await p.evaluate(() => window.robot.shot()), 288)
+const save = (n, png) => spawnSync("ffmpeg", ["-v", "error", "-y", "-i", "-", "-c:v", "libwebp", "-quality", "82", `public/stills/${n}.webp`], { input: Buffer.from(png.split(",")[1], "base64"), stdio: ["pipe", "inherit", "inherit"] })
 for (const [n, q] of Object.entries(POSES)) save(n, await p.evaluate((q) => { window.stage.set(window.pose(q), true); return window.stage.shot() }, q))
 await b.close()

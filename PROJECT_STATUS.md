@@ -1,7 +1,7 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 97%** (242 of 250 tasks done: 242 DONE, 1 TESTING, 5 NOT STARTED, 2 IN PROGRESS)
+**Overall progress: 97%** (242 of 250 tasks done: 242 DONE, 4 TESTING, 3 NOT STARTED, 1 IN PROGRESS)
 <!-- progress:end -->
 
 **Current phase:** the new look
@@ -409,9 +409,9 @@ The 18 acceptance tests from the owner's specification are 33.9 to 33.26.
 Asked for on January 2, 2027. The first redesign had too much 3D and felt like a cartoon.
 | Item | Status | Notes |
 |---|---|---|
-| 35.1 Home page that presents the app, with phone mockups of real screens | IN PROGRESS |  |
-| 35.2 Download button, QR code on computers, and APK served from the site | IN PROGRESS |  |
-| 35.3 Offer the app after someone has a ticket | NOT STARTED |  |
-| 35.4 Remove toy-like 3D, clouds and the robot everywhere, keep the help chat | NOT STARTED | After the owner likes the home page |
+| 35.1 Home page that presents the app, with phone mockups of real screens | TESTING | Built, full check running |
+| 35.2 Download button, QR code on computers, and APK served from the site | TESTING | Built, full check running |
+| 35.3 Offer the app after someone has a ticket | TESTING | Built, full check running |
+| 35.4 Remove toy-like 3D, clouds and the robot everywhere, keep the help chat | IN PROGRESS | Robot removed. Clouds and the welcome scene wait for the owner to like the home page |
 | 35.5 Welcome screens in the new look | NOT STARTED | After the owner likes the home page |
 | 35.6 Full testing and release of the new look | NOT STARTED |  |

@@ -6,6 +6,7 @@ import { time, waitBasis, waitRange } from "@/lib/format"
 import { needsHomeScreen, pushSupported, turnOnPush } from "@/lib/push"
 import { attempt, call } from "@/lib/supabase/client"
 import type { TicketPublic } from "@/lib/types"
+import { AppOffer } from "./app-offer"
 import { ActionButton, ActionForm, CopyButton, useLive } from "./client"
 import { priorityRule } from "./join-form"
 import { Qr } from "./qr"
@@ -95,6 +96,7 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
             <Qr path={`/t/${token}`} label={`QR code for ticket ${t.label}`} className="my-3 size-40" />
             <div className="flex flex-wrap gap-2"><CopyButton size="sm" text={typeof window === "undefined" ? "" : location.origin + `/t/${token}`} />
               {t.status !== "serving" && <ActionButton size="sm" variant="danger" onDone={refresh} action={() => attempt("cancel_ticket", { p_token: token }, "Ticket cancelled")} confirm={{ title: `Cancel ticket ${t.label}?`, body: "You will lose your place in the queue. This cannot be undone.", yes: "Cancel ticket" }}>Cancel ticket</ActionButton>}</div></Panel>)}
+        <AppOffer />
         {t.status === "waiting" && t.priority_enabled && <p className="text-sm text-soft">{priorityRule(t.priority_ratio)} <Link href={`/b/${t.branch_code}`} className="font-semibold text-brand-ink underline">Branch details</Link></p>}
       </div>
     </div>

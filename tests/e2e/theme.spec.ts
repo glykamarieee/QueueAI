@@ -42,11 +42,12 @@ for (const mode of ["scrolling", "reduced motion", "no scroll animations"] as co
   await page.emulateMedia({ reducedMotion: mode === "reduced motion" ? "reduce" : "no-preference" })
   if (mode === "no scroll animations") await page.route("**/*.css", async (r) => { const a = await r.fetch(), css = await a.text(); expect(css).toContain("animation-timeline"); await r.fulfill({ response: a, body: css.replace(/@supports\s*\(animation-timeline:\s*view\(\)\)/g, "@supports (display: nothing)") }) })
   await page.goto("/")
-  const still = page.locator('img[src="/stills/hero.webp"]')
-  if (mode === "reduced motion") await expect(still.first()).toBeVisible(); else await expect(page.locator("[data-live]")).toHaveCount(1)
   for (const h of await page.getByRole("heading").all()) { await h.scrollIntoViewIfNeeded(); await expect(h).toBeVisible() }
-  // At rest every headline is fully readable.
-  for (const el of await page.locator(".word").all()) { await el.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" })); await expect.poll(() => el.evaluate((e) => Number(getComputedStyle(e).opacity))).toBeGreaterThan(0.95) }
+  // The phone beside the steps follows the step being read. Small screens have one phone for each step.
+  const turn = page.getByRole("heading", { name: "Amber means go." }); await turn.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }))
+  await expect(page.getByRole("img", { name: "it is your turn, go to Counter 2" }).filter({ visible: true })).toBeVisible()
+  await page.getByRole("button", { name: "Call next customer" }).click()
+  await expect(page.getByRole("img", { name: "The phone of B-042 says: go to Counter 2" })).toBeVisible()
   const counter = page.getByRole("button", { name: "Start service" }); await counter.click(); await page.getByRole("button", { name: "Complete service" }).click()
   await expect(page.getByText("waiting for this counter")).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)

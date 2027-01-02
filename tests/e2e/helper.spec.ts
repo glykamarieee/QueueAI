@@ -4,7 +4,7 @@ import { rpc } from "../db/helpers"
 import { admin, loginAs, org } from "./helpers"
 
 const open = "Ask QueueAI for help"
-test("the robot answers, admits what it does not know, and can be closed or hidden", async ({ page }, info) => {
+test("the helper answers, admits what it does not know, and can be closed or hidden", async ({ page }, info) => {
   const errors: string[] = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()) })
   await page.goto("/explore")
   await page.getByRole("button", { name: open }).click()
@@ -18,7 +18,7 @@ test("the robot answers, admits what it does not know, and can be closed or hidd
   await box.fill("What is the capital of France?"); await box.press("Enter")
   await expect(chat.getByText("I do not know that one.")).toBeVisible(); await expect(box).toHaveValue("")
   await box.press("Escape"); await expect(chat).toHaveCount(0); await expect(page.getByRole("button", { name: open })).toBeFocused()
-  await page.getByRole("button", { name: open }).click(); await chat.getByRole("button", { name: "Hide the robot for now" }).click()
+  await page.getByRole("button", { name: open }).click(); await chat.getByRole("button", { name: "Hide the help button for now" }).click()
   await expect(page.getByRole("button", { name: open })).toHaveCount(0)
   await page.reload(); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await expect(page.getByRole("button", { name: open })).toHaveCount(0)
   expect(errors).toEqual([])
