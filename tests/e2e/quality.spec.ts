@@ -144,6 +144,7 @@ test("no dead links, unnamed buttons or browser errors for an owner", async ({ p
     const path = todo.shift()!
     if (seen.has(path)) continue
     seen.add(path)
+    if (path.endsWith(".apk")) { expect((await page.request.get(path)).status(), path).toBe(200); continue } // a file to download, not a page
     await page.goto(path)
     await expect(page.getByRole("heading", { level: 1 }).first(), path).toBeVisible()
     await expect(missing(page), path).toHaveCount(0)
