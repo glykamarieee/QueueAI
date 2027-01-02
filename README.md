@@ -124,6 +124,24 @@ Colors, shapes and motion are defined once in `src/app/globals.css`, with dark v
    - Confirm signup: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email`
    - Reset password: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery`
 
+## Android app
+The folder `android` holds a small app that opens the website full screen with the phone's own browser, so the app is always as new as the website. It needs Android 8 or newer and a browser such as Chrome.
+
+- It opens `/app`, which sends signed-in people to their own dashboard and everyone else to the home page.
+- `public/.well-known/assetlinks.json` proves that the website and the app belong together. Without a match, the app still works but shows an address bar.
+- Alerts use the website's own alerts and appear under the app's name.
+
+To build it you need JDK 21, Gradle 9.9 and the Android SDK with platform 37, all free. Set `ANDROID_HOME`, and set `QUEUEAI_KEY` to the full path of a private file with these lines:
+
+```
+storeFile=C:/path/to/your-key.p12
+storePassword=...
+keyAlias=queueai
+keyPassword=...
+```
+
+Then run `gradle assembleRelease` inside `android`. The result is `android/app/build/outputs/apk/release/app-release.apk`. Raise `versionCode` for every new version. Never put the key or its passwords in the project, and keep a copy somewhere safe: phones only accept an update signed with the same key. If you change the key or the web address, change `assetlinks.json`, `res/values/values.xml` and the address in `AndroidManifest.xml` too.
+
 ## Tests
 
 | Command | Checks |

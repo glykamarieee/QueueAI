@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.vercel.queueai",
+    "sha256_cert_fingerprints": ["75:F1:8F:96:8E:74:53:46:F9:2A:ED:70:5B:0F:03:A3:A0:BB:41:34:42:3D:F7:22:48:A8:E6:40:E8:ED:91:FB"]
+  }
+}]

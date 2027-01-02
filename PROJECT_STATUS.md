@@ -1,11 +1,11 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 93%** (227 of 244 tasks done: 227 DONE, 7 TESTING, 7 IN PROGRESS, 3 NOT STARTED)
+**Overall progress: 99%** (241 of 244 tasks done: 241 DONE, 2 TESTING, 1 NOT STARTED)
 <!-- progress:end -->
 
-**Current phase:** 2 of 3, the redesign
-**Current task:** Full testing of the redesign, then release. After that the Android APK
+**Current phase:** 3 of 3, the Android app
+**Current task:** Try the APK on a virtual phone, then the final report
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras, section 33 is the sign-in specification, and section 34 is the redesign and the Android app.
 
@@ -259,14 +259,14 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 20. Design system
 | Item | Status | Notes |
 |---|---|---|
-| 20.1 Tokens: color, type, spacing, radius, elevation, motion, focus | IN PROGRESS | Built, full check still to do |
-| 20.2 Buttons, inputs, forms, tables, cards, tabs | IN PROGRESS | Built, full check still to do |
-| 20.3 Dialogs, menus, tooltips, badges, alerts, toasts | IN PROGRESS | Built, full check still to do |
-| 20.4 Charts | IN PROGRESS | Built, full check still to do |
-| 20.5 Empty, loading and error states | IN PROGRESS | Built, full check still to do |
+| 20.1 Tokens: color, type, spacing, radius, elevation, motion, focus | DONE | All 126 browser tests pass in both themes, live |
+| 20.2 Buttons, inputs, forms, tables, cards, tabs | DONE | All 126 browser tests pass in both themes, live |
+| 20.3 Dialogs, menus, tooltips, badges, alerts, toasts | DONE | All 126 browser tests pass in both themes, live |
+| 20.4 Charts | DONE | All 126 browser tests pass in both themes, live |
+| 20.5 Empty, loading and error states | DONE | All 126 browser tests pass in both themes, live |
 | 20.6 Navigation that adapts to each role and screen | DONE | Database and browser tests pass |
-| 20.7 Landing page | IN PROGRESS | Built, full check still to do |
-| 20.8 Purposeful motion with reduced-motion support | IN PROGRESS | Built, full check still to do |
+| 20.7 Landing page | DONE | All 126 browser tests pass in both themes, live |
+| 20.8 Purposeful motion with reduced-motion support | DONE | All 126 browser tests pass in both themes, live |
 | 20.9 No dead links, fake buttons or placeholder controls | DONE | A browser test opens every link an owner can reach |
 
 ## 21. Responsive and accessible
@@ -396,11 +396,11 @@ The 18 acceptance tests from the owner's specification are 33.9 to 33.26.
 ## 34. Redesign, first steps and Android app
 | Item | Status | Notes |
 |---|---|---|
-| 34.1 Light and dark mode on every page | TESTING | Built, full check running |
-| 34.2 Scroll-driven 3D home page | TESTING | Built, full check running |
-| 34.3 Welcome shown once, for each role | TESTING | Built, full check running |
-| 34.4 Interactive guide for each role, with replay | TESTING | Built, full check running |
-| 34.5 3D robot helper with chat | TESTING | Built, full check running |
-| 34.6 App icons and share picture | TESTING | Built, full check running |
-| 34.7 Redesign live | NOT STARTED |  |
-| 34.8 Android app (APK) | NOT STARTED |  |
+| 34.1 Light and dark mode on every page | DONE | All browser and database tests pass, live |
+| 34.2 Scroll-driven 3D home page | DONE | All browser and database tests pass, live |
+| 34.3 Welcome shown once, for each role | DONE | All browser and database tests pass, live |
+| 34.4 Interactive guide for each role, with replay | DONE | All browser and database tests pass, live |
+| 34.5 3D robot helper with chat | DONE | All browser and database tests pass, live |
+| 34.6 App icons and share picture | DONE | All browser and database tests pass, live |
+| 34.7 Redesign live | DONE | Live since January 2, 2027. Public pages checked on the live site, no errors |
+| 34.8 Android app (APK) | TESTING | Built and signed. Trying it on a virtual phone |

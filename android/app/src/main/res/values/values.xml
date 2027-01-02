@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">QueueAI</string>
+    <string name="open_url" translatable="false">https://queueai-app.vercel.app/app</string>
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://queueai-app.vercel.app\"}}]</string>
+    <color name="bar">#8FBCFF</color>
+    <color name="bar_dark">#0A1224</color>
+    <color name="page">#F4F7FC</color>
+    <color name="splash">#F4F7FC</color>
+    <style name="App" parent="@android:style/Theme.Translucent.NoTitleBar" />
+</resources>
