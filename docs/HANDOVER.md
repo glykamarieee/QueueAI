@@ -29,6 +29,8 @@ For the owner of Ducq. It covers what exists, what was checked, and what still n
 
 6. **Add `https://ducq.vercel.app/**`** in Supabase under Authentication, URL Configuration, Redirect URLs. Until then, email links pass through the old address first, which works.
 7. **Check the name Ducq for trademarks** before any business use.
+8. **Choose the Super Admin.** The live site has none yet, so nobody can read the messages from Contact and Report.
+9. **Read the Terms and Privacy pages.** They are drafts until you approve them.
 
 ## Everyday tasks
 

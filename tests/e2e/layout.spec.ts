@@ -17,6 +17,8 @@ async function check(page: Page, path: string, name: string) {
   expect((await page.title()).trim(), `${name} title`).not.toBe("")
   for (const width of SIZES) {
     await page.setViewportSize({ width, height: 900 })
+    // For one frame after a resize, sizes based on the screen width still use the old width.
+    await page.evaluate(async () => { for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame) })
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${name} at ${width}`).toBeLessThanOrEqual(0)
     if (width === 320 || width === 1366) await page.screenshot({ path: `test-results/shots/${name}-${width}.png`, fullPage: true })
   }

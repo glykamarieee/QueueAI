@@ -412,9 +412,9 @@ Asked for on January 2, 2027. The first redesign had too much 3D and felt like a
 | 35.1 Home page that presents the app, with phone mockups of real screens | DONE | All 130 browser tests pass, live |
 | 35.2 Download button, QR code on computers, and APK served from the site | DONE | All 130 browser tests pass, live |
 | 35.3 Offer the app after someone has a ticket | DONE | All 130 browser tests pass, live |
-| 35.4 Remove toy-like 3D, clouds and the robot everywhere, keep the help chat | IN PROGRESS | Robot removed. Clouds and the welcome scene wait for the owner to like the home page |
-| 35.5 Welcome screens in the new look | NOT STARTED | After the owner likes the home page |
-| 35.6 Full testing and release of the new look | NOT STARTED |  |
+| 35.4 Remove toy-like 3D, clouds and the robot everywhere, keep the help chat | DONE | Robot and clouds are gone. Puddle the duck answers in the help chat |
+| 35.5 Welcome screens in the new look | TESTING | Done as the sliding street in 36.7 |
+| 35.6 Full testing and release of the new look | TESTING | Same test run and release as 36.10 |
 
 ## 36. Full redesign, designed in Figma first
 Figma file: https://www.figma.com/design/1wicthBp91j5P7gGwg2hwv/Queue
