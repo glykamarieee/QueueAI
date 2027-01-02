@@ -3,7 +3,7 @@ import { admin, as, join, member, org, rpc, ticket, user } from "./helpers"
 
 const denied = /permission denied/
 const TABLES = ["organizations", "branches", "services", "tickets", "profiles", "organization_memberships", "invitations", "counters", "ticket_events",
-  "audit_logs", "feedback", "notifications", "appointments", "knowledge_documents", "knowledge_chunks", "platform_admins", "support_requests", "customer_priority_requests", "customer_documents", "role_permissions"]
+  "audit_logs", "feedback", "notifications", "appointments", "knowledge_documents", "knowledge_chunks", "platform_admins", "support_requests", "contact_messages", "customer_priority_requests", "customer_documents", "role_permissions"]
 
 describe("signed-out visitors", () => {
   it.each(TABLES)("cannot read %s", async (table) => {

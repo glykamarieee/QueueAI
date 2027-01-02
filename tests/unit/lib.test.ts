@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { explain } from "@/lib/errors"
 import { forecast, unusualDays, type HourCount } from "@/lib/forecast"
-import { addDays, csv, dayIn, duration, waitRange } from "@/lib/format"
+import { addDays, csv, dayIn, duration, turnTime, waitBasis, waitRange } from "@/lib/format"
 import { bottleneck, congestionAhead, health, suggestions, topics } from "@/lib/health"
 import { chunk, detect, parseAnswer } from "@/lib/knowledge"
 import { passwordProblem } from "@/lib/password"
@@ -47,6 +47,14 @@ describe("format", () => {
   it("durations and ranges", () => {
     expect([duration(10), duration(90), duration(3600), duration(4800), duration(null)]).toEqual(["Under 1 min", "2 min", "1 h", "1 h 20 min", "No data"])
     expect(waitRange({ seconds: 600, low: 300, high: 900, basis: "history", sample: 9, open_counters: 1, service_seconds: 300 })).toBe("5 to 15 min")
+  })
+  it("a turn is shown as a time on the clock, in the branch's zone", () => {
+    const e = { seconds: 600, low: 300, high: 1200, basis: "learned" as const, sample: 400, open_counters: 1, service_seconds: 300 }
+    expect(turnTime(e, "2026-01-01T06:30:00Z", "UTC")).toBe("6:35 to 6:50\u202fAM".replace("\u202f", /\s/.exec(new Date(0).toLocaleTimeString("en"))![0]))
+    expect(turnTime(e, "2026-01-01T11:45:00Z", "UTC")!.replace(/\s/g, " ")).toBe("11:50 AM to 12:05 PM")
+    expect(turnTime({ ...e, low: 600, high: 600 }, "2026-01-01T06:30:00Z", "Asia/Manila")!.replace(/\s/g, " ")).toBe("2:40 PM")
+    expect(turnTime({ ...e, open_counters: 0 }, "2026-01-01T06:30:00Z")).toBeNull()
+    expect(waitBasis(e)).toBe("Predicted from what 400 past visits here have taught Ducq.")
   })
   it("dates follow the branch timezone", () => {
     const at = new Date("2026-01-01T20:00:00Z")

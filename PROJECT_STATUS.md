@@ -1,11 +1,11 @@
 # Ducq feature tracker
 
 <!-- progress:start -->
-**Overall progress: 94%** (252 of 269 tasks done: 252 DONE, 2 TESTING, 10 NOT STARTED, 5 IN PROGRESS)
+**Overall progress: 94%** (254 of 269 tasks done: 254 DONE, 7 TESTING, 4 NOT STARTED, 4 IN PROGRESS)
 <!-- progress:end -->
 
 **Current phase:** the new look
-**Current task:** Release the Ducq look (section 36), then the remaining new pages and the errand mode
+**Current task:** Release turn prediction, errands and the new pages (36.5, 36.11 to 36.16), then the curved tab bar and deeper team screens
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras, section 33 is the sign-in specification, section 34 is the first redesign and the Android app, section 35 is the new look, and section 36 is the full redesign that starts in Figma.
 
@@ -425,18 +425,18 @@ Figma file: https://www.figma.com/design/1wicthBp91j5P7gGwg2hwv/Queue
 | 36.2 Figma components: buttons, fields, curved tab bar, header, footer, chat, ticket, phone | DONE | Checked in Figma |
 | 36.3 Figma samples: home page, live ticket and onboarding | DONE | The owner asked to build it after choosing the name |
 | 36.4 Remaining Figma screens: website pages, customer, staff, admin, display, kiosk, poster, onboarding for every role | DONE | Made and checked in Figma |
-| 36.5 Build the website: home, FAQ, footer, About, Help, Contact, Report, Terms, Privacy | IN PROGRESS | Home, questions, footer and the scroll story are built. About, Help, Contact, Report, Terms and Privacy still to build |
+| 36.5 Build the website: home, FAQ, footer, About, Help, Contact, Report, Terms, Privacy | TESTING | All pages are built. Terms and Privacy are marked as drafts until the owner approves them |
 | 36.6 Build the customer app screens and curved tab bar | IN PROGRESS | New colors, ticket, line of ducks and empty screens are in. The curved tab bar is still to build |
 | 36.7 Build the onboarding with the sliding street, and restyle the guide | IN PROGRESS | The welcome uses Puddle and the new look. The sliding street is still to build |
 | 36.8 Build the staff, admin, display, kiosk and poster screens | IN PROGRESS | New colors and logo are in. The new layouts from Figma are still to build |
 | 36.9 Restyle the help chat | DONE | Puddle answers in the new look. Browser tests pass |
 | 36.10 Full testing and release of the redesign | NOT STARTED |  |
-| 36.11 Errand mode: choose 5, 10, 20 or 30 minutes away, "Head back" alert, on/off and extra minutes per organization | NOT STARTED | Designed in Figma. Free, uses the alerts already built |
-| 36.12 "I need more time": let a few people go first and keep the ticket, shown to staff | NOT STARTED | Designed in Figma |
-| 36.13 Turn-time prediction: a clock time and a range, updated as the line moves | NOT STARTED | Built on the wait estimate we already have. No paid AI |
-| 36.14 Measure how often the prediction was right, and show it in Reports | NOT STARTED | The 86% in Figma is an example number |
-| 36.15 Early alerts for tickets taken without an account | NOT STARTED | Today only signed-in people get the early alert |
-| 36.16 Write each opening of a priority document to the activity log | NOT STARTED | The new Privacy draft promises this, and it is not done yet |
+| 36.11 Errand mode: choose 5, 10, 20 or 30 minutes away, "Head back" alert, on/off and extra minutes per organization | TESTING | Built, with database and browser tests. "Head back" is sent in the app and to the device |
+| 36.12 "I need more time": let a few people go first and keep the ticket, shown to staff | TESTING | Built. Three people by default, twice per ticket, set per organization |
+| 36.13 Turn-time prediction: a clock time and a range, updated as the line moves | TESTING | Built. Learns from each service's own visits once it has 100. No paid AI |
+| 36.14 Measure how often the prediction was right, and show it in Reports | TESTING | Built. Shown in Reports and Planning, next to the plain formula |
+| 36.15 Early alerts for tickets taken without an account | DONE | Already built in migration 0016. Browser test passes |
+| 36.16 Write each opening of a priority document to the activity log | TESTING | Built. Each opening by staff is in the activity log |
 | 36.17 Duck mascot, handwritten logo, app icon and pond colors in Figma | DONE | Page 9. The new colors are on every page and were checked |
 | 36.18 Choose the new name | DONE | Ducq, chosen by the owner. A trademark check is still advised |
-| 36.19 Put the new name, logo and duck in the site, emails and Android app | TESTING | Site, emails and Android app 1.1.0 use the new name |
+| 36.19 Put the new name, logo and duck in the site, emails and Android app | DONE | Live. Site, emails and Android app 1.1.0 use the new name |

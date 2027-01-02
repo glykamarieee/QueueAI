@@ -10,6 +10,8 @@ const MESSAGES: Record<string, string> = {
   QUEUE_FULL: "This queue is full. Try again when a few people have been served.",
   NOT_FOUND: "This could not be found. It may have been removed.",
   WRONG_STATE: "This has already changed. The screen now shows the latest state.",
+  TOO_CLOSE: "Your turn is too close for that. Choose a shorter time or stay nearby.",
+  NOBODY_BEHIND: "Nobody is behind you right now, so there is no one to let go first.",
   ALREADY_RATED: "You have already rated this visit.",
   COUNTER_TAKEN: "Someone else is using this counter. Choose another one.",
   COUNTER_BUSY: "Finish with the current customer first.",

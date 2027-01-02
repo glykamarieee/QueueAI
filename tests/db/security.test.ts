@@ -12,8 +12,8 @@ describe("the database as a whole", () => {
   it("signed-out visitors can call only the public functions", async () => {
     expect(names(await admin(`select distinct proname n from pg_proc where pronamespace = 'public'::regnamespace and has_function_privilege('anon', oid, 'execute')
       and not exists (select 1 from pg_depend d where d.objid = pg_proc.oid and d.deptype = 'e') order by 1`))).toEqual([
-      "appointment_slots", "branch_public", "busy_hours", "cancel_ticket", "display_board", "drop_push", "has_public_knowledge", "invitation_preview", "join_queue", "log_assistant",
-      "priority_options", "public_directory", "public_organizations", "save_push", "search_knowledge", "service_public", "submit_feedback", "ticket_public"])
+      "appointment_slots", "branch_public", "busy_hours", "cancel_ticket", "display_board", "drop_push", "has_public_knowledge", "invitation_preview", "join_queue", "log_assistant", "more_time",
+      "priority_options", "public_directory", "public_organizations", "save_push", "search_knowledge", "send_message", "service_public", "set_away", "submit_feedback", "ticket_public"])
   })
   it("signed-out visitors can read only the platform announcement", async () => {
     expect(names(await admin(`select relname n from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'v')

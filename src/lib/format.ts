@@ -17,13 +17,19 @@ export function waitRange(e: Estimate): string {
   return low === high ? `About ${high} min` : `${low} to ${high} min`
 }
 export const waitBasis = (e: Estimate) => [
-  e.basis === "history" ? `Based on the last ${e.sample} visits.` : "Based on the typical visit length set by the branch, because there are too few past visits.",
+  e.basis === "learned" ? `Predicted from what ${e.sample} past visits here have taught Ducq.` : e.basis === "history" ? `Based on the last ${e.sample} visits.` : "Based on the typical visit length set by the branch, because there are too few past visits.",
   e.open_counters === 0 ? "No counter is open yet, so the wait may be longer." : "",
 ].filter(Boolean).join(" ")
 
 export const time = (iso: string, timeZone?: string) => new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit", timeZone }).format(new Date(iso))
 export const dateTime = (iso: string, timeZone?: string) =>
   new Intl.DateTimeFormat("en", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone }).format(new Date(iso))
+/** The time on the clock when the turn should come, such as "2:35 to 2:50 PM". Null when no counter is open, because then nobody can know. */
+export function turnTime(e: Estimate, asOf: string, timeZone?: string): string | null {
+  if (e.open_counters === 0) return null
+  const at = (s: number) => time(new Date(Date.parse(asOf) + s * 1000).toISOString(), timeZone), low = at(e.low), high = at(e.high)
+  return low === high ? low : low.slice(-2) === high.slice(-2) ? `${low.slice(0, -3)} to ${high}` : `${low} to ${high}`
+}
 /** Calendar date in a timezone, as YYYY-MM-DD. */
 export const dayIn = (timeZone: string, at = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at)
 export const dayLabel = (day: string, options: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "numeric" }) =>

@@ -7,6 +7,7 @@ For anyone who wants to know what Ducq calculates, from which data, and how far 
 | Feature | Method | A language model? |
 |---|---|---|
 | Wait estimate | Queue formula with recent service times | No |
+| Turn-time prediction | A small regression model per service that learns from its own finished visits | No |
 | Visits per hour forecast | Weighted average of the same weekday | No |
 | Counters to consider, what-if simulator | Simulation, 60 to 200 runs | No |
 | Queue health, congestion warning | Fixed point rules and a one-hour simulation | No |
@@ -14,7 +15,7 @@ For anyone who wants to know what Ducq calculates, from which data, and how far 
 | Suggestions in Reports | Fixed rules, each shown with its number | No |
 | Feedback topics | Matching words | No |
 | Finding a service, suggested counter | Matching words, then the shorter wait; people waiting that no open counter serves | No |
-| Help button, questions about Ducq | Matching words choose one of 17 fixed answers (`src/lib/help.ts`) | No |
+| Help button, questions about Ducq | Matching words choose one of 19 fixed answers (`src/lib/help.ts`) | No |
 | Assistant, words | Text search in the organization's documents | No |
 | Assistant, meaning | gte-small, a small open model that compares meaning and writes nothing | Yes, for searching only |
 | Team questions about queues | Fixed patterns choose one of 6 read-only lookups. With Ollama, a model may choose when no pattern fits | Yes, optional |
@@ -30,6 +31,19 @@ The website says this too. Nothing is presented as AI when it is a calculation, 
 - **Checks:** the estimate given when joining is stored with the ticket. Planning compares it with the real wait, shows how often the range was right, compares it with simply multiplying people ahead by the setting, and compares the last 7 days with the whole period to show drift.
 
 Studies of real-time delay estimates found that using the length of the line works well when nobody gives up, and less well when many people leave ([Ibrahim and Whitt, 2009](https://pubsonline.informs.org/doi/fpi/10.1287/msom.1080.0223)). Expect weaker estimates at places where many people cancel.
+
+## Turn-time prediction
+
+- **What it is:** one small machine learning model per service (ridge regression). It learns the difference between what the formula said and how long people really waited. It runs inside the database, costs nothing and sends no data out.
+- **What it looks at:** the formula's minutes, people ahead, the hour of the day and weekend or weekday. No personal details.
+- **Learning:** from up to 1,000 visits in the last 180 days, once a service has 100. It learns again after every 25 finished visits. Visits where the customer asked for more time are left out.
+- **Checking:** it learns from the older 80% and is tested on the newest 20%. It is used only while it is at least 5% closer than the formula. If not, the formula stays. Planning shows both errors for every service.
+- **Range:** taken from how far off it was on the newest visits, so about 8 of 10 waits should fall inside.
+- **Limits:** it cannot know about things it has not seen, such as a sudden staff shortage. In a simulated clinic its error was less than a third of the formula's. Real places will differ, and no real place has enough visits yet.
+
+## Errands
+
+The "Head back" alert is a fixed rule, not AI: it is sent when the early end of the prediction, minus half a visit, is within the minutes the customer chose. It is checked each time the line moves.
 
 ## Forecast
 

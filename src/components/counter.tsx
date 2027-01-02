@@ -10,7 +10,7 @@ import { DayAppointments } from "./day-appointments"
 import { Scanner } from "./scan"
 import { Badge, Empty, Field, Input, LIST, Notice, Panel, Select, cn } from "./ui"
 
-const COLUMNS = "id, label, status, priority, priority_category_id, source, service_id, branch_id, counter_id, customer_name, note, sort_at, created_at, called_at, started_at, call_count"
+const COLUMNS = "id, label, status, priority, priority_category_id, source, service_id, branch_id, counter_id, customer_name, note, sort_at, created_at, called_at, started_at, call_count, away_minutes, head_back_notified"
 type State = { tickets: Ticket[]; counters: Counter[]; services: Service[]; at: number }
 async function load(branch: string): Promise<State> {
   const db = createClient()
@@ -87,7 +87,7 @@ function Desk({ branch, branches, categories, userId, manager, org, timeZone }: 
           <ModalButton variant="secondary" label={<><ScanLine className="size-4" aria-hidden />Scan</>} title="Scan a ticket">{(close) => <Scanner found={(token) => { close(); void lookUp(token) }} />}</ModalButton></form>
         {waiting.length + held.length === 0 ? <Empty title="Nobody is waiting" /> : listed.length === 0 ? <Empty title="No waiting ticket matches">Press Enter to check finished tickets too, or clear the search to see everyone.</Empty> : <ul className={LIST}>{listed.map((t) => <li key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <span className="w-20 text-xl font-extrabold tabular-nums">{t.label}</span><span className="min-w-32 flex-1"><span className="block font-semibold">{name(t.service_id)}{t.customer_name && `, ${t.customer_name}`}</span><span className="block text-sm text-soft">Waiting {duration((at - Date.parse(t.created_at)) / 1000).toLowerCase()}{group(t) && (t.priority === "standard" ? `. Asked for priority: ${group(t)}` : `. ${group(t)}`)}</span></span>
-          {t.priority !== "standard" && <Badge tone="info">{PRIORITY[t.priority]}</Badge>}{t.status === "paused" && <Badge>On hold</Badge>}
+          {t.priority !== "standard" && <Badge tone="info">{PRIORITY[t.priority]}</Badge>}{t.status === "paused" && <Badge>On hold</Badge>}{t.status === "waiting" && t.away_minutes != null && <Badge tone={t.head_back_notified ? "info" : "neutral"}>{t.head_back_notified ? "Heading back" : `Away, needs ${t.away_minutes} min`}</Badge>}
           {t.status === "paused" ? <ActionButton size="sm" variant="secondary" action={act(t.id, "resume", `${t.label} is back in the queue`)} onDone={refresh}>Resume</ActionButton>
             : <ModalButton size="sm" variant="quiet" label="Options" aria-label={`Options for ${t.label}`} title={`Ticket ${t.label}`}>{(close) => { const done = () => { close(); refresh() }; return <div className="space-y-6">
               {t.priority === "standard" && group(t) && <div><p className="mb-3">This customer asked for priority as <strong>{group(t)}</strong>. Confirm only after checking in person.</p><ActionButton action={act(t.id, "priority", `${t.label} moved to the priority lane`)} onDone={done}>Confirm priority</ActionButton></div>}

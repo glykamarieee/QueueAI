@@ -3,7 +3,7 @@ import { BellRing } from "lucide-react"
 import { Duck } from "@/components/brand"
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { time, waitBasis, waitRange } from "@/lib/format"
+import { time, turnTime, waitBasis, waitRange } from "@/lib/format"
 import { needsHomeScreen, pushSupported, turnOnPush } from "@/lib/push"
 import { attempt, call } from "@/lib/supabase/client"
 import type { TicketPublic } from "@/lib/types"
@@ -12,6 +12,7 @@ import { ActionButton, ActionForm, CopyButton, useLive } from "./client"
 import { priorityRule } from "./join-form"
 import { Qr } from "./qr"
 import { Confetti } from "./confetti"
+import { Errand } from "./errand"
 import { QueueLine, TicketCard } from "./ticket"
 import { Button, ButtonLink, Field, Notice, Panel, Textarea } from "./ui"
 
@@ -30,8 +31,9 @@ export function allowSound() { try { audio ??= new AudioContext(); void audio.re
 function next(t: TicketPublic): { title: string; body: string } {
   switch (t.status) {
     case "waiting": return t.service_paused ? { title: "This service is paused", body: "You keep your place. We will carry on when it reopens." }
+      : t.head_back ? { title: "Head back now", body: t.ahead === 0 ? "You are next." : `${t.ahead} ${t.ahead === 1 ? "person" : "people"} ahead of you.` }
       : t.ahead === 0 ? { title: "You are next", body: "Please stay close to the counters." }
-      : { title: `${t.ahead} ${t.ahead === 1 ? "person" : "people"} ahead of you`, body: t.estimate ? `${waitRange(t.estimate)}. You can wait anywhere. Keep this page open.` : "" }
+      : { title: `${t.ahead} ${t.ahead === 1 ? "person" : "people"} ahead of you`, body: t.estimate ? `${waitRange(t.estimate)}. You can wait anywhere.` : "" }
     case "called": return { title: `Go to ${t.counter ?? "the counter"}`, body: t.call_count > 1 ? "This is a repeat call. Please go now." : "It is your turn. Show this number." }
     case "serving": return { title: "You are being served", body: t.counter ? `At ${t.counter}.` : "" }
     case "paused": return { title: "Your ticket is on hold", body: "Staff will call you again. You keep your place in the queue." }
@@ -48,8 +50,8 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
   const { data, failed, refresh } = useLive(load, active ? 5 : 60, initial)
   const t = data ?? initial
   const { title, body } = next(t)
-  const now = t.status === "called"
-  const calls = `${t.status}-${t.call_count}`, seen = useRef(calls)
+  const now = t.status === "called", turn = t.status === "waiting" && !t.service_paused && t.ahead && t.estimate ? turnTime(t.estimate, t.as_of, t.timezone) : null
+  const calls = `${t.status}-${t.call_count}-${t.head_back}`, seen = useRef(calls)
   const permission = useSyncExternalStore(noChange, () => ("Notification" in window ? Notification.permission : "unsupported"), () => "unsupported")
   const canPush = useSyncExternalStore(noChange, pushSupported, () => false), iphone = useSyncExternalStore(noChange, needsHomeScreen, () => false)
   const [asked, setAsked] = useState<"" | "working" | "page" | "push">("")
@@ -65,10 +67,10 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
   useEffect(() => {
     if (seen.current === calls) return
     seen.current = calls
-    if (!now) return
+    if (!now && !t.head_back) return
     chime(); navigator.vibrate?.([200, 100, 200])
-    if ("Notification" in window && Notification.permission === "granted") void navigator.serviceWorker?.ready.then((r) => r.showNotification(`Your turn: ${t.label}`, { body: title, tag: `/t/${token}`, icon: "/icon-192.png", data: { path: `/t/${token}` } })).catch(() => {})
-  }, [calls, now, t.label, title, token])
+    if ("Notification" in window && Notification.permission === "granted") void navigator.serviceWorker?.ready.then((r) => r.showNotification(`${now ? "Your turn" : "Head back now"}: ${t.label}`, { body: title, tag: `/t/${token}`, icon: "/icon-192.png", data: { path: `/t/${token}` } })).catch(() => {})
+  }, [calls, now, t.head_back, t.label, title, token])
 
   return (
     <div className="mx-auto grid max-w-4xl items-start gap-8 md:grid-cols-[1.2fr_1fr]">
@@ -78,6 +80,7 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
           <div className="flex items-center justify-between gap-3"><div aria-live="assertive" aria-atomic className="min-w-0"><p className="text-2xl font-bold">{title}</p><p className="mt-1">{body}</p></div>{t.status === "completed" && <Duck pose="done" soon className="-my-4 w-28 shrink-0 animate-call" />}</div>
           {["waiting", "called"].includes(t.status) && !t.service_paused && <QueueLine ahead={now ? 0 : t.ahead ?? 0} now={now} />}
           {t.status === "waiting" && t.priority_requested && <p className="mt-3 rounded-control bg-signal-tint px-3 py-2 text-signal-ink">Priority requested. You are in the regular lane until staff confirm it.</p>}
+          {turn && <p className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3 rounded-control bg-brand-tint px-4 py-3"><span className="font-semibold">Your turn, predicted</span><span className="text-xl font-bold tabular-nums">{turn}</span></p>}
           {t.status === "waiting" && t.estimate && <p className="mt-3 text-sm text-soft">{waitBasis(t.estimate)}</p>}
           <p className="mt-4 text-sm text-soft">Joined at {time(t.joined_at, t.timezone)}. {failed ? "" : `Updated ${time(t.as_of, t.timezone)}.`}</p>
         </TicketCard>
@@ -90,6 +93,7 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
             {iphone && <p className="mt-1 text-sm text-soft">On iPhone, first add Ducq to your home screen from the Share menu. Then alerts also work with the page closed.</p>}
             <Button variant="secondary" className="mt-3" disabled={asked === "working"} onClick={alerts}><BellRing className="size-4" aria-hidden />Turn on sound and alert</Button></Panel>)}
         {["waiting", "paused"].includes(t.status) && (asked === "push" || asked === "page") && <Notice tone={asked === "push" ? "good" : "neutral"} role="status">{asked === "push" ? "Alerts are on. You can close this page." : "Keep this page open to get your alert."}</Notice>}
+        <Errand token={token} t={t} onDone={refresh} alertsOn={asked === "push" || permission === "granted"} beforeLeaving={() => { if (asked === "" && permission !== "unsupported" && permission !== "denied") void alerts() }} />
         {t.status === "completed" && !t.rated && <Rate token={token} done={() => { setCheer(true); refresh() }} />}
         {t.status === "completed" && t.rated && <Notice tone="good" className="relative">{cheer && <Confetti />}Thanks for your feedback.</Notice>}
         {["completed", "cancelled", "no_show"].includes(t.status) ? <ButtonLink href={`/b/${t.branch_code}`} variant="secondary">Back to {t.branch}</ButtonLink> : (

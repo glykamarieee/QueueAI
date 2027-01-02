@@ -111,7 +111,7 @@ Colors, shapes and motion are defined once in `src/app/globals.css`, with dark v
 
 ## Set up Supabase
 
-1. Back up the database, then run the files in `supabase/migrations` in order. Files 0005 to 0019 replace the old open access rules, so deploy the new site at the same time: the old one stops working with them.
+1. Back up the database, then run the files in `supabase/migrations` in order. Files 0005 to 0022 replace the old open access rules, so deploy the new site at the same time: the old one stops working with them.
 2. If an organization existed before these files, give it an owner:
    ```sql
    insert into organization_memberships (organization_id, user_id, role)

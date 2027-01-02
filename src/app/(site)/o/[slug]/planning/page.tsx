@@ -8,7 +8,7 @@ import { forecast, unusualDays, type HourCount } from "@/lib/forecast"
 import { addDays, dayIn, dayLabel, duration, hourLabel, people } from "@/lib/format"
 import { countersNeeded } from "@/lib/simulate"
 import { createClient } from "@/lib/supabase/server"
-import type { Metrics, Operation } from "@/lib/types"
+import type { Metrics, Operation, TurnModel } from "@/lib/types"
 
 export const metadata: Metadata = { title: "Planning" }
 const GOALS = [10, 15, 30, 45], one = (n: number) => Math.round(n * 10) / 10
@@ -25,8 +25,8 @@ export default async function Planning({ params, searchParams }: PageProps<"/o/[
   const scope = { p_org: org, p_branch: branch ?? null, p_service: service?.id ?? null }
   // The API returns at most 1,000 rows at a time, and 84 days hold up to 2,016.
   const page = (n: number) => db.rpc("hourly_arrivals", { ...scope, p_days: 84 }).order("day").order("hour").range(n * 1000, n * 1000 + 999)
-  const [pages, report] = await Promise.all([Promise.all([page(0), page(1), page(2)]), db.rpc("org_metrics", { ...scope, p_from: addDays(today, -27), p_to: today })])
-  const rows = pages.flatMap((p) => must<HourCount[]>(p)), f = forecast(rows, today, day), odd = unusualDays(rows, today), { accuracy: a } = must<Metrics>(report)
+  const [pages, report, learned] = await Promise.all([Promise.all([page(0), page(1), page(2)]), db.rpc("org_metrics", { ...scope, p_from: addDays(today, -27), p_to: today }), db.rpc("turn_models", { p_org: org, p_branch: branch ?? null })])
+  const rows = pages.flatMap((p) => must<HourCount[]>(p)), f = forecast(rows, today, day), odd = unusualDays(rows, today), { accuracy: a } = must<Metrics>(report), models = must<TurnModel[]>(learned)
   const weight = picked.reduce((s, o) => s + Math.max(1, o.sample), 0), mean = (k: "avg_seconds" | "sd_seconds") => (weight ? picked.reduce((s, o) => s + Number(o[k]) * Math.max(1, o.sample), 0) / weight : 300)
   const seconds = mean("avg_seconds"), sd = mean("sd_seconds"), open = Math.max(0, ...picked.map((o) => o.open_counters)), joined = picked.reduce((s, o) => s + o.joined_hour, 0)
   const staffing = f.ok ? f.hours.map((h) => ({ ...h, counters: h.n < 0.5 ? 1 : countersNeeded({ perHour: h.n, serviceSeconds: seconds, sdSeconds: sd, waiting: 0, hours: 1 }, goal * 60) })) : []
@@ -58,6 +58,9 @@ export default async function Planning({ params, searchParams }: PageProps<"/o/[
           <p>Over {a.n} visits in the last 28 days, the estimate was off by <strong>{duration(a.mae)}</strong> on average, and the real wait was inside the range we showed <strong>{Math.round(a.in_range * 100)}%</strong> of the time.{a.baseline_mae != null && ` A simple guess of people ahead times the typical visit was off by ${duration(a.baseline_mae)}.`}</p>
           {drift && <Notice tone="signal" className="mt-3">Estimates got worse in the last 7 days: off by {duration(a.recent_mae)}, up from {duration(a.earlier_mae)}. Check that staff start and complete visits on time.</Notice>}</>}
       </Panel>
+      {models.length > 0 && <Panel><h2 className="mb-2 text-xl">What Ducq has learned about turn times</h2>
+        <p className="mb-4 max-w-[70ch] text-soft">A small model for each service learns from its finished visits how long turns really take. It is tested on the newest visits, and used only while it is at least 5% closer than the formula. It needs 100 visits and learns again after every 25.</p>
+        <Table label="Turn-time models" head={["Service", "Visits", "Now using", "Model was off by", "Formula was off by"]}>{models.map((x) => <tr key={`${x.branch}${x.service}`}><td className="font-semibold">{x.service}{branches.length > 1 && <span className="block text-sm font-normal text-soft">{x.branch}</span>}</td><td>{x.visits}</td><td>{x.active ? "The model" : "The formula"}</td><td>{x.error_seconds == null ? "Not tested yet" : duration(x.error_seconds)}</td><td>{x.formula_error_seconds == null ? "Not tested yet" : duration(x.formula_error_seconds)}</td></tr>)}</Table></Panel>}
       {odd.length > 0 && <Panel><h2 className="mb-2 text-xl">Unusual days</h2><Table narrow label="Unusual days" head={["Day", "Customers", "Usual for that weekday"]}>{odd.map((d) => <tr key={d.day}><td className="font-semibold">{dayLabel(d.day)}</td><td>{d.n}</td><td>{d.usual}</td></tr>)}</Table></Panel>}
     </div></>
 }

@@ -41,6 +41,8 @@ Everything an organization owns carries `organization_id`, and all tables use ro
 | `notifications`, `favorites`, `feedback` | Customer messages with delivery result, saved places, ratings |
 | `push_devices`, `push_messages` | Devices that get alerts and alerts to send. Nobody can read these directly |
 | `support_requests` | Questions from organizations to the platform |
+| `contact_messages` | Messages from the Contact and Report pages. Only Super Admins read them |
+| `private.turn_models` | What each service has learned about its turn times, with its test results. Not readable directly |
 | `audit_logs` | Changes to settings, team, access and the platform |
 | `platform_admins`, `platform_settings` | Super Admins, sign-up switch, notice |
 
@@ -119,6 +121,9 @@ A refused call returns status 400 and a fixed code in `message`, for example `QU
 | `join_queue` | `p_code`, `p_name`, `p_category`, `p_note`, `p_source`, `p_idempotency`, `p_client` | `{token, label, existing}` |
 | `ticket_public` | `p_token` | Live state, people ahead, estimate |
 | `cancel_ticket` | `p_token` | |
+| `set_away` | `p_token`, `p_minutes` 5, 10, 20, 30 or empty | Starts an errand, or ends it when empty |
+| `more_time` | `p_token` | Lets the next few people go first. Returns how many |
+| `send_message` | `p_kind`, `p_topic`, `p_message`, `p_name`, `p_email`, `p_place`, `p_client` | Contact or report message, 5 an hour per device |
 | `submit_feedback` | `p_token`, `p_rating` 1 to 5, `p_comment` | |
 | `display_board` | `p_code` | Called and waiting numbers, no names |
 | `busy_hours` | `p_code` | Average arrivals per weekday and hour |
@@ -141,8 +146,8 @@ A refused call returns status 400 and a fixed code in `message`, for example `QU
 |---|---|
 | Counter | `open_counter`, `close_counter`, `call_next`, `ticket_action`, `find_ticket`, `set_service_paused` |
 | Appointments | `branch_appointments`, `check_in_appointment`, `mark_appointment_missed` |
-| Overview | `live_operations`, `org_metrics`, `hourly_arrivals` |
-| Priority | `priority_queue`, `review_priority` |
+| Overview | `live_operations`, `org_metrics`, `hourly_arrivals`, `turn_models` |
+| Priority | `priority_queue`, `review_priority`, `open_proof` (writes the opening to the activity log) |
 | Team | `org_members`, `create_invitation`, `revoke_invitation`, `set_member_role`, `remove_member` |
 | Setup | `create_organization`, `pending_registration`, `complete_registration`, `copy_branch`, `rotate_join_code`, `save_document`, `clear_old_customer_details` |
 

@@ -1,7 +1,6 @@
 import { BarChart3, Download, LayoutDashboard, MonitorPlay, Plus, ScreenShare, Ticket, UsersRound } from "lucide-react"
-import Link from "next/link"
 import type { CSSProperties } from "react"
-import { Duck, Wordmark } from "@/components/brand"
+import { Duck } from "@/components/brand"
 import { Line } from "@/components/home/line"
 import { Places, Steps, TwoSides } from "@/components/home/play"
 import { Qr } from "@/components/qr"
@@ -21,15 +20,12 @@ const FAQ = [
   ["Do I have to install the app?", "No. Everything works in your phone's browser. The app adds an icon on your home screen and alerts under its own name."],
   ["Does it work on iPhone?", "Yes, in Safari. To get alerts with the page closed, tap Share, then Add to Home Screen, and open Ducq from there."],
   ["How do alerts work?", "Press Turn on sound and alert on your ticket. Your phone tells you when you are close and again when you are called, with the counter number."],
+  ["Can I leave and come back?", "Yes. On your ticket, choose how long you need to come back. Your phone tells you when it is time to head back. If you are running late, you can let a few people go first and keep your number."],
+  ["How does Ducq know when it is my turn?", "It looks at the people ahead, the open counters and recent visits. Once a place has 100 finished visits, it also learns from them how long turns really take there. It is a prediction, so it is shown as a range and changes as the line moves."],
   ["What happens if I miss my turn?", "Staff can call you again or move you back in the line. If your ticket was closed, take a new one or speak to someone at the counter."],
   ["How does the priority lane work?", "Each place decides who can use it and whether it needs proof. Priority counts only after a staff member confirms it."],
   ["Who can see my details?", "Only the place you visit sees what you enter for it. You can delete your account and personal details at any time."],
   ["How do I use it at my own place?", "Register your organization, add a service and a counter, then print the QR code. You can invite your team by email."],
-] as const
-const LINKS = [
-  ["Customers", [["/explore", "Find a place"], ["/customer", "My tickets"], ["/signup", "Create account"], ["/login", "Sign in"]]],
-  ["Organizations", [["/signup/organization", "Register"], ["/#counters", "What you get"], ["/kiosk", "Open a kiosk"], ["/display", "Open a waiting room screen"]]],
-  ["Ducq", [["/#how", "How it works"], ["/#questions", "Questions"], ["/#get", "Get the app"]]],
 ] as const
 
 export default function Home() {
@@ -73,7 +69,7 @@ export default function Home() {
     <section aria-label="Where it is used" className="bg-surface py-20 md:py-28"><Places /></section>
 
     <section id="questions" className="scroll-mt-16 py-20 md:py-32"><div className={cn(wrap, "grid gap-10 md:grid-cols-[1fr_1.6fr]")}>
-      <div className="md:sticky md:top-28 md:self-start"><h2 className={big}>Good to know</h2><p className="mt-4 max-w-[20rem] text-lg text-soft">Something else? Press Ask Puddle in the corner for an answer right away.</p><Duck pose="hello" className="mt-4 w-64 max-md:hidden" /></div>
+      <div className="md:sticky md:top-28 md:self-start"><h2 className={big}>Good to know</h2><p className="mt-4 max-w-[20rem] text-lg text-soft">Something else? Press Ask Puddle in the corner, or open the Help Center.</p><ButtonLink href="/help" variant="secondary" className="mt-5">Open the Help Center</ButtonLink><Duck pose="hello" className="mt-4 w-64 max-md:hidden" /></div>
       <div className="faq divide-y divide-line border-y border-line">{FAQ.map(([q, a]) => <details key={q} name="faq" className="group"><summary className="flex min-h-[4.5rem] list-none items-center justify-between gap-4 text-xl font-semibold tracking-tight [&::-webkit-details-marker]:hidden">{q}<Plus aria-hidden className="size-6 shrink-0 text-brand-ink transition-transform duration-300 ease-settle group-open:rotate-45" /></summary><p className="max-w-[38rem] pb-6 text-lg text-soft">{a}</p></details>)}</div>
     </div></section>
 
@@ -91,9 +87,5 @@ export default function Home() {
       </div>
     </div></section>
 
-    <footer className="on-dark bg-night text-white"><div className={cn(wrap, "pb-28 pt-16 md:pb-10 md:pt-20")}>
-      <div className="grid gap-12 md:grid-cols-[1.4fr_2fr]"><div><Wordmark white className="h-16" /><p className="mt-4 max-w-[18rem] text-lg text-white/75">Get your ducks in a row.</p></div>
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">{LINKS.map(([name, links]) => <nav key={name} aria-label={name}><p className="mb-2 font-bold">{name}</p>{links.map(([h, l]) => <Link key={h} href={h} className="flex min-h-11 items-center text-white/75 transition-colors hover:text-white">{l}</Link>)}</nav>)}</div></div>
-      <p className="mt-14 border-t border-white/15 pt-6 text-white/75">Free for everyone who waits. © 2027 Ducq</p></div></footer>
   </div>
 }

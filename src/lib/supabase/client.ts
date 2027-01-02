@@ -13,7 +13,7 @@ async function refused(db: ReturnType<typeof createClient>, error: { message: st
   return explain(error)
 }
 /** After these, someone may be waiting for an alert, so ask the site to send it. It never holds up the person working. */
-const ALERTS = /^(call_next|ticket_action|change_appointment|review_priority|test_push)$/
+const ALERTS = /^(call_next|open_counter|cancel_ticket|ticket_action|change_appointment|review_priority|test_push)$/
 /** Calls a database function from the browser. The function itself checks permissions. */
 export async function call<T>(name: string, params: object = {}): Promise<T> {
   const db = createClient(), { data, error } = await db.rpc(name, params)
