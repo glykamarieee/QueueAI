@@ -35,7 +35,7 @@ Studies of real-time delay estimates found that using the length of the line wor
 ## Turn-time prediction
 
 - **What it is:** one small machine learning model per service (ridge regression). It learns the difference between what the formula said and how long people really waited. It runs inside the database, costs nothing and sends no data out.
-- **What it looks at:** the formula's minutes, people ahead, the hour of the day and weekend or weekday. No personal details.
+- **What it looks at:** the formula's minutes, people ahead, the hour of the day and weekend or weekday. For an hour with fewer than 5 past visits, it uses the nearest hour it knows. No personal details.
 - **Learning:** from up to 1,000 visits in the last 180 days, once a service has 100. It learns again after every 25 finished visits. Visits where the customer asked for more time are left out.
 - **Checking:** it learns from the older 80% and is tested on the newest 20%. It is used only while it is at least 5% closer than the formula. If not, the formula stays. Planning shows both errors for every service.
 - **Range:** taken from how far off it was on the newest visits, so about 8 of 10 waits should fall inside.

@@ -1,7 +1,7 @@
 # Ducq feature tracker
 
 <!-- progress:start -->
-**Overall progress: 97%** (260 of 269 tasks done: 260 DONE, 4 TESTING, 3 NOT STARTED, 2 IN PROGRESS)
+**Overall progress: 97%** (260 of 269 tasks done: 260 DONE, 7 TESTING, 1 NOT STARTED, 1 IN PROGRESS)
 <!-- progress:end -->
 
 **Current phase:** the new look
@@ -433,7 +433,7 @@ Figma file: https://www.figma.com/design/1wicthBp91j5P7gGwg2hwv/Queue
 | 36.10 Full testing and release of the redesign | IN PROGRESS | The first part is live. The new app and staff screens are in the last full test |
 | 36.11 Errand mode: choose 5, 10, 20 or 30 minutes away, "Head back" alert, on/off and extra minutes per organization | DONE | Live. "Head back" is sent in the app and to the device |
 | 36.12 "I need more time": let a few people go first and keep the ticket, shown to staff | DONE | Live. Three people by default, twice per ticket, set per organization |
-| 36.13 Turn-time prediction: a clock time and a range, updated as the line moves | DONE | Live. Learns from each service's own visits once it has 100. No paid AI |
+| 36.13 Turn-time prediction: a clock time and a range, updated as the line moves | TESTING | Live. A fix for hours without past visits is in the last test. Learns from each service's own visits once it has 100. No paid AI |
 | 36.14 Measure how often the prediction was right, and show it in Reports | DONE | Live. Shown in Reports and Planning, next to the plain formula |
 | 36.15 Early alerts for tickets taken without an account | DONE | Already built in migration 0016. Browser test passes |
 | 36.16 Write each opening of a priority document to the activity log | DONE | Live. Each opening by staff is in the activity log |

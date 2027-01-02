@@ -9,7 +9,7 @@ type Org = Awaited<ReturnType<typeof org>>
 const history = (o: Org, n: number, real: string) => admin(`insert into tickets (organization_id, branch_id, service_id, origin_service_id, number, label, service_day, status, source, created_at, first_called_at, started_at, finished_at, call_count, ahead_at_join, formula_seconds, predicted_seconds, predicted_low, predicted_high, baseline_seconds, prediction_basis)
   select $1, $2, $3, $3, 1000 + g, 'H', at::date, 'completed', 'kiosk', at, called, called, called + interval '300 seconds', 1, a, a * 300, a * 300, 0, 9999, a * 300, 'history' from (
     select g, a, at, at + make_interval(secs => greatest(1, (${real}) * 60)) called from (select g, 1 + g * 7 % 9 a, (1 + g * 7 % 9) * 5.0 f, 9 + g % 8 h, ((g * 37) % 11 - 5) / 5.0 noise,
-      date_trunc('day', now()) - make_interval(days => 1 + (${n} - g) / 20) + make_interval(hours => 9 + g % 8) as at from generate_series(1, ${n}) g) x) y`, [o.id, o.branch.id, o.service.id])
+      date_trunc('day', now() at time zone 'UTC') at time zone 'UTC' - make_interval(days => 1 + (${n} - g) / 20) + make_interval(hours => 9 + g % 8) as at from generate_series(1, ${n}) g) x) y`, [o.id, o.branch.id, o.service.id])
 const train = (o: Org) => admin("insert into private.turn_models (service_id) values ($1) on conflict do nothing", [o.service.id]).then(() => admin("select private.train_turns($1)", [o.service.id]))
 const openAll = (o: Org) => rpc(o.owner, "open_counter", { p_counter: o.counters[0] })
 
@@ -29,6 +29,17 @@ describe("turn-time prediction", () => {
     expect(now.estimate.low).toBeLessThanOrEqual(now.estimate.seconds)
     expect(now.estimate.high).toBeGreaterThanOrEqual(now.estimate.seconds)
     expect(await ticket(t.token)).toMatchObject({ prediction_basis: "learned", formula_seconds: now.estimate.formula })
+  })
+  it("stays sensible at hours it has never seen", async () => {
+    const o = await org()
+    await history(o, 400, "f * 1.4 + case when h in (12, 13) then f * 0.3 else 0 end + noise") // visits from 9:00 to 16:59 only
+    await train(o)
+    const rows = await admin<{ h: number; ratio: number }>(`select h, (private.turn_guess(m.weights, private.turn_inputs(20, 4, private.known_hour(timestamp '2027-01-04' + make_interval(hours => h), m.hours))) / 20)::float8 ratio
+      from generate_series(0, 23) h, private.turn_models m where m.service_id = $1 order by h`, [o.service.id])
+    expect(rows).toHaveLength(24)
+    for (const { h, ratio } of rows) { expect(ratio, `${h}:00`).toBeGreaterThan(1.25); expect(ratio, `${h}:00`).toBeLessThan(1.75) }
+    expect(await admin("select private.known_hour('2027-01-04 23:10', '{0,9}')::text late, private.known_hour('2027-01-04 08:10', '{9,10}')::text early, private.known_hour('2027-01-04 09:10', '{9}')::text known, private.known_hour('2027-01-04 03:10', null)::text untrained"))
+      .toEqual([{ late: "2027-01-04 00:30:00", early: "2027-01-04 09:30:00", known: "2027-01-04 09:10:00", untrained: "2027-01-04 03:10:00" }])
   })
   it("keeps the formula when it is already right, when visits are few, and when no counter is open", async () => {
     const right = await org(), few = await org(), closed = await org()
