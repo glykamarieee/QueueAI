@@ -47,6 +47,10 @@ export const homeFor = (a: Access): Section | null => {
   return canOpen(a, first[a.role]) ? first[a.role] : sectionsFor(a)[0] ?? null
 }
 
+/** Which welcome and guide fit this person. */
+export type GuideKind = "customer" | "staff" | "lead" | "analyst" | "platform"
+export const guideKind = (a: Access): GuideKind => (a.role === "staff" || a.role === "analyst" ? a.role : "lead")
+
 /** Choices on the sign-in page. They guide where to go first and never grant access. */
 export const LOGIN_ROLES = { customer: "Customer", staff: "Staff", manager: "Branch Manager", admin: "Organization Admin", platform: "Super Admin" } as const
 export type LoginRole = keyof typeof LOGIN_ROLES

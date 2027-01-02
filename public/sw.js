@@ -1,6 +1,6 @@
 // Shows "your turn" alerts and a friendly page when there is no connection.
 // Pages and queue data are never stored, so nothing private stays on a shared device.
-const CACHE = "queueai-offline-1", FILES = ["/offline.html", "/icon-192.png"]
+const CACHE = "queueai-offline-2", FILES = ["/offline.html", "/icon-192.png"]
 self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))) })
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("queueai-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())))
 self.addEventListener("fetch", (e) => {

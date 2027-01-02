@@ -20,8 +20,16 @@ async function check(page: Page, path: string, name: string) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${name} at ${width}`).toBeLessThanOrEqual(0)
     if (width === 320 || width === 1366) await page.screenshot({ path: `test-results/shots/${name}-${width}.png`, fullPage: true })
   }
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()
-  expect(violations.map((v) => `${v.id}: ${v.nodes[0].target} ${v.nodes[0].failureSummary}`), name).toEqual([])
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ reducedMotion: "reduce", colorScheme })
+    await expect(page.locator("html")).toHaveAttribute("data-theme", colorScheme)
+    // Colors fade for a moment after the switch. Measure what people see once it is finished.
+    await page.evaluate(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); await Promise.allSettled(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished)) })
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()
+    expect(violations.map((v) => `${v.id}: ${v.nodes[0].target} ${v.nodes[0].failureSummary}`), `${name} ${colorScheme}`).toEqual([])
+  }
+  for (const width of [390, 1366]) { await page.setViewportSize({ width, height: 900 }); await page.screenshot({ path: `test-results/shots/${name}-dark-${width}.png`, fullPage: true }) }
+  await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" })
 }
 test("public pages", async ({ page }) => { test.setTimeout(90_000); for (const p of ["login", "signup", "signup/organization", "forgot", "reset"]) await check(page, `/${p}`, p.replace("/", "-")) })
 test("pages for people in a queue", async ({ page }) => {

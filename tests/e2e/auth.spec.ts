@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { address, admin, credentials, fillPerson, login, loginAs, mailLink, member, org, PASSWORD, user } from "./helpers"
+import { address, admin, credentials, fillPerson, login, loginAs, mailLink, member, org, PASSWORD, user, pastWelcome } from "./helpers"
 
 test("customer registers, confirms the email and signs in", async ({ page }) => {
   const email = address("customer")
@@ -13,6 +13,7 @@ test("customer registers, confirms the email and signs in", async ({ page }) => 
   // The link carries on in the browser that registered.
   await page.goto("/signup"); await fillPerson(page, address()); // unrelated typing does not matter
   await page.goto(await mailLink(email))
+  await pastWelcome(page)
   await expect(page).toHaveURL(/\/customer$/)
   await page.getByRole("button", { name: "Menu" }).click()
   await page.getByRole("button", { name: "Sign out" }).click()

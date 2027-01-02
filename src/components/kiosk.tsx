@@ -8,10 +8,11 @@ import { useLive } from "./client"
 import { priorityRule } from "./join-form"
 import { Qr } from "./qr"
 import { TicketCard } from "./ticket"
+import { ThemeButton } from "./theme"
 import { Button, Notice } from "./ui"
 
 const RESET = 30
-const big = "min-h-24 rounded-panel border-2 border-edge bg-surface px-6 py-5 text-left transition-[border-color,transform] hover:border-navy active:scale-[0.99] disabled:border-line disabled:opacity-60"
+const big = "min-h-24 rounded-panel border-2 border-line bg-surface px-7 py-6 shadow-lift text-left transition-[border-color,transform] hover:border-brand-ink active:scale-[0.99] disabled:border-line disabled:opacity-60"
 /** Touch screen at the entrance. Returns to the start by itself so the next person sees nothing private. */
 export function KioskView({ initial }: { initial: BranchPublic }) {
   const { data, failed, refresh } = useLive(useCallback(() => call<BranchPublic | null>("branch_public", { p_code: initial.code }), [initial.code]), 15, initial)
@@ -33,8 +34,8 @@ export function KioskView({ initial }: { initial: BranchPublic }) {
   }
   const pick = (s: ServiceCard) => { setLeft(RESET); if (s.priority && b.categories.length) setService(s); else void join(s, null) }
   return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col px-5 py-8 text-xl sm:px-10">
-      <header className="no-print mb-8"><p className="text-2xl font-bold">{b.organization}</p><p className="text-soft">{b.name}</p></header>
+    <main className="relative isolate mx-auto flex min-h-dvh max-w-5xl flex-col px-5 py-8 text-xl sm:px-10">
+      <header className="no-print mb-8 flex items-start justify-between gap-4"><div><p className="text-2xl font-bold">{b.organization}</p><p className="text-soft">{b.name}</p></div><ThemeButton /></header>
       {error && <Notice tone="bad" role="alert" className="mb-6 text-xl">{error}</Notice>}
       {failed && <Notice tone="bad" className="mb-6 text-xl">No connection. Please ask staff for help.</Notice>}
       {ticket ? (

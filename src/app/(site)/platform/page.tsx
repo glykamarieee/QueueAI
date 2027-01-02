@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { LogTable, type Log } from "@/components/log-table"
 import { Organizations, PlatformSettings, Users, type Overview, type PlatformUser } from "@/components/platform"
 import { AnswerSupport, type SupportRequest } from "@/components/support"
-import { Button, ButtonLink, Field, Heading, Input, Panel, Table } from "@/components/ui"
+import { Button, ButtonLink, Field, Heading, Input, Panel, Stats, Table } from "@/components/ui"
 import { requirePlatformAdmin } from "@/lib/auth"
 import { must, timed } from "@/lib/data"
 import { createClient } from "@/lib/supabase/server"
@@ -17,10 +17,10 @@ export default async function Platform({ searchParams }: PageProps<"/platform">)
   const logs = tab === "audit" ? must<Log[]>(await db.from("audit_logs").select("id, actor_id, action, entity, details, created_at").like("action", "platform\\_%").order("id", { ascending: false }).limit(100)) : []
   const requests = tab === "support" ? must<SupportRequest[]>(await db.from("support_requests").select("id, organization_id, subject, message, status, reply, created_at").order("created_at", { ascending: false }).limit(100)) : []
   const settings = tab === "settings" ? must<{ organization_signup: boolean; announcement: string | null }>(await db.from("platform_settings").select("organization_signup, announcement").single()) : null
-  const stats = [["Organizations", o.organizations.length], ["Suspended", o.organizations.filter((x) => x.status === "suspended").length], ["Users", o.users], ["Tickets, 24 hours", o.tickets_day]]
+  const stats: [string, number][] = [["Organizations", o.organizations.length], ["Suspended", o.organizations.filter((x) => x.status === "suspended").length], ["Users", o.users], ["Tickets, 24 hours", o.tickets_day]]
   return <><Heading title="QueueAI platform dashboard">Customer names and tickets of organizations are not visible here.</Heading>
-    <dl className="mb-8 flex flex-wrap gap-x-10 gap-y-5 border-y border-line py-5">{stats.map(([k, v]) => <div key={k}><dt className="text-soft">{k}</dt><dd className="text-2xl font-bold tabular-nums">{v}</dd></div>)}</dl>
-    <nav aria-label="Platform" className="mb-6 flex flex-wrap gap-2">{Object.entries(TABS).map(([k, l]) => <ButtonLink key={k} size="sm" href={`/platform?tab=${k}`} variant={k === tab ? "primary" : "secondary"} aria-current={k === tab ? "page" : undefined}>{l}</ButtonLink>)}</nav>
+    <Stats rows={stats} />
+    <nav aria-label="Platform" className="mb-6 flex flex-wrap gap-2">{Object.entries(TABS).map(([k, l]) => <ButtonLink key={k} data-guide={`tab-${k}`} size="sm" href={`/platform?tab=${k}`} variant={k === tab ? "primary" : "secondary"} aria-current={k === tab ? "page" : undefined}>{l}</ButtonLink>)}</nav>
     {tab === "organizations" && <Organizations rows={o.organizations} />}
     {tab === "users" && <><form className="mb-5 flex max-w-lg items-end gap-2"><input type="hidden" name="tab" value="users" /><Field label="Name or email" className="flex-1"><Input type="search" name="q" defaultValue={text} maxLength={80} /></Field><Button type="submit" variant="secondary">Search</Button></form><Users rows={users} />{users.length === 50 && <p className="mt-3 text-soft">Showing the newest 50. Search to find others.</p>}</>}
     {tab === "support" && <AnswerSupport rows={requests} names={Object.fromEntries(o.organizations.map((x) => [x.id, x.name]))} />}

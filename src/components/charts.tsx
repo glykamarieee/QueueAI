@@ -8,11 +8,11 @@ export function Bars({ label, rows, unit }: { label: string; rows: { key: string
     <figure aria-label={label}>
       <div className="flex h-40 items-end gap-0.5 border-b border-edge" aria-hidden>{rows.map((r, i) => (
         <div key={r.key} className="group relative flex h-full min-w-0 flex-1 items-end justify-center">
-          <div className="w-full max-w-6 rounded-t bg-navy [print-color-adjust:exact] transition-colors group-hover:bg-navy-deep" style={{ height: `${(r.n / max) * 100}%` }} />
-          <div className={`pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-control bg-ink px-2.5 py-1.5 text-sm text-white group-hover:block ${i < rows.length / 4 ? "left-0" : i > (rows.length * 3) / 4 ? "right-0" : ""}`}>{r.long}: <strong>{r.n}</strong> {unit}</div>
+          <div className="w-full max-w-6 rounded-t-[6px] bg-brand [print-color-adjust:exact] transition-colors group-hover:bg-brand-deep" style={{ height: `${(r.n / max) * 100}%` }} />
+          <div className={`pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-control bg-pop px-2.5 py-1.5 text-sm text-white group-hover:block ${i < rows.length / 4 ? "left-0" : i > (rows.length * 3) / 4 ? "right-0" : ""}`}>{r.long}: <strong>{r.n}</strong> {unit}</div>
         </div>))}</div>
       <div className="mt-1 flex gap-0.5 text-sm text-soft" aria-hidden>{rows.map((r, i) => <span key={r.key} className={`min-w-0 flex-1 overflow-visible whitespace-nowrap ${every === 1 ? "text-center" : ""}`}>{i % every === 0 ? r.short : ""}</span>)}</div>
-      <details className="mt-3"><summary className="font-semibold text-navy">Show as a table</summary><Table narrow label={label} head={["", unit]}>{rows.map((r) => <tr key={r.key}><td>{r.long}</td><td>{r.n}</td></tr>)}</Table></details>
+      <details className="mt-3"><summary className="font-semibold text-brand-ink">Show as a table</summary><Table narrow label={label} head={["", unit]}>{rows.map((r) => <tr key={r.key}><td>{r.long}</td><td>{r.n}</td></tr>)}</Table></details>
     </figure>
   )
 }

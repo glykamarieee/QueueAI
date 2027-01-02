@@ -12,7 +12,7 @@ export function ServiceFinder({ services, open }: { services: ServiceCard[]; ope
     <div className="mb-4">
       <Field label="Not sure which service you need?" hint="Type what you came to do, such as pay a bill."><Input type="search" value={need} onChange={(e) => setNeed(e.target.value)} maxLength={120} autoComplete="off" /></Field>
       <div role="status" aria-label="Suggested services">{typed && (found.length === 0 ? <p className="mt-3 text-soft">No service matches those words. Try another word, or ask staff at the branch.</p>
-        : <ul className="mt-3 space-y-2">{found.map(({ service: s, why }) => <li key={s.code} className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-navy-tint px-4 py-3"><span><span className="block font-bold">{s.name}</span><span className="block text-sm">{why}. {!s.paused && !s.full && (s.waiting ? `${s.waiting} waiting, ${waitRange(s.estimate).toLowerCase()}.` : "No one waiting.")}</span></span>
+        : <ul className="mt-3 space-y-2">{found.map(({ service: s, why }) => <li key={s.code} className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-brand-tint px-4 py-3"><span><span className="block font-bold">{s.name}</span><span className="block text-sm">{why}. {!s.paused && !s.full && (s.waiting ? `${s.waiting} waiting, ${waitRange(s.estimate).toLowerCase()}.` : "No one waiting.")}</span></span>
           {open && !s.paused && !s.full && <ButtonLink href={`/j/${s.code}`} size="sm" className="min-h-11" aria-label={`Join ${s.name}, suggested`}>Join</ButtonLink>}</li>)}</ul>)}</div>
     </div>
   )

@@ -8,7 +8,7 @@ export type SupportRequest = { id: string; organization_id: string; subject: str
 const LABEL = { open: "Waiting for a reply", answered: "Answered", closed: "Closed" }, TONE = { open: "signal", answered: "good", closed: "neutral" } as const
 const Item = ({ r, from, children }: { r: SupportRequest; from?: string; children?: React.ReactNode }) => (
   <li className="py-4"><div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{r.subject}</p><p className="text-sm text-soft">{from && `${from}, `}{dateTime(r.created_at)}</p></div><Badge tone={TONE[r.status]}>{LABEL[r.status]}</Badge></div>
-    <p className="mt-2 whitespace-pre-line break-words">{r.message}</p>{r.reply && <p className="mt-3 whitespace-pre-line break-words rounded-control bg-paper px-3 py-2"><span className="font-semibold">Reply: </span>{r.reply}</p>}{children}</li>)
+    <p className="mt-2 whitespace-pre-line break-words">{r.message}</p>{r.reply && <p className="mt-3 whitespace-pre-line break-words rounded-control bg-sunken px-4 py-3"><span className="font-semibold">Reply: </span>{r.reply}</p>}{children}</li>)
 
 export function AskSupport({ org, rows }: { org: string; rows: SupportRequest[] }) {
   const saved = useSaved()

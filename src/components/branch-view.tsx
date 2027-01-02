@@ -22,7 +22,7 @@ export function BranchView({ initial, busy, signedIn, answers }: { initial: Bran
   return (
     <>
       <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div><h1 className="text-3xl">{b.organization}</h1><p className="mt-1 text-lg">{b.name}{b.address && <span className="text-soft">, {b.address}</span>}</p>{b.description && <p className="mt-3 max-w-[65ch] text-soft">{b.description}</p>}</div>
+        <div><h1 className="title">{b.organization}</h1><p className="mt-1 text-lg">{b.name}{b.address && <span className="text-soft">, {b.address}</span>}</p>{b.description && <p className="mt-3 max-w-[65ch] text-soft">{b.description}</p>}</div>
         <div className="flex items-center gap-3"><Badge tone={b.open ? "good" : "neutral"} className="text-base">{b.open ? "Open now" : "Closed now"}</Badge>
           {signedIn && <ActionButton variant="secondary" size="sm" aria-pressed={b.saved} onDone={refresh} action={() => attempt("set_favorite", { p_code: b.code, p_saved: !b.saved }, b.saved ? "Removed from saved places" : "Saved")}><Bookmark className="size-4" fill={b.saved ? "currentColor" : "none"} aria-hidden />{b.saved ? "Saved" : "Save place"}</ActionButton>}</div>
       </header>
@@ -32,7 +32,7 @@ export function BranchView({ initial, busy, signedIn, answers }: { initial: Bran
         <section aria-labelledby="services"><h2 id="services" className="mb-3 text-xl">Services</h2>
           {b.services.length > 2 && <ServiceFinder services={b.services} open={b.open} />}
           {b.services.length === 0 ? <Empty title="No services yet">This branch has not added any services.</Empty> : (
-            <ul className="divide-y divide-line rounded-panel border border-line bg-surface">{b.services.map((s) => (
+            <ul className="divide-y divide-line rounded-panel border border-line/70 bg-surface shadow-lift">{b.services.map((s) => (
               <li key={s.code} className="grid gap-4 p-5 sm:grid-cols-[1fr_auto] sm:items-center">
                 <div><h3 className="text-lg">{s.name}</h3>{s.description && <p className="text-soft">{s.description}</p>}
                   <p className="mt-2 font-semibold">{s.paused ? "Paused" : s.full ? "Queue is full" : s.waiting === 0 ? "No one waiting" : `${s.waiting} waiting, ${waitRange(s.estimate).toLowerCase()}`}</p>
@@ -50,7 +50,7 @@ export function BranchView({ initial, busy, signedIn, answers }: { initial: Bran
             {b.holidays.length > 0 && <div className="mt-4 border-t border-line pt-3"><h3 className="text-base">Closed on</h3><ul>{b.holidays.map((h) => <li key={h.day}>{dayLabel(h.day)}: {h.name}</li>)}</ul></div>}
             <p className="mt-3 text-sm text-soft">Times are local to the branch ({b.timezone.replaceAll("_", " ")}).</p></Panel>
           <VisitPlanner rows={busy} hours={b.hours} today={weekday} hour={hour} />
-          <p className="text-sm text-soft">No smartphone? Ask staff at the branch to add you to the queue. <Link className="font-semibold text-navy underline" href={`/kiosk/${b.code}`}>Open the large-button screen</Link></p>
+          <p className="text-sm text-soft">No smartphone? Ask staff at the branch to add you to the queue. <Link className="font-semibold text-brand-ink underline" href={`/kiosk/${b.code}`}>Open the large-button screen</Link></p>
         </div>
       </div>
     </>

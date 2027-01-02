@@ -54,7 +54,7 @@ function ServiceForm({ s, branch, close }: { s?: Service; branch: Branch; close:
     <Check name="transfer" defaultChecked={s?.allow_transfer_in ?? true} label="Accept transfers from other services" />{s && <Check name="active" defaultChecked={s.is_active} label="Offer this service" />}</ActionForm>
 }
 export function Services({ branch, rows }: { branch: Branch; rows: Service[] }) {
-  return <Panel>{title("Services", <ModalButton size="sm" variant="secondary" label="Add service" title="Add a service">{(close) => <ServiceForm branch={branch} close={close} />}</ModalButton>)}
+  return <Panel>{title("Services", <ModalButton data-guide="add-service" size="sm" variant="secondary" label="Add service" title="Add a service">{(close) => <ServiceForm branch={branch} close={close} />}</ModalButton>)}
     {rows.length ? <ul className="divide-y divide-line">{rows.map((s) => <li key={s.id} className="flex items-center justify-between gap-3 py-3"><span><span className="font-semibold">{s.name}</span><span className="block text-sm text-soft">Tickets {s.prefix}-001, about {s.default_minutes} min each</span></span><span className="flex items-center gap-2">{!s.is_active && <Badge>Off</Badge>}<ModalButton size="sm" variant="quiet" label="Edit" aria-label={`Edit ${s.name}`} title={s.name}>{(close) => <ServiceForm key={JSON.stringify(s)} s={s} branch={branch} close={close} />}</ModalButton></span></li>)}</ul> : <Empty title="No services yet" />}</Panel>
 }
 function CounterForm({ c, branch, services, staff, close }: { c?: Counter; branch: Branch; services: Service[]; staff: Member[]; close: () => void }) {

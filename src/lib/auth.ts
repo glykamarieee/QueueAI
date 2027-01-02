@@ -1,5 +1,6 @@
 import "server-only"
 import { notFound, redirect } from "next/navigation"
+import { cookies } from "next/headers"
 import { cache } from "react"
 import { canOpen, workspacePath, type Access, type Section } from "./roles"
 import { createClient } from "./supabase/server"
@@ -10,11 +11,11 @@ export const getUser = cache(async () => {
   const { data } = await supabase.auth.getClaims()
   return data ? { id: data.claims.sub, email: String(data.claims.email ?? "") } : null
 })
-export type Profile = { first_name: string | null; last_name: string | null; full_name: string | null; phone: string | null; country: string | null; status: "active" | "suspended"; notify_in_app: boolean; notify_near: boolean; notify_appointments: boolean; home_organization_id: string | null }
+export type Profile = { first_name: string | null; last_name: string | null; full_name: string | null; phone: string | null; country: string | null; status: "active" | "suspended"; notify_in_app: boolean; notify_near: boolean; notify_appointments: boolean; home_organization_id: string | null; welcome: "done" | "skipped" | null }
 export const getProfile = cache(async (): Promise<Profile | null> => {
   const user = await getUser()
   if (!user) return null
-  const { data, error } = await (await createClient()).from("profiles").select("first_name, last_name, full_name, phone, country, status, notify_in_app, notify_near, notify_appointments, home_organization_id").eq("id", user.id).maybeSingle()
+  const { data, error } = await (await createClient()).from("profiles").select("first_name, last_name, full_name, phone, country, status, notify_in_app, notify_near, notify_appointments, home_organization_id, welcome").eq("id", user.id).maybeSingle()
   if (error) throw new Error(error.message)
   return data
 })
@@ -23,6 +24,17 @@ export async function requireUser(next: string) {
   const user = (await getUser()) ?? redirect(`/login?next=${encodeURIComponent(next)}`)
   if ((await getProfile())?.status !== "active") redirect("/login?problem=suspended")
   return user
+}
+
+/** True until this person has finished or skipped the welcome. If saving it failed, the cookie set by the welcome
+ *  still remembers for this session, and the answer is saved now instead. */
+export async function needsWelcome() {
+  const [user, profile, jar] = await Promise.all([getUser(), getProfile(), cookies()])
+  if (!user || !profile || profile.welcome) return false
+  const [id, how] = jar.get("welcome")?.value.split(".") ?? []
+  if (id !== user.id || (how !== "done" && how !== "skipped")) return true
+  await (await createClient()).from("profiles").update({ welcome: how }).eq("id", user.id)
+  return false
 }
 
 export type Membership = Access & { organization: Organization; branch: { name: string } | null }

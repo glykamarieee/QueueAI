@@ -9,7 +9,8 @@ import type { TicketPublic } from "@/lib/types"
 import { ActionButton, ActionForm, CopyButton, useLive } from "./client"
 import { priorityRule } from "./join-form"
 import { Qr } from "./qr"
-import { TicketCard } from "./ticket"
+import { Confetti } from "./confetti"
+import { QueueLine, TicketCard } from "./ticket"
 import { Button, ButtonLink, Field, Notice, Panel, Textarea } from "./ui"
 
 let audio: AudioContext | undefined
@@ -57,6 +58,7 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
     setAsked(allowed === "granted" && canPush && (await turnOnPush(token)).ok ? "push" : "page")
   }
 
+  const [cheer, setCheer] = useState(false)
   useEffect(() => { document.title = now ? `Your turn: ${t.label}` : t.status === "waiting" ? `${t.ahead} ahead: ${t.label}` : `${t.label} | QueueAI` }, [now, t.label, t.status, t.ahead])
   useEffect(() => {
     if (seen.current === calls) return
@@ -68,10 +70,11 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
 
   return (
     <div className="mx-auto grid max-w-4xl items-start gap-8 md:grid-cols-[1.2fr_1fr]">
-      <div>
+      <div className="min-w-0">
         <h1 className="sr-only">Your ticket {t.label}</h1>
-        <TicketCard label={t.label} place={`${t.organization}, ${t.branch}`} service={t.service} now={now} className={now ? "animate-call" : ""}>
+        <TicketCard label={t.label} place={`${t.organization}, ${t.branch}`} service={t.service} now={now} done={t.status === "completed"} className={now ? "animate-call" : "animate-print"}>
           <div aria-live="assertive" aria-atomic><p className="text-2xl font-bold">{title}</p><p className="mt-1">{body}</p></div>
+          {["waiting", "called"].includes(t.status) && !t.service_paused && <QueueLine ahead={now ? 0 : t.ahead ?? 0} now={now} />}
           {t.status === "waiting" && t.priority_requested && <p className="mt-3 rounded-control bg-signal-tint px-3 py-2 text-signal-ink">Priority requested. You are in the regular lane until staff confirm it.</p>}
           {t.status === "waiting" && t.estimate && <p className="mt-3 text-sm text-soft">{waitBasis(t.estimate)}</p>}
           <p className="mt-4 text-sm text-soft">Joined at {time(t.joined_at, t.timezone)}. {failed ? "" : `Updated ${time(t.as_of, t.timezone)}.`}</p>
@@ -85,14 +88,14 @@ export function LiveTicket({ token, initial }: { token: string; initial: TicketP
             {iphone && <p className="mt-1 text-sm text-soft">On iPhone, first add QueueAI to your home screen from the Share menu. Then alerts also work with the page closed.</p>}
             <Button variant="secondary" className="mt-3" disabled={asked === "working"} onClick={alerts}><BellRing className="size-4" aria-hidden />Turn on sound and alert</Button></Panel>)}
         {["waiting", "paused"].includes(t.status) && (asked === "push" || asked === "page") && <Notice tone={asked === "push" ? "good" : "neutral"} role="status">{asked === "push" ? "Alerts are on. You can close this page." : "Keep this page open to get your alert."}</Notice>}
-        {t.status === "completed" && !t.rated && <Rate token={token} done={refresh} />}
-        {t.status === "completed" && t.rated && <Notice tone="good">Thanks for your feedback.</Notice>}
+        {t.status === "completed" && !t.rated && <Rate token={token} done={() => { setCheer(true); refresh() }} />}
+        {t.status === "completed" && t.rated && <Notice tone="good" className="relative">{cheer && <Confetti />}Thanks for your feedback.</Notice>}
         {["completed", "cancelled", "no_show"].includes(t.status) ? <ButtonLink href={`/b/${t.branch_code}`} variant="secondary">Back to {t.branch}</ButtonLink> : (
           <Panel><h2 className="text-lg">Show or share this ticket</h2><p className="mt-1 text-soft">Staff can scan this code. Anyone with the link can follow or cancel the ticket, so share it only with people you trust.</p>
             <Qr path={`/t/${token}`} label={`QR code for ticket ${t.label}`} className="my-3 size-40" />
             <div className="flex flex-wrap gap-2"><CopyButton size="sm" text={typeof window === "undefined" ? "" : location.origin + `/t/${token}`} />
               {t.status !== "serving" && <ActionButton size="sm" variant="danger" onDone={refresh} action={() => attempt("cancel_ticket", { p_token: token }, "Ticket cancelled")} confirm={{ title: `Cancel ticket ${t.label}?`, body: "You will lose your place in the queue. This cannot be undone.", yes: "Cancel ticket" }}>Cancel ticket</ActionButton>}</div></Panel>)}
-        {t.status === "waiting" && t.priority_enabled && <p className="text-sm text-soft">{priorityRule(t.priority_ratio)} <Link href={`/b/${t.branch_code}`} className="font-semibold text-navy underline">Branch details</Link></p>}
+        {t.status === "waiting" && t.priority_enabled && <p className="text-sm text-soft">{priorityRule(t.priority_ratio)} <Link href={`/b/${t.branch_code}`} className="font-semibold text-brand-ink underline">Branch details</Link></p>}
       </div>
     </div>
   )
@@ -102,7 +105,7 @@ function Rate({ token, done }: { token: string; done: () => void }) {
   return (
     <Panel><h2 className="mb-3 text-lg">How was your visit?</h2>
       <ActionForm submit="Send feedback" onDone={done} action={(f) => f.get("rating") ? attempt("submit_feedback", { p_token: token, p_rating: Number(f.get("rating")), p_comment: f.get("comment") }, "Feedback sent") : Promise.resolve({ ok: false, error: "Choose a rating from 1 to 5." })}>
-        <fieldset><legend className="mb-2 font-semibold">Rating, 5 is best</legend><div className="grid grid-cols-5 gap-2">{[1, 2, 3, 4, 5].map((n) => <label key={n} className="grid min-h-12 cursor-pointer place-items-center rounded-control border border-edge text-lg font-bold has-checked:border-navy has-checked:bg-navy has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-navy"><input type="radio" name="rating" value={n} className="sr-only" />{n}</label>)}</div></fieldset>
+        <fieldset><legend className="mb-2 font-semibold">Rating, 5 is best</legend><div className="grid grid-cols-5 gap-2">{[1, 2, 3, 4, 5].map((n) => <label key={n} className="grid min-h-12 cursor-pointer place-items-center rounded-control border border-line bg-sunken transition-colors text-lg font-bold has-checked:border-brand-ink has-checked:bg-brand has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-ink"><input type="radio" name="rating" value={n} className="sr-only" />{n}</label>)}</div></fieldset>
         <Field label="Comment (optional)"><Textarea name="comment" maxLength={1000} /></Field>
       </ActionForm></Panel>
   )

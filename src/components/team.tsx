@@ -19,7 +19,7 @@ function RoleFields({ branches, owner, role: first = "staff", branch }: { branch
 }
 export function InviteButton({ org, branches, owner }: Props) {
   const [sent, setSent] = useState<{ email: string; link: string } | null>(null), saved = useSaved()
-  return <ModalButton label="Invite Employee" title="Invite Employee">{(close) => sent ? (
+  return <ModalButton data-guide="invite" label="Invite Employee" title="Invite Employee">{(close) => sent ? (
     <div className="animate-enter"><p>The invitation for <strong className="break-all">{sent.email}</strong> is ready. Send them this link. It works once, only for this email address, for 7 days.</p>
       <Input readOnly value={sent.link} aria-label="Invitation link" className="mt-4 text-sm" onFocus={(e) => e.target.select()} />
       <p className="mt-2 text-sm text-soft">For safety the link is shown only now. If it gets lost, invite them again.</p>

@@ -32,10 +32,10 @@ export function JoinForm({ service, viaQr }: { service: ServicePublic; viaQr: bo
 function Lane({ service }: { service: ServicePublic }) {
   const [lane, setLane] = useState("regular"), [id, setId] = useState("")
   const picked = service.categories.find((c) => c.id === id)
-  const option = "flex min-h-12 cursor-pointer items-center gap-3 rounded-control border border-edge px-4 font-semibold transition-colors has-checked:border-navy has-checked:bg-navy-tint"
+  const option = "flex min-h-12 cursor-pointer items-center gap-3 rounded-control border border-line bg-sunken px-4 font-semibold transition-colors has-checked:border-brand-ink has-checked:bg-brand-tint"
   return (
     <fieldset className="space-y-3"><legend className="mb-1.5 font-semibold">Queue Lane Type</legend>
-      <div className="grid gap-2 sm:grid-cols-2">{[["regular", "Regular Lane"], ["priority", "Priority Lane"]].map(([v, l]) => <label key={v} className={option}><input type="radio" name="lane" value={v} checked={lane === v} onChange={() => setLane(v)} className="size-4 accent-navy" />{l}</label>)}</div>
+      <div className="grid gap-2 sm:grid-cols-2">{[["regular", "Regular Lane"], ["priority", "Priority Lane"]].map(([v, l]) => <label key={v} className={option}><input type="radio" name="lane" value={v} checked={lane === v} onChange={() => setLane(v)} className="size-4 accent-brand" />{l}</label>)}</div>
       {lane === "priority" && <div className="animate-enter space-y-3"><Field label="Priority Type"><Select name="category" value={id} onChange={(e) => setId(e.target.value)} required><option value="" disabled>Choose a group</option>{service.categories.map((c) => <option key={c.id} value={c.id}>{c.name}{c.approved ? " (approved)" : ""}</option>)}</Select></Field>
         {picked && (picked.approved ? <Notice tone="good">Approved. Your ticket goes to the priority lane.</Notice>
           : <Notice tone="signal">Not verified yet, so your ticket starts in the regular lane. Staff can confirm it when you arrive, or <Link href={`/customer/priority?place=${service.code}`} className="font-semibold underline">ask for approval online</Link>.</Notice>)}</div>}

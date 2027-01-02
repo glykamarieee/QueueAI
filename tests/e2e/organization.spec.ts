@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { address, admin, credentials, fillPerson, login, mailLink, member, org, user } from "./helpers"
+import { address, admin, credentials, fillPerson, login, mailLink, member, org, user, pastWelcome } from "./helpers"
 
 test("owner registers an organization, invites staff, and the staff member starts serving", async ({ page, browser, isMobile }) => {
   test.setTimeout(90_000)
@@ -18,6 +18,7 @@ test("owner registers an organization, invites staff, and the staff member start
   await expect(page.getByRole("heading", { name: `Finish setting up ${name}` })).toBeVisible()
   await page.getByLabel("Start from").selectOption({ label: "Clinic" })
   await page.getByRole("button", { name: "Create workspace" }).click()
+  await pastWelcome(page)
   await expect(page.getByRole("heading", { name: "Organization owner dashboard" })).toBeVisible()
   await expect(page.getByText("Your workspace is ready")).toBeVisible()
   const slug = page.url().split("/")[4]
@@ -45,6 +46,7 @@ test("owner registers an organization, invites staff, and the staff member start
   await expect(p.getByRole("heading", { name: "Check your email" })).toBeVisible() // the link needs what this reply stores
   await p.goto(await mailLink(staff))
   await p.getByRole("button", { name: "Accept invitation" }).click()
+  await pastWelcome(p)
   await expect(p.getByRole("heading", { name: "Staff dashboard" })).toBeVisible()
   await expect(p.getByRole("navigation", { name: "Workspace" }).getByRole("link")).toHaveText(["Counter"])
 

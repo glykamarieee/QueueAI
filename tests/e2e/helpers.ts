@@ -13,6 +13,11 @@ export async function mailLink(to: string): Promise<string> {
   await expect.poll(async () => { const all = (await (await fetch("http://localhost:54341/test/outbox")).json()) as { to: string; link: string }[]; link = all.filter((m) => m.to === to).at(-1)?.link ?? ""; return link }).not.toBe("")
   return link
 }
+/** New people see the welcome once. Most tests only need to get past it. */
+export async function pastWelcome(page: Page) {
+  await expect(page).toHaveURL(/\/welcome/)
+  await page.getByRole("button", { name: "Skip", exact: true }).click()
+}
 /** Gives a user made directly in the database a password, and returns their email. */
 export async function credentials(id: string) { return (await admin<{ email: string }>("update auth.users set password = $1 where id = $2 returning email", [hash(PASSWORD), id]))[0].email }
 export async function login(page: Page, email: string, role = "Customer", path = "/login") {

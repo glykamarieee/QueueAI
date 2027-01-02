@@ -4,6 +4,22 @@ import { ask, type Answer } from "@/app/actions/knowledge"
 import { ModalButton } from "./client"
 import { Button, Field, Input, Notice } from "./ui"
 
+/** One answer: an error, live numbers, a written answer with its sources, or the matching parts of the documents. */
+export const Reply = ({ result, chat }: { result: Answer & { question: string }; /** The chat already shows the question. */ chat?: boolean }) => (
+  !result.ok ? <Notice tone="bad">{result.error}</Notice>
+    : result.facts ? <div><p className="text-lg font-bold">{result.facts.title}</p>
+      {result.facts.rows.length > 0 && <dl className="mt-2 divide-y divide-line">{result.facts.rows.map(([k, v]) => <div key={k} className="flex flex-wrap justify-between gap-x-4 py-2"><dt className="text-soft">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>}
+      {result.facts.note && <p className="mt-2">{result.facts.note}</p>}<p className="mt-2 text-sm text-soft">Read from your live queue data just now.</p></div>
+    : result.sources.length === 0
+    ? <Notice tone="neutral">Nothing about this was found in the documents. Please ask a staff member.</Notice>
+    : <div className="space-y-3">
+      {!chat && <p className="font-semibold">{result.question}</p>}
+      {result.answer ? <><p className="whitespace-pre-line">{result.answer}</p><p className="text-sm text-soft">Written by an AI model from the sources below. Check them before you rely on it.</p></>
+        : <p className="text-sm text-soft">These parts of the documents match your question.</p>}
+      <ul className="space-y-2">{result.sources.map((s, i) => <li key={i}><details open={!result.answer && i === 0} className="rounded-control border border-line px-4 py-3"><summary className="cursor-pointer font-semibold">{s.title}</summary><p className="mt-2 whitespace-pre-line break-words">{s.content}</p></details></li>)}</ul>
+    </div>
+)
+
 /** Answers from the organization's own documents and always shows where the answer comes from. */
 export function Ask({ place, hint }: { place: { code: string } | { org: string }; hint: string }) {
   const [pending, start] = useTransition()
@@ -19,18 +35,7 @@ export function Ask({ place, hint }: { place: { code: string } | { org: string }
         <Button type="submit" variant="secondary" disabled={pending}>{pending ? "Looking…" : "Ask"}</Button>
       </form>
       <div aria-live="polite" className="mt-4">
-        {result && !pending && (!result.ok ? <Notice tone="bad">{result.error}</Notice>
-          : result.facts ? <div><p className="text-lg font-bold">{result.facts.title}</p>
-            {result.facts.rows.length > 0 && <dl className="mt-2 divide-y divide-line">{result.facts.rows.map(([k, v]) => <div key={k} className="flex flex-wrap justify-between gap-x-4 py-2"><dt className="text-soft">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>}
-            {result.facts.note && <p className="mt-2">{result.facts.note}</p>}<p className="mt-2 text-sm text-soft">Read from your live queue data just now.</p></div>
-          : result.sources.length === 0
-          ? <Notice tone="neutral">Nothing about this was found in the documents. Please ask a staff member.</Notice>
-          : <div className="space-y-3">
-            <p className="font-semibold">{result.question}</p>
-            {result.answer ? <><p className="whitespace-pre-line">{result.answer}</p><p className="text-sm text-soft">Written by an AI model from the sources below. Check them before you rely on it.</p></>
-              : <p className="text-sm text-soft">These parts of the documents match your question.</p>}
-            <ul className="space-y-2">{result.sources.map((s, i) => <li key={i}><details open={!result.answer && i === 0} className="rounded-control border border-line px-4 py-3"><summary className="cursor-pointer font-semibold">{s.title}</summary><p className="mt-2 whitespace-pre-line break-words">{s.content}</p></details></li>)}</ul>
-          </div>)}
+        {result && !pending && <Reply result={result} />}
       </div>
     </div>
   )

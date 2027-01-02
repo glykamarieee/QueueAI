@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 import { join } from "../db/helpers"
-import { address, admin, credentials, fillPerson, loginAs, mailLink, member, org, user } from "./helpers"
+import { address, admin, credentials, fillPerson, loginAs, mailLink, member, org, user, pastWelcome } from "./helpers"
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true })
 const dialog = (page: Page) => page.getByRole("dialog")
@@ -76,7 +76,7 @@ test("a new customer can ask for the confirmation email again, and the newest li
   const first = await mailLink(email)
   await button(page, "Send again").click()
   await expect.poll(() => mailLink(email)).not.toBe(first)
-  await page.goto(await mailLink(email)); await expect(page).toHaveURL(/customer/)
+  await page.goto(await mailLink(email)); await pastWelcome(page); await expect(page).toHaveURL(/customer$/)
 })
 
 test("someone signed in with the wrong account can switch from the invitation page", async ({ page }) => {

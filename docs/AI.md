@@ -14,6 +14,7 @@ For anyone who wants to know what QueueAI calculates, from which data, and how f
 | Suggestions in Reports | Fixed rules, each shown with its number | No |
 | Feedback topics | Matching words | No |
 | Finding a service, suggested counter | Matching words, then the shorter wait; people waiting that no open counter serves | No |
+| Helper robot, questions about QueueAI | Matching words choose one of 17 fixed answers (`src/lib/help.ts`) | No |
 | Assistant, words | Text search in the organization's documents | No |
 | Assistant, meaning | gte-small, a small open model that compares meaning and writes nothing | Yes, for searching only |
 | Team questions about queues | Fixed patterns choose one of 6 read-only lookups. With Ollama, a model may choose when no pattern fits | Yes, optional |

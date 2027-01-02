@@ -25,7 +25,7 @@ Everything an organization owns carries `organization_id`, and all tables use ro
 
 | Table | Holds |
 |---|---|
-| `profiles` | One row per account: name, contact, status, notification choices |
+| `profiles` | One row per account: name, contact, status, notification choices, and whether the welcome and guide were finished or skipped |
 | `organizations` | Name, industry, time zone, status, retention days, early-notice setting |
 | `organization_memberships` | Who works where, role, optional branch limit, withheld permissions |
 | `role_permissions` | What each role may do |

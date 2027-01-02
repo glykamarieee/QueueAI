@@ -24,7 +24,7 @@ export function OnboardingForm({ pending, countries }: { pending: Registration |
       f.set("services", JSON.stringify(list.map((s) => ({ name: s.name, prefix: s.prefix, minutes: s.minutes, appointments: s.appointments }))))
       return createWorkspace(!!pending, f)
     }}>
-      {pending ? <dl className="grid gap-x-6 gap-y-2 rounded-control bg-paper p-4 sm:grid-cols-2"><div><dt className="text-sm text-soft">Organization</dt><dd className="font-semibold">{pending.name}</dd></div><div><dt className="text-sm text-soft">Industry</dt><dd className="font-semibold">{INDUSTRIES[pending.industry as keyof typeof INDUSTRIES] ?? "Other"}</dd></div></dl>
+      {pending ? <dl className="grid gap-x-6 gap-y-2 rounded-control bg-sunken p-4 sm:grid-cols-2"><div><dt className="text-sm text-soft">Organization</dt><dd className="font-semibold">{pending.name}</dd></div><div><dt className="text-sm text-soft">Industry</dt><dd className="font-semibold">{INDUSTRIES[pending.industry as keyof typeof INDUSTRIES] ?? "Other"}</dd></div></dl>
         : <div onChange={(e) => { const t = e.target as unknown as HTMLSelectElement; if (t.name === "industry") load(t.value) }}><OrganizationFields countries={countries} /></div>}
       <fieldset><legend className="text-lg font-bold">Your services</legend><p className="mb-3 text-soft">Each service has its own queue. The prefix starts every ticket number, such as A-001. You can change all of this later.</p>
         {options.length > 1 && <Field label="Start from" className="mb-4"><Select value={template} onChange={(e) => load(industry, e.target.value)}>{options.map(([k, t]) => <option key={k} value={k}>{t.label}</option>)}</Select></Field>}

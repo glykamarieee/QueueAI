@@ -14,7 +14,7 @@ export function Poster({ organization, items, current, back }: { organization: s
   const show = (id: string) => router.replace(`?for=${id}`), field = useEarlyChoice<HTMLSelectElement>(current.id, show)
   async function download() {
     const a = document.createElement("a")
-    a.href = await QRCode.toDataURL(location.origin + current.path, { width: 1200, margin: 2, errorCorrectionLevel: "M", color: { dark: "#20262d" } })
+    a.href = await QRCode.toDataURL(location.origin + current.path, { width: 1200, margin: 2, errorCorrectionLevel: "M", color: { dark: "#0e1b33" } })
     a.download = `queueai-${current.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "code"}.png`
     a.click()
   }
@@ -24,7 +24,7 @@ export function Poster({ organization, items, current, back }: { organization: s
       <PrintButton /><Button variant="secondary" onClick={download}>Download QR code</Button><ButtonLink variant="quiet" href={back}>Back</ButtonLink></div></div>
     <main className="mx-auto flex max-w-3xl flex-col items-center px-6 py-10 text-center">
       <p className="text-3xl font-bold">{organization}</p><h1 className="mt-2 text-5xl leading-tight text-balance">{current.heading}</h1>
-      <Qr key={current.path} path={current.path} label={`QR code for ${current.name}`} className="my-8 size-80 max-w-full" />
+      <Qr key={current.path} path={current.path} label={`QR code for ${current.name}`} className="my-8 size-80 max-w-full rounded-panel" />
       <ol className="w-full max-w-md list-decimal space-y-2 pl-6 text-left text-2xl">{current.steps.map((s) => <li key={s}>{s}</li>)}</ol>
       <p className="mt-8 text-xl">No smartphone? Ask our staff for a ticket.</p><p className="mt-2 break-all text-lg text-soft">{host + current.path}</p>
     </main></>

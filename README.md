@@ -99,9 +99,19 @@ Print a poster for a branch, a service or the whole organization under Branches 
 
 Owners, admins, managers and analysts see expected customers per hour, how many counters to consider, a what-if simulator, how accurate past wait estimates were, and unusual days. Forecasts need 21 days and 100 visits of history. They are suggestions and never change a queue. The dashboard warns when a queue needs attention. Customers see usually quieter hours on the branch page. Reports can be exported as CSV or Excel, or saved as a PDF from the print window.
 
+## First steps for new people
+
+- **Welcome.** After the first sign-in, people see four short steps that fit their role. They can skip them. It is remembered on the account, so it never returns on another device, and links to a queue, ticket or invitation always open first. It can be watched again from the Account page.
+- **Guide.** "Show me around", or Replay guide in the menu, points at the real buttons. Nothing can be changed while it is open, and it uses a practice ticket.
+- **Helper.** The robot in the corner answers from fixed texts about QueueAI, from a place's public documents on that place's pages, and from live numbers inside a workspace. See `docs/AI.md`.
+
+## Look and pictures
+
+Colors, shapes and motion are defined once in `src/app/globals.css`, with dark values beside the light ones. People choose System, Light or Dark in the menu. The 3D scenes are in `src/three` and load only where they are shown. Without 3D, or with reduced motion, still pictures are used instead. After changing a scene or the logo, run `npm run dev -- -p 3200` and then `node scripts/stills.mjs` and `node scripts/brand.mjs`.
+
 ## Set up Supabase
 
-1. Back up the database, then run the files in `supabase/migrations` in order. Files 0005 to 0018 replace the old open access rules, so deploy the new site at the same time: the old one stops working with them.
+1. Back up the database, then run the files in `supabase/migrations` in order. Files 0005 to 0019 replace the old open access rules, so deploy the new site at the same time: the old one stops working with them.
 2. If an organization existed before these files, give it an owner:
    ```sql
    insert into organization_memberships (organization_id, user_id, role)
@@ -121,7 +131,7 @@ Owners, admins, managers and analysts see expected customers per hour, how many 
 | `npm run typecheck`, `npm run lint` | Types and code rules |
 | `npm run test:unit` | Calculations and rules |
 | `npm run test:db` | Migrations, access rules, attempts from other organizations and the queue on a real Postgres |
-| `npm run test:e2e` | A production build in Microsoft Edge: sign-in, registration, roles, priority, assistant, planning, the full visit from joining to feedback, kiosk, display, appointments, ticket scanning, posters, every settings screen, lost connections, layout at 8 widths and accessibility |
+| `npm run test:e2e` | A production build in Microsoft Edge: sign-in, registration, roles, priority, assistant, planning, the full visit from joining to feedback, the welcome, guide and helper for every role, light and dark mode, the home page with and without motion, kiosk, display, appointments, ticket scanning, posters, every settings screen, lost connections, layout at 8 widths and accessibility |
 
 The local stack imitates Supabase sign-in, email and file storage. The file access rules are the real ones, but the Supabase services themselves are not part of these tests.
 

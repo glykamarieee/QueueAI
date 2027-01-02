@@ -1,13 +1,13 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 94%** (222 of 236 tasks done: 222 DONE, 5 TESTING, 7 IN PROGRESS, 2 NOT STARTED)
+**Overall progress: 93%** (227 of 244 tasks done: 227 DONE, 7 TESTING, 7 IN PROGRESS, 3 NOT STARTED)
 <!-- progress:end -->
 
-**Current phase:** 1 of 3, finishing the system
-**Current task:** Release of alerts, search by meaning, smart routing and the team assistant. Then the redesign with onboarding, guide and 3D robot, then the Android APK
+**Current phase:** 2 of 3, the redesign
+**Current task:** Full testing of the redesign, then release. After that the Android APK
 
-Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras.
+Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras, section 33 is the sign-in specification, and section 34 is the redesign and the Android app.
 
 Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owner), ON HOLD, TESTING, BLOCKED, NEEDS REVISION, DONE (built and verified).
 `npm run progress` recalculates the percentage, which is DONE items divided by all items.
@@ -190,7 +190,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 14.5 Proactive congestion alerts | DONE | Needs attention notice, refreshed every 10 seconds |
 | 14.6 Fairness monitoring | DONE | Fairness between lanes in Reports |
 | 14.7 Customer visit planner: quieter times to come | DONE | Plan your visit on the branch page: pick a day, see quieter hours |
-| 14.8 Intelligent routing to a suitable service or counter | TESTING | Service finder and suggested counter. Tests written |
+| 14.8 Intelligent routing to a suitable service or counter | DONE | Tested on desktop and phone sizes, live |
 | 14.9 Feedback sentiment and topics | DONE | Comment topics and latest comments in Reports |
 | 14.10 Improvement suggestions based on measured data | DONE | Suggestions in Reports from measured data |
 | 14.11 Experimental features labeled | DONE | Simulator has an Experimental label |
@@ -201,13 +201,13 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 15.1 Upload PDF, DOCX and TXT with safe validation | DONE | File type is checked from its contents, 4 MB limit |
 | 15.2 Text extraction and chunking | DONE | Read with free libraries, tested with real PDF, Word and text files |
 | 15.3 Search with source citations | DONE | Matching passages with their document title |
-| 15.4 Embeddings with pgvector | TESTING | gte-small and pgvector. Tested locally, not live yet |
+| 15.4 Embeddings with pgvector | DONE | Live: related 0.827, unrelated 0.720. Word search is the fallback |
 | 15.5 Delete and re-index documents | DONE | Delete and replace on the Assistant page |
 | 15.6 Customer assistant | DONE | On the branch page, public documents only |
 | 15.7 Organization knowledge assistant | DONE | On the Assistant page and the counter |
 | 15.8 Local open model through Ollama, optional | DONE | Tried with gpt-oss:20b: 6 of 6 questions handled correctly |
 | 15.9 Honest fallback to search results when no model is available | DONE | Shows search results, or says nothing was found |
-| 15.10 Agents with limited read-only tools, structured output and audit log | TESTING | 6 read-only lookups with log. Tests written |
+| 15.10 Agents with limited read-only tools, structured output and audit log | DONE | Database and browser tests pass, live |
 | 15.11 Prompt-injection and cross-tenant tests | DONE | Fake instructions, invented sources and other organizations are covered |
 | 15.12 Assistant rate limits | DONE | 15 questions a minute per person, 120 per organization |
 
@@ -227,10 +227,10 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 |---|---|---|
 | 17.1 In-app notifications | DONE | List, unread count and mark as read tested in the browser |
 | 17.2 Browser notifications while the app is open | DONE | Pop-up when called, tested in the browser. The missing worker file is now there |
-| 17.3 PWA push notifications | TESTING | Works without an account too. Not tried on a real phone yet |
+| 17.3 PWA push notifications | TESTING | Live and tested with a stand-in alert service. Still to try on a real phone |
 | 17.4 Email through a verified free provider | DONE | Owner confirmed the message arrived |
 | 17.5 Preferences | DONE | Turn, almost my turn, and appointments. Database and browser tests pass |
-| 17.6 Delivery status and in-app fallback | TESTING | Shown under the bell, message always stays in the app |
+| 17.6 Delivery status and in-app fallback | DONE | Database and browser tests pass, live |
 
 ## 18. Analytics and exports
 | Item | Status | Notes |
@@ -345,7 +345,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 29. Definition of done
 | Item | Status | Notes |
 |---|---|---|
-| 29.1 All 11 release checks confirmed | NOT STARTED |  |
+| 29.1 All 11 release checks confirmed | DONE | Checked for release fbb8d14: 197 unit and database tests, 93 browser tests, no secrets, no runtime errors. Repeated after the redesign |
 
 ## 30. Final report
 | Item | Status | Notes |
@@ -362,7 +362,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 | 32.5 Step-by-step setup checklist for new organizations | DONE | Database and browser tests pass |
 | 32.6 Copy a branch setup to a new branch | DONE | Tested in the browser on desktop and phone |
 
-## 33. Sign-in, registration and role access (current focus)
+## 33. Sign-in, registration and role access
 The 18 acceptance tests from the owner's specification are 33.9 to 33.26.
 | Item | Status | Notes |
 |---|---|---|
@@ -392,3 +392,15 @@ The 18 acceptance tests from the owner's specification are 33.9 to 33.26.
 | 33.24 Several memberships are handled | DONE | Database and browser tests pass |
 | 33.25 Typed addresses do not bypass permissions | DONE | Database and browser tests pass |
 | 33.26 Works on mobile and desktop | DONE | Database and browser tests pass |
+
+## 34. Redesign, first steps and Android app
+| Item | Status | Notes |
+|---|---|---|
+| 34.1 Light and dark mode on every page | TESTING | Built, full check running |
+| 34.2 Scroll-driven 3D home page | TESTING | Built, full check running |
+| 34.3 Welcome shown once, for each role | TESTING | Built, full check running |
+| 34.4 Interactive guide for each role, with replay | TESTING | Built, full check running |
+| 34.5 3D robot helper with chat | TESTING | Built, full check running |
+| 34.6 App icons and share picture | TESTING | Built, full check running |
+| 34.7 Redesign live | NOT STARTED |  |
+| 34.8 Android app (APK) | NOT STARTED |  |

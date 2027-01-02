@@ -18,6 +18,7 @@ export default async function Account() {
     <DeviceAlerts />
     <Panel><h2 className="text-xl">Priority lane</h2><p className="mb-4 mt-2 text-soft">Ask an organization to confirm that you can use its priority lane.</p><ButtonLink href="/customer/priority" variant="secondary">Priority requests</ButtonLink></Panel>
     <Panel><h2 className="mb-1 text-xl">Password</h2><p className="mb-4 text-soft">Changing it signs out your other devices.</p><PasswordForm /></Panel>
+    <Panel><h2 className="text-xl">Getting started</h2><p className="mb-4 mt-2 text-soft">See the short introduction again, or replay the guide from the menu.</p><ButtonLink href="/welcome?again=1&next=/account" variant="secondary">Watch the introduction</ButtonLink></Panel>
     <Panel><h2 className="text-xl">Delete account</h2><p className="mb-4 mt-2 text-soft">Removes your sign-in, name, notifications, saved places, appointments, priority requests and proof documents. Past tickets stay in the branch&apos;s statistics without your name. This cannot be undone.</p>
       <ActionForm action={deleteAccount} submit="Delete my account" variant="danger"><Field label="Type DELETE to confirm"><Input name="confirm" autoComplete="off" required /></Field></ActionForm></Panel></div></div>
 }

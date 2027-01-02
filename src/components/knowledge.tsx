@@ -18,7 +18,7 @@ export const AddDocument = ({ org }: { org: string }) => <ModalButton label="Add
 export function Documents({ org, rows }: { org: string; rows: Doc[] }) {
   const saved = useSaved()
   if (!rows.length) return <Empty title="No documents yet">Add things people often ask about, such as requirements, fees and opening rules.</Empty>
-  return <ul className="divide-y divide-line rounded-panel border border-line bg-surface">{rows.map((d) => <li key={d.id} className="grid gap-3 p-5 md:grid-cols-[1fr_auto] md:items-center">
+  return <ul className="divide-y divide-line rounded-panel border border-line/70 bg-surface shadow-lift">{rows.map((d) => <li key={d.id} className="grid gap-3 p-5 md:grid-cols-[1fr_auto] md:items-center">
     <div className="min-w-0"><h3 className="break-words text-lg">{d.title}</h3><div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-soft"><Badge tone={d.is_public ? "good" : "neutral"}>{d.is_public ? "Customers and team" : "Team only"}</Badge><span>{d.characters.toLocaleString("en")} characters</span></div></div>
     <div className="flex flex-wrap gap-2">
       <ActionButton size="sm" variant="secondary" onDone={saved} aria-label={`${d.is_public ? "Hide from" : "Show to"} customers: ${d.title}`} action={() => save((db) => db.from("knowledge_documents").update({ is_public: !d.is_public }).eq("id", d.id).select("id"), d.is_public ? "Only your team can see it now" : "Customers can see it now")}>{d.is_public ? "Hide from customers" : "Show to customers"}</ActionButton>

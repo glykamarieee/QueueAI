@@ -25,8 +25,8 @@ export function Notifications({ userId }: { userId: string }) {
   const unread = data?.filter((n) => !n.read_at).length ?? 0
   const read = async () => { await createClient().from("notifications").update({ read_at: new Date().toISOString() }).is("read_at", null); refresh() }
   return (
-    <Menu onOpen={refresh} name={`Notifications, ${unread} unread`} label={<span className="relative"><Bell className="size-5" />{unread > 0 && <span className="absolute -right-2 -top-2 grid min-w-4.5 place-items-center rounded-full bg-signal px-1 text-xs font-bold leading-4.5 text-ink">{unread}</span>}</span>}>
-      <div className="flex min-h-11 items-center justify-between px-3"><p className="font-bold">Notifications</p>{unread > 0 && <button onClick={read} className="min-h-9 px-1 text-sm font-semibold text-navy underline">Mark all read</button>}</div>
+    <Menu guide="bell" onOpen={refresh} name={`Notifications, ${unread} unread`} label={<span className="relative"><Bell className="size-5" />{unread > 0 && <span className="absolute -right-2 -top-2 grid min-w-4.5 place-items-center rounded-full bg-signal px-1 text-xs font-bold leading-4.5 text-on-signal">{unread}</span>}</span>}>
+      <div className="flex min-h-11 items-center justify-between px-3"><p className="font-bold">Notifications</p>{unread > 0 && <button onClick={read} className="min-h-9 px-1 text-sm font-semibold text-brand-ink underline">Mark all read</button>}</div>
       {failed && !data && <p className="px-3 pb-3 text-sm text-bad">Notifications could not load. Trying again.</p>}
       {data?.length === 0 && <p className="px-3 pb-3 text-sm text-soft">Nothing yet. You will see it here when your turn is close.</p>}
       <ul className="max-h-80 overflow-y-auto">{data?.map((n) => (

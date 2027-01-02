@@ -11,7 +11,7 @@ import type { Result } from "@/lib/types"
 import { ActionButton, ActionForm } from "./client"
 import { Field, Input, Notice, Select, Textarea, cn } from "./ui"
 
-const link = "font-semibold text-navy underline underline-offset-2 hover:text-navy-deep"
+const link = "font-semibold text-brand-ink underline underline-offset-2 hover:text-brand-ink"
 const query = (next?: string) => (next ? `?next=${encodeURIComponent(next)}` : "")
 const zone = (form: FormData) => { form.set("timezone", Intl.DateTimeFormat().resolvedOptions().timeZone); return form }
 
@@ -80,7 +80,7 @@ function OrganizationPicker() {
     <div><label htmlFor={id} className="mb-1.5 block font-semibold">Organization / Institution (Optional)</label>
       <div className="relative"><Search className="pointer-events-none absolute left-3 top-3 size-5 text-soft" aria-hidden /><Input id={id} type="search" value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" placeholder="Search for an organization" maxLength={80} className="pl-10" /></div>
       {q.length >= 2 && found.q === q && <ul aria-label="Matching organizations" className="mt-1 animate-enter overflow-hidden rounded-control border border-line bg-surface">
-        {found.rows.map((o) => <li key={o.id}><button type="button" onClick={() => setPicked(o)} className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-paper"><span className="font-semibold">{o.name}</span><span className="text-sm text-soft">{INDUSTRIES[o.industry as keyof typeof INDUSTRIES] ?? "Other"}</span></button></li>)}
+        {found.rows.map((o) => <li key={o.id}><button type="button" onClick={() => setPicked(o)} className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-sunken/60"><span className="font-semibold">{o.name}</span><span className="text-sm text-soft">{INDUSTRIES[o.industry as keyof typeof INDUSTRIES] ?? "Other"}</span></button></li>)}
         {!found.rows.length && <li className="px-3 py-2.5 text-soft">No match. You can leave this empty.</li>}</ul>}
       <p className="mt-1.5 text-sm text-soft">You can use QueueAI with any organization. This is only a shortcut.</p></div>
   )

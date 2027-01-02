@@ -102,13 +102,13 @@ export async function createWorkspace(pending: boolean, form: FormData): Promise
     reply = await db.rpc("create_organization", { p_name: d.name, p_industry: d.industry, p_timezone: d.timezone, p_branch: "Main branch", p_services: s.data, p_phone: d.phone, p_country: d.country, p_address: d.address })
   }
   if (reply.error) return { ok: false, error: explain(reply.error) }
-  redirect(reply.data ? `/o/${reply.data}/dashboard?welcome=1` : "/start")
+  redirect(reply.data ? `/welcome?next=${encodeURIComponent(`/o/${reply.data}/dashboard?welcome=1`)}` : "/start")
 }
 
 export async function acceptInvitation(token: string): Promise<Result> {
   const { data, error } = await (await createClient()).rpc("accept_invitation", { p_token: token })
   if (error) return { ok: false, error: explain(error) }
-  redirect(`/o/${data}`)
+  redirect(`/welcome?next=${encodeURIComponent(`/o/${data}`)}`)
 }
 
 export async function signOut() {

@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr"
 import { NextResponse, type NextRequest } from "next/server"
 
-const PRIVATE = /^\/(customer|account|onboarding|platform|start|proof|o|staff|admin|analytics|book|poster)(\/|$)/
+const PRIVATE = /^\/(customer|account|onboarding|platform|start|proof|o|staff|admin|analytics|book|poster|welcome)(\/|$)/
 
 /** Keeps the session fresh and sends signed-out visitors to sign in. Roles are checked again on each page and in the database. */
 export async function proxy(request: NextRequest) {

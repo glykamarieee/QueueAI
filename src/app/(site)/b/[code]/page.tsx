@@ -13,5 +13,5 @@ export default async function BranchPage({ params }: PageProps<"/b/[code]">) {
   const [branch, busy, user, answers] = await Promise.all([db.rpc("branch_public", { p_code: code }), db.rpc("busy_hours", { p_code: code }), getUser(), db.rpc("has_public_knowledge", { p_code: code })])
   const data = must<BranchPublic | null>(branch)
   if (!data) notFound()
-  return <BranchView initial={data} busy={must(busy)} signedIn={!!user} answers={answers.data === true} />
+  return <div data-place={code}><BranchView initial={data} busy={must(busy)} signedIn={!!user} answers={answers.data === true} /></div>
 }

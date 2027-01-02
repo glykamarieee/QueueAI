@@ -28,8 +28,9 @@ export async function rpc<T = unknown>(user: User, name: string, params: Record<
   const rows = await as<{ v: T }>(user, `select ${name}(${keys.map((k, i) => `${k} => $${i + 1}`).join(", ")}) v`, Object.values(params))
   return rows[0]?.v
 }
-export async function user(name = "Person") {
+export async function user(name = "Person", fresh = false) {
   const [{ id }] = await admin<{ id: string }>("insert into auth.users (email, raw_user_meta_data, email_confirmed_at) values ($1, $2, now()) returning id", [`${randomUUID()}@example.test`, { full_name: name }])
+  if (!fresh) await admin("update profiles set welcome = 'done' where id = $1", [id]) // as if they had seen the welcome
   return id
 }
 export async function org(services: object[] = [{ name: "General", prefix: "G", minutes: 5 }]) {

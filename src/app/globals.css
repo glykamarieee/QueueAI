@@ -1,65 +1,175 @@
 @import "tailwindcss";
 
+/* Names say what a color is for. Dark mode swaps the values below, so components never mention a theme. */
 @theme {
-  --font-sans: var(--font-overpass), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
 
-  --color-paper: #f5f5f2;
+  --color-paper: #f4f7fc;
   --color-surface: #ffffff;
-  --color-sunken: #ebebe6;
-  --color-ink: #20262d;
-  --color-soft: #58616b;
-  --color-line: #d9dad4;
-  --color-edge: #858c93;
-  --color-navy: #1f3a5f;
-  --color-navy-deep: #152a47;
-  --color-navy-tint: #e6ecf4;
-  --color-signal: #f6b93b;
-  --color-signal-tint: #fdf1d3;
-  --color-signal-ink: #6b4700;
-  --color-good: #1d6b45;
-  --color-good-tint: #e0f0e7;
-  --color-bad: #a8281e;
-  --color-bad-tint: #fae7e4;
+  --color-sunken: #eaf0f8;
+  --color-ink: #0e1b33;
+  --color-soft: #51607a;
+  --color-line: #dde5f0;
+  --color-edge: #7d8ba3;
+  --color-brand: #2460f5;
+  --color-brand-deep: #1a4ccb;
+  --color-brand-ink: #1d50d6;
+  --color-brand-tint: #e3ecff;
+  --color-signal: #ffb020;
+  --color-on-signal: #2b1b00;
+  --color-signal-tint: #fff0cf;
+  --color-signal-ink: #6f4300;
+  --color-good: #0b6b4a;
+  --color-good-tint: #d9f5e8;
+  --color-bad: #b3262e;
+  --color-bad-fill: #b3262e;
+  --color-bad-tint: #ffe5e3;
+  --color-pop: #0e1b33;
+  --color-sky-high: #8fbcff;
+  --color-sky-low: #f4f7fc;
 
-  --radius-control: 6px;
-  --radius-panel: 10px;
-  --shadow-lift: 0 1px 2px rgb(32 38 45 / 0.06), 0 8px 24px -12px rgb(32 38 45 / 0.22);
-  --shadow-float: 0 24px 60px -20px rgb(32 38 45 / 0.45);
+  --radius-control: 14px;
+  --radius-panel: 24px;
+  --shadow-lift: 0 1px 2px rgb(18 42 92 / 0.05), 0 12px 32px -16px rgb(18 42 92 / 0.2);
+  --shadow-float: 0 2px 6px rgb(18 42 92 / 0.08), 0 28px 64px -20px rgb(18 42 92 / 0.4);
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-enter: enter 180ms var(--ease-settle);
+  --ease-spring: linear(0, 0.36 12%, 0.86 27%, 1.06 39%, 1.05 52%, 0.99 71%, 1);
+  --animate-enter: enter 220ms var(--ease-settle);
+  --animate-sheet: sheet 320ms var(--ease-settle);
   --animate-call: call 600ms var(--ease-settle);
+  --animate-print: print-out 700ms var(--ease-settle);
   --animate-pulse-soft: pulse-soft 1.4s ease-in-out infinite;
+  --animate-hover: hover-bob 4s ease-in-out infinite;
 
-  @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes enter { from { opacity: 0; transform: translateY(6px) scale(0.985); } }
+  @keyframes sheet { from { transform: translateY(40%); opacity: 0; } }
   @keyframes call { 0% { transform: scale(0.94); } 55% { transform: scale(1.03); } 100% { transform: scale(1); } }
+  @keyframes print-out { from { transform: translateY(-28px); clip-path: inset(100% -40px -40px); } to { clip-path: inset(-40px); } }
   @keyframes pulse-soft { 50% { opacity: 0.5; } }
+  @keyframes hover-bob { 50% { transform: translateY(-5px); } }
 }
 
-@layer base {
-  html { background: var(--color-paper); color: var(--color-ink); -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
-  body { min-height: 100dvh; font-size: 1rem; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
-  h1, h2, h3 { line-height: 1.15; font-weight: 700; text-wrap: balance; letter-spacing: -0.015em; }
-  button, [role="button"], summary, label:has(input[type="checkbox"]), select { cursor: pointer; }
-  :disabled { cursor: not-allowed; }
-  :focus-visible { outline: 3px solid var(--color-navy); outline-offset: 2px; border-radius: 4px; }
-  .on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-signal); }
-  dialog { margin: auto; color: inherit; }
-  dialog::backdrop { background: rgb(21 27 34 / 0.5); }
-  dialog[open], dialog[open]::backdrop { animation: enter 180ms var(--ease-settle); }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after, ::backdrop { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+/* Paper always prints white, so dark values apply on screens only. */
+@media not print {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-paper: #0a1224;
+    --color-surface: #121d35;
+    --color-sunken: #1b2946;
+    --color-ink: #eef3fc;
+    --color-soft: #a6b4cc;
+    --color-line: #26365a;
+    --color-edge: #7083a8;
+    --color-brand: #2f69f7;
+    --color-brand-deep: #2459dd;
+    --color-brand-ink: #8fb2ff;
+    --color-brand-tint: #1a3063;
+    --color-signal: #ffb93d;
+    --color-signal-tint: #3f2d0c;
+    --color-signal-ink: #ffd58a;
+    --color-good: #6fe0b1;
+    --color-good-tint: #0f3a2d;
+    --color-bad: #ff9d95;
+    --color-bad-tint: #48191f;
+    --color-pop: #24365f;
+    --color-sky-high: #1c3a7e;
+    --color-sky-low: #0a1224;
+    --shadow-lift: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 14px 32px -18px rgb(0 0 0 / 0.7);
+    --shadow-float: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 28px 64px -20px rgb(0 0 0 / 0.85);
   }
 }
 
-/* A paper ticket: a notch on each side at the tear line. */
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); color-scheme: light; -webkit-text-size-adjust: 100%; scroll-padding-top: 6rem; }
+  body { min-height: 100dvh; font-size: 1rem; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
+  h1, h2, h3 { line-height: 1.12; font-weight: 700; text-wrap: balance; letter-spacing: -0.025em; }
+  h1 { font-weight: 750; letter-spacing: -0.035em; }
+  button, [role="button"], summary, label:has(input[type="checkbox"]), select { cursor: pointer; }
+  :disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--color-brand-ink); outline-offset: 2px; border-radius: 6px; }
+  @media (width < 48rem) { .on-dark-phone :focus-visible { outline-color: var(--color-signal); } }
+  .on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--color-signal); }
+  ::selection { background: var(--color-brand); color: #fff; }
+  dialog { margin: auto; color: inherit; }
+  dialog::backdrop { background: rgb(8 16 36 / 0.55); }
+  dialog[open] { animation: enter 220ms var(--ease-settle); }
+  dialog[open]::backdrop { animation: veil 220ms ease-out; }
+  @media (width < 40rem) {
+    dialog.sheet { margin: auto 0 0; width: 100%; max-width: 100%; border-radius: 28px 28px 0 0; }
+    dialog.sheet[open] { animation: sheet 320ms var(--ease-settle); }
+  }
+  @keyframes veil { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after, ::backdrop { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+  }
+}
+
+/* The theme change spreads out from the button that was pressed. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* A soft sky behind the website, sign-in and welcome pages. The cloud picture is made by scripts/clouds.mjs. */
+@utility sky {
+  background: linear-gradient(var(--color-sky-high), var(--color-sky-low));
+  &::before { content: ""; position: absolute; inset: 0; background: url("/clouds.webp") center top / max(100%, 1100px) auto no-repeat; mask: linear-gradient(#000 45%, #0000); pointer-events: none; }
+  :root[data-theme="dark"] &::before { opacity: 0.16; }
+}
+
+@utility title { font-size: clamp(2rem, 5vw, 2.75rem); }
+@utility chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%237d8ba3' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 0.8rem center; background-size: 1.2rem; background-repeat: no-repeat;
+}
+/* A checkbox that looks like a switch. It stays a real checkbox for keyboards and screen readers. */
+@utility switch {
+  appearance: none; flex: none; width: 2.9rem; height: 1.7rem; border-radius: 99px; background: var(--color-edge); position: relative; transition: background-color 200ms;
+  &::after { content: ""; position: absolute; inset: 3px auto 3px 3px; aspect-ratio: 1; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgb(8 16 36 / 0.35); transition: transform 260ms var(--ease-spring); }
+  &:checked { background: var(--color-brand); }
+  &:checked::after { transform: translateX(1.2rem); }
+  &:focus-visible { border-radius: 99px; }
+}
+
+/* A paper ticket: a notch on each side at the tear line, and a torn lower edge. */
 @utility ticket-top {
-  mask: radial-gradient(circle 9px at 0 100%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 100%, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 10px at 0 100%, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 100%, #0000 98%, #000) right / 51% 100% no-repeat;
 }
 @utility ticket-bottom {
-  mask: radial-gradient(circle 9px at 0 0, #0000 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 0, #0000 98%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle 10px at 0 0, #0000 98%, #000) left top / 51% calc(100% - 7px) no-repeat, radial-gradient(circle 10px at 100% 0, #0000 98%, #000) right top / 51% calc(100% - 7px) no-repeat, radial-gradient(circle 7px at 50% 100%, #0000 96%, #000) center bottom / 24px 8px round no-repeat;
+  mask-repeat: no-repeat, no-repeat, round no-repeat;
 }
+@utility tear { &::before { content: ""; position: absolute; inset-inline: 1.25rem; top: 0; border-top: 2px dashed var(--color-line); } }
 
 @media print {
   .no-print { display: none !important; }
   html, body { background: #fff; }
 }
+
+/* Home page. Scroll-linked where the browser supports it; otherwise everything simply shows. */
+@keyframes slide-by { to { transform: translateX(-50%); } }
+@keyframes word-in { from { opacity: 0.12; } }
+@keyframes tilt-in { from { transform: perspective(1200px) rotateX(16deg) rotateY(-20deg) scale(0.9); } }
+@keyframes sort-in { from { transform: translateY(calc(var(--from) * 4.25rem)); } }
+.sort li { transform: translateY(calc(var(--to) * 4.25rem)); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .word { animation: word-in linear both; animation-timeline: view(); animation-range: entry calc(10% + var(--i) * 22%) entry calc(90% + var(--i) * 22%); }
+    .tilt { animation: tilt-in linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    .sort { view-timeline: --sort; }
+    .sort li { animation: sort-in linear both; animation-timeline: --sort; animation-range: contain -30% contain 70%; }
+  }
+}
+
+/* The guide. Four dark sheets and four corners slide to frame an item, so only transforms move. */
+.guide { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.guide-dark { position: absolute; inset: 0; overflow: hidden; opacity: 0.62; animation: guide-dim 250ms ease-out; }
+.guide-dark i { position: absolute; background: #081024; transition: transform 380ms var(--ease-settle); }
+.guide-dark b, .guide-ring b { position: absolute; top: 0; left: 0; width: 18px; height: 18px; transform-origin: 0 0; transition: transform 380ms var(--ease-settle); }
+.guide-dark b { background: radial-gradient(circle at 100% 100%, #0000 17.5px, #081024 18px); }
+.guide-ring b { border: solid var(--color-signal); border-width: 4px 0 0 4px; border-top-left-radius: 18px; width: 26px; height: 26px; }
+.guide-ring { opacity: 0; transition: opacity 200ms; }
+.guide[data-lit] .guide-ring { opacity: 1; }
+.guide-card { position: absolute; top: 0; left: 0; width: min(23rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; pointer-events: auto; transition: transform 460ms var(--ease-spring); }
+.confetti { position: absolute; left: 50%; top: 42%; z-index: 1; }
+.confetti i { position: absolute; width: 14px; height: 9px; border-radius: 2px; opacity: 0; mask: radial-gradient(circle 2.5px at 0 50%, #0000 96%, #000); animation: confetti 1100ms var(--d) cubic-bezier(0.15, 0.7, 0.4, 1); }
+@keyframes confetti { 0% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 120px)) rotate(var(--r)); } }
+@keyframes guide-dim { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }

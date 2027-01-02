@@ -10,5 +10,5 @@ export default async function TicketPage({ params }: PageProps<"/t/[token]">) {
   const { token } = await params
   const t = must<TicketPublic | null>(await (await createClient()).rpc("ticket_public", { p_token: token }))
   if (!t) notFound()
-  return <LiveTicket token={token} initial={t} />
+  return <div data-place={t.branch_code}><LiveTicket token={token} initial={t} /></div>
 }

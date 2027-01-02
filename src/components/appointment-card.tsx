@@ -7,7 +7,7 @@ import { ActionButton } from "./client"
 import { ButtonLink } from "./ui"
 export function AppointmentCard({ a }: { a: MyAppointment }) {
   const router = useRouter()
-  return <li className="rounded-panel border border-line bg-surface p-5"><p className="text-lg font-bold">{dateTime(a.starts_at, a.timezone)}</p><p>{a.service}</p><p className="text-sm text-soft">{a.organization}, {a.branch}</p>
+  return <li className="rounded-panel border border-line/70 bg-surface shadow-lift p-5"><p className="text-lg font-bold">{dateTime(a.starts_at, a.timezone)}</p><p>{a.service}</p><p className="text-sm text-soft">{a.organization}, {a.branch}</p>
     <div className="mt-4 flex flex-wrap gap-2">
       {a.can_check_in && <ActionButton size="sm" action={async () => { const r = await attempt("check_in_appointment", { p_id: a.id }, "Checked in"); if (r.ok && r.value) router.push(`/t/${r.value}`); return r }}>Check in</ActionButton>}
       {a.can_change ? <><ButtonLink size="sm" variant="secondary" href={`/book/${a.service_code}?move=${a.id}`}>Change time</ButtonLink>

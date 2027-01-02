@@ -20,9 +20,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <div aria-live="polite" className="no-print pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-center gap-2 sm:left-auto sm:items-end">
+      <div aria-live="polite" className="no-print pointer-events-none fixed inset-x-4 bottom-44 z-50 md:bottom-28 flex flex-col items-center gap-2 sm:left-auto sm:items-end">
         {list.map((t) => (
-          <div key={t.id} className={cn("on-dark pointer-events-auto flex max-w-md animate-enter items-start gap-3 rounded-control py-3 pl-4 pr-2 text-white shadow-float", t.bad ? "bg-bad" : "bg-ink")}>
+          <div key={t.id} className={cn("on-dark pointer-events-auto flex max-w-md animate-enter items-start gap-3 rounded-[18px] py-3 pl-5 pr-2 text-white shadow-float", t.bad ? "bg-bad-fill" : "bg-pop")}>
             <span>{t.text}</span>
             <button aria-label="Dismiss" onClick={() => setList((l) => l.filter((x) => x.id !== t.id))} className="grid size-7 shrink-0 place-items-center rounded hover:bg-white/15"><X className="size-4" /></button>
           </div>
@@ -74,10 +74,10 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   }, [open])
   return (
     <dialog ref={ref} onClose={onClose} aria-label={title} onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
-      className="max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-panel bg-surface shadow-float">
+      className="sheet max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-panel bg-surface text-ink shadow-float">
       {open && <div className="p-5 sm:p-6">
-        <div className="mb-4 flex items-start justify-between gap-4"><h2 className="text-xl">{title}</h2>
-          <button aria-label="Close" onClick={onClose} className="-mr-2 -mt-2 grid size-10 shrink-0 place-items-center rounded-control hover:bg-sunken"><X className="size-5" /></button></div>
+        <div className="mb-4 flex items-start justify-between gap-4"><h2 className="text-2xl">{title}</h2>
+          <button aria-label="Close" onClick={onClose} className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-full bg-sunken hover:bg-line"><X className="size-5" /></button></div>
         {children}
       </div>}
     </dialog>
