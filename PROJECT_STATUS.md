@@ -1,11 +1,11 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 93%** (247 of 266 tasks done: 247 DONE, 1 TESTING, 15 NOT STARTED, 1 IN PROGRESS, 2 PENDING)
+**Overall progress: 92%** (248 of 269 tasks done: 248 DONE, 1 TESTING, 16 NOT STARTED, 1 IN PROGRESS, 3 PENDING)
 <!-- progress:end -->
 
 **Current phase:** the new look
-**Current task:** Full redesign in Figma (section 36). All screens are made. Waiting for the owner to edit or approve them
+**Current task:** Full redesign in Figma (section 36). All screens, the duck mascot and the new colors are made. Waiting for the owner to choose the name and approve
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras, section 33 is the sign-in specification, section 34 is the first redesign and the Android app, section 35 is the new look, and section 36 is the full redesign that starts in Figma.
 
@@ -437,3 +437,6 @@ Figma file: https://www.figma.com/design/1wicthBp91j5P7gGwg2hwv/Queue
 | 36.14 Measure how often the prediction was right, and show it in Reports | NOT STARTED | The 86% in Figma is an example number |
 | 36.15 Early alerts for tickets taken without an account | NOT STARTED | Today only signed-in people get the early alert |
 | 36.16 Write each opening of a priority document to the activity log | NOT STARTED | The new Privacy draft promises this, and it is not done yet |
+| 36.17 Duck mascot, handwritten logo, app icon and pond colors in Figma | DONE | Page 9. The new colors are on every page and were checked |
+| 36.18 Choose the new name | PENDING | Ducq is suggested. Waiting for the owner. A trademark check is still needed |
+| 36.19 Put the new name, logo and duck in the site, emails and Android app | NOT STARTED | After 36.18 |
