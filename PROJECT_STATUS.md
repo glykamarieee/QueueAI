@@ -1,13 +1,13 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 99%** (241 of 244 tasks done: 241 DONE, 2 TESTING, 1 NOT STARTED)
+**Overall progress: 97%** (242 of 250 tasks done: 242 DONE, 1 TESTING, 5 NOT STARTED, 2 IN PROGRESS)
 <!-- progress:end -->
 
-**Current phase:** 3 of 3, the Android app
-**Current task:** Try the APK on a virtual phone, then the final report
+**Current phase:** the new look
+**Current task:** The new home page (section 35), then the final report
 
-Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras, section 33 is the sign-in specification, and section 34 is the redesign and the Android app.
+Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras, section 33 is the sign-in specification, section 34 is the first redesign and the Android app, and section 35 is the new look.
 
 Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owner), ON HOLD, TESTING, BLOCKED, NEEDS REVISION, DONE (built and verified).
 `npm run progress` recalculates the percentage, which is DONE items divided by all items.
@@ -403,4 +403,15 @@ The 18 acceptance tests from the owner's specification are 33.9 to 33.26.
 | 34.5 3D robot helper with chat | DONE | All browser and database tests pass, live |
 | 34.6 App icons and share picture | DONE | All browser and database tests pass, live |
 | 34.7 Redesign live | DONE | Live since January 2, 2027. Public pages checked on the live site, no errors |
-| 34.8 Android app (APK) | TESTING | Built and signed. Trying it on a virtual phone |
+| 34.8 Android app (APK) | DONE | Signed. Opening, full screen, QR links, dark mode and icon tried on a virtual Android 16 phone |
+
+## 35. New look: premium and clean, with the app in front
+Asked for on January 2, 2027. The first redesign had too much 3D and felt like a cartoon.
+| Item | Status | Notes |
+|---|---|---|
+| 35.1 Home page that presents the app, with phone mockups of real screens | IN PROGRESS |  |
+| 35.2 Download button, QR code on computers, and APK served from the site | IN PROGRESS |  |
+| 35.3 Offer the app after someone has a ticket | NOT STARTED |  |
+| 35.4 Remove toy-like 3D, clouds and the robot everywhere, keep the help chat | NOT STARTED | After the owner likes the home page |
+| 35.5 Welcome screens in the new look | NOT STARTED | After the owner likes the home page |
+| 35.6 Full testing and release of the new look | NOT STARTED |  |
