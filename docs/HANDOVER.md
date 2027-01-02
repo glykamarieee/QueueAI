@@ -27,7 +27,7 @@ For the owner of Ducq. It covers what exists, what was checked, and what still n
 4. **Export the database now and then.** The free plan makes no backups.
 5. **Before any business use**, move from Vercel Hobby to a plan that allows it.
 
-6. **Add `https://ducq.vercel.app/**`** in Supabase under Authentication, URL Configuration, Redirect URLs. Until then, email links pass through the old address first, which works.
+6. **Keep both addresses in Supabase** under Authentication, URL Configuration, Redirect URLs: `https://ducq.vercel.app/**` and `https://queueai-app.vercel.app/**`. Email links fail on an address that is not listed.
 7. **Check the name Ducq for trademarks** before any business use.
 8. **Choose the Super Admin.** The live site has none yet, so nobody can read the messages from Contact and Report.
 9. **Read the Terms and Privacy pages.** They are drafts until you approve them.

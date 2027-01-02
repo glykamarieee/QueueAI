@@ -25,8 +25,8 @@ type Person = z.infer<typeof person>
 const same = <T extends Person>(v: T, c: z.core.$RefinementCtx<T>) => { if (v.password !== v.confirm) c.addIssue({ code: "custom", path: ["confirm"], message: "The two passwords are not the same." }) }
 const bad = (e: z.ZodError): Result => ({ ok: false, error: e.issues[0].message, field: e.issues[0].path[0]?.toString() })
 
-/** Supabase only accepts email links to the first address until ducq.vercel.app is on its list, so links pass through it. See auth/callback. */
-const callback = async (next: string) => { const o = await origin(), moved = o === "https://ducq.vercel.app"; return `${moved ? "https://queueai-app.vercel.app" : o}/auth/callback?next=${encodeURIComponent(next)}${moved ? "&at=ducq" : ""}` }
+/** Email links finish on the address the person used, because the browser keeps the other half of the code for it. */
+const callback = async (next: string) => `${await origin()}/auth/callback?next=${encodeURIComponent(next)}`
 async function origin() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "")
   const h = await headers()
