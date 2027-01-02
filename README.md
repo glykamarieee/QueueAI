@@ -121,9 +121,9 @@ Colors, shapes and motion are defined once in `src/app/globals.css`, with dark v
 3. Authentication, URL Configuration: set the site address and add `https://YOUR-SITE/auth/callback**` to the redirect list.
 4. Authentication, Email: keep "Confirm email" on and set the minimum password length to 8.
 5. Add an SMTP sender. Supabase's built-in email is only for trying things out: it sends 2 messages per hour, and only to members of the Supabase project team.
-6. So that email links also work on another device, change the links in the email templates:
-   - Confirm signup: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email`
-   - Reset password: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery`
+6. Authentication, Emails: set the SMTP sender name to `Ducq`, then paste these files as the message bodies. Their links also work in another browser or on another device:
+   - Confirm signup: `supabase/templates/confirm-signup.html`, subject `Confirm your email for Ducq`
+   - Reset password: `supabase/templates/reset-password.html`, subject `Choose a new Ducq password`
 
 ## Android app
 The folder `android` holds a small app that opens the website full screen with the phone's own browser, so the app is always as new as the website. It needs Android 8 or newer and a browser such as Chrome.

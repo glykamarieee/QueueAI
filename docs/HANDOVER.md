@@ -22,14 +22,14 @@ For the owner of Ducq. It covers what exists, what was checked, and what still n
 ## What only you can do
 
 1. **Check the time zone of each new organization** under Organization. Ticket numbers restart at midnight there.
-2. **Change the two email templates** (README, "Set up Supabase", step 6). Until then a confirmation link works only in the browser that asked for it.
+2. **Change the two email templates** (README, "Set up Supabase", step 6). Until then a reset link works only in the browser that asked for it, and the emails still say QueueAI.
 3. **Open the site at least once a week**, or Supabase pauses the free project.
 4. **Export the database now and then.** The free plan makes no backups.
 5. **Before any business use**, move from Vercel Hobby to a plan that allows it.
 
 6. **Keep both addresses in Supabase** under Authentication, URL Configuration, Redirect URLs: `https://ducq.vercel.app/**` and `https://queueai-app.vercel.app/**`. Email links fail on an address that is not listed.
 7. **Check the name Ducq for trademarks** before any business use.
-8. **Choose the Super Admin.** The live site has none yet, so nobody can read the messages from Contact and Report.
+8. **Super Admin.** Chosen and set on January 2, 2027. Sign in with the Admin choice to read messages from Contact and Report.
 9. **Read the Terms and Privacy pages.** They are drafts until you approve them.
 
 ## Everyday tasks
