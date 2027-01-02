@@ -1,7 +1,7 @@
 # Ducq feature tracker
 
 <!-- progress:start -->
-**Overall progress: 98%** (268 of 271 tasks done: 268 DONE, 3 TESTING)
+**Overall progress: 99%** (270 of 271 tasks done: 270 DONE, 1 TESTING)
 <!-- progress:end -->
 
 **Current phase:** finished, waiting for the owner's checks
@@ -440,5 +440,5 @@ Figma file: https://www.figma.com/design/1wicthBp91j5P7gGwg2hwv/Queue
 | 36.17 Duck mascot, handwritten logo, app icon and pond colors in Figma | DONE | Page 9. The new colors are on every page and were checked |
 | 36.18 Choose the new name | DONE | Ducq, chosen by the owner. A trademark check is still advised |
 | 36.19 Put the new name, logo and duck in the site, emails and Android app | DONE | Live. Site, emails and Android app 1.1.0 use the new name |
-| 36.20 Installed app opens its own welcome, start screen and guide, not the website | TESTING | Built. Waiting for the full release check |
-| 36.21 Three choices at sign-in: Customer, Staff, Admin | TESTING | Built. Access levels in the database are unchanged |
+| 36.20 Installed app opens its own welcome, start screen and guide, not the website | DONE | Live. First opening, later openings and the guide are tested |
+| 36.21 Three choices at sign-in: Customer, Staff, Admin | DONE | Live. Access levels in the database are unchanged |
