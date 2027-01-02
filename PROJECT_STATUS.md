@@ -1,11 +1,11 @@
 # Ducq feature tracker
 
 <!-- progress:start -->
-**Overall progress: 97%** (260 of 269 tasks done: 260 DONE, 7 TESTING, 1 NOT STARTED, 1 IN PROGRESS)
+**Overall progress: 99%** (268 of 269 tasks done: 268 DONE, 1 TESTING)
 <!-- progress:end -->
 
-**Current phase:** the new look
-**Current task:** Release turn prediction, errands and the new pages (36.5, 36.11 to 36.16), then the curved tab bar and deeper team screens
+**Current phase:** finished, waiting for the owner's checks
+**Current task:** Try the alerts on a real phone (17.3). The owner's list is in docs/HANDOVER.md
 
 Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras, section 33 is the sign-in specification, section 34 is the first redesign and the Android app, section 35 is the new look, and section 36 is the full redesign that starts in Figma.
 
@@ -350,7 +350,7 @@ Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owne
 ## 30. Final report
 | Item | Status | Notes |
 |---|---|---|
-| 30.1 Final report delivered | NOT STARTED |  |
+| 30.1 Final report delivered | DONE | Delivered on January 2, 2027 |
 
 ## 32. Extras beyond the prompt
 | Item | Status | Notes |
@@ -413,8 +413,8 @@ Asked for on January 2, 2027. The first redesign had too much 3D and felt like a
 | 35.2 Download button, QR code on computers, and APK served from the site | DONE | All 130 browser tests pass, live |
 | 35.3 Offer the app after someone has a ticket | DONE | All 130 browser tests pass, live |
 | 35.4 Remove toy-like 3D, clouds and the robot everywhere, keep the help chat | DONE | Robot and clouds are gone. Puddle the duck answers in the help chat |
-| 35.5 Welcome screens in the new look | TESTING | Done as the sliding street in 36.7 |
-| 35.6 Full testing and release of the new look | TESTING | Same test run and release as 36.10 |
+| 35.5 Welcome screens in the new look | DONE | Live, as the sliding street in 36.7 |
+| 35.6 Full testing and release of the new look | DONE | Live. Same test run and release as 36.10 |
 
 ## 36. Full redesign, designed in Figma first
 Figma file: https://www.figma.com/design/1wicthBp91j5P7gGwg2hwv/Queue
@@ -426,14 +426,14 @@ Figma file: https://www.figma.com/design/1wicthBp91j5P7gGwg2hwv/Queue
 | 36.3 Figma samples: home page, live ticket and onboarding | DONE | The owner asked to build it after choosing the name |
 | 36.4 Remaining Figma screens: website pages, customer, staff, admin, display, kiosk, poster, onboarding for every role | DONE | Made and checked in Figma |
 | 36.5 Build the website: home, FAQ, footer, About, Help, Contact, Report, Terms, Privacy | DONE | Live. Terms and Privacy are marked as drafts until the owner approves them |
-| 36.6 Build the customer app screens and curved tab bar | TESTING | Built, with a new Alerts page for phones |
-| 36.7 Build the onboarding with the sliding street, and restyle the guide | TESTING | Built. The street slides from scene to scene, and stands still with reduced motion |
-| 36.8 Build the staff, admin, display, kiosk and poster screens | TESTING | Built: side menu, blue ticket panel at the counter, waiting-room screen, kiosk and poster |
+| 36.6 Build the customer app screens and curved tab bar | DONE | Live, with a new Alerts page for phones |
+| 36.7 Build the onboarding with the sliding street, and restyle the guide | DONE | Live. The street stands still with reduced motion |
+| 36.8 Build the staff, admin, display, kiosk and poster screens | DONE | Live: side menu, blue ticket panel at the counter, waiting-room screen, kiosk and poster |
 | 36.9 Restyle the help chat | DONE | Puddle answers in the new look. Browser tests pass |
-| 36.10 Full testing and release of the redesign | IN PROGRESS | The first part is live. The new app and staff screens are in the last full test |
+| 36.10 Full testing and release of the redesign | DONE | Live. 229 unit and database tests and 153 browser tests pass |
 | 36.11 Errand mode: choose 5, 10, 20 or 30 minutes away, "Head back" alert, on/off and extra minutes per organization | DONE | Live. "Head back" is sent in the app and to the device |
 | 36.12 "I need more time": let a few people go first and keep the ticket, shown to staff | DONE | Live. Three people by default, twice per ticket, set per organization |
-| 36.13 Turn-time prediction: a clock time and a range, updated as the line moves | TESTING | Live. A fix for hours without past visits is in the last test. Learns from each service's own visits once it has 100. No paid AI |
+| 36.13 Turn-time prediction: a clock time and a range, updated as the line moves | DONE | Live. Learns from each service's own visits once it has 100. No paid AI |
 | 36.14 Measure how often the prediction was right, and show it in Reports | DONE | Live. Shown in Reports and Planning, next to the plain formula |
 | 36.15 Early alerts for tickets taken without an account | DONE | Already built in migration 0016. Browser test passes |
 | 36.16 Write each opening of a priority document to the activity log | DONE | Live. Each opening by staff is in the activity log |

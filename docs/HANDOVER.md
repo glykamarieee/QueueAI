@@ -21,7 +21,7 @@ For the owner of Ducq. It covers what exists, what was checked, and what still n
 
 ## What only you can do
 
-1. **Set the time zone of Demo Org** under Organization. It is still UTC, so ticket numbers restart at the wrong hour.
+1. **Check the time zone of each new organization** under Organization. Ticket numbers restart at midnight there.
 2. **Change the two email templates** (README, "Set up Supabase", step 6). Until then a confirmation link works only in the browser that asked for it.
 3. **Open the site at least once a week**, or Supabase pauses the free project.
 4. **Export the database now and then.** The free plan makes no backups.
