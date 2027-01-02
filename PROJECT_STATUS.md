@@ -1,13 +1,13 @@
 # QueueAI feature tracker
 
 <!-- progress:start -->
-**Overall progress: 98%** (245 of 250 tasks done: 245 DONE, 1 TESTING, 3 NOT STARTED, 1 IN PROGRESS)
+**Overall progress: 95%** (247 of 260 tasks done: 247 DONE, 1 TESTING, 10 NOT STARTED, 1 IN PROGRESS, 1 PENDING)
 <!-- progress:end -->
 
 **Current phase:** the new look
-**Current task:** The new home page (section 35), then the final report
+**Current task:** Full redesign in Figma (section 36). Waiting for the owner to look at the first three designs
 
-Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras, section 33 is the sign-in specification, section 34 is the first redesign and the Android app, and section 35 is the new look.
+Section numbers match the master prompt, so 9.3 is an item from its section 9. Section 31 is the instruction to start, so it has no items. Section 32 lists extras, section 33 is the sign-in specification, section 34 is the first redesign and the Android app, section 35 is the new look, and section 36 is the full redesign that starts in Figma.
 
 Statuses: NOT STARTED, IN PROGRESS, PENDING (waiting on another task or the owner), ON HOLD, TESTING, BLOCKED, NEEDS REVISION, DONE (built and verified).
 `npm run progress` recalculates the percentage, which is DONE items divided by all items.
@@ -415,3 +415,19 @@ Asked for on January 2, 2027. The first redesign had too much 3D and felt like a
 | 35.4 Remove toy-like 3D, clouds and the robot everywhere, keep the help chat | IN PROGRESS | Robot removed. Clouds and the welcome scene wait for the owner to like the home page |
 | 35.5 Welcome screens in the new look | NOT STARTED | After the owner likes the home page |
 | 35.6 Full testing and release of the new look | NOT STARTED |  |
+
+## 36. Full redesign, designed in Figma first
+Figma file: https://www.figma.com/design/1wicthBp91j5P7gGwg2hwv/Queue
+
+| Task | Status | Notes |
+|---|---|---|
+| 36.1 Figma colors for light and dark, type, spacing, shadows and motion notes | DONE | Checked in Figma |
+| 36.2 Figma components: buttons, fields, curved tab bar, header, footer, chat, ticket, phone | DONE | Checked in Figma |
+| 36.3 Figma samples: home page, live ticket and onboarding | PENDING | Made. Waiting for the owner to approve or ask for changes |
+| 36.4 Remaining Figma screens: website pages, customer, staff, admin, display, kiosk, poster | NOT STARTED | After 36.3 is approved |
+| 36.5 Build the website: home, FAQ, footer, About, Help, Contact, Report, Terms, Privacy | NOT STARTED | After the owner's Figma edits |
+| 36.6 Build the customer app screens and curved tab bar | NOT STARTED |  |
+| 36.7 Build the onboarding with the sliding street, and restyle the guide | NOT STARTED | Replaces 35.5 in practice |
+| 36.8 Build the staff, admin, display, kiosk and poster screens | NOT STARTED |  |
+| 36.9 Restyle the help chat | NOT STARTED |  |
+| 36.10 Full testing and release of the redesign | NOT STARTED |  |
